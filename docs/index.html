@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Actuators · Actuator Control</title>
+  <meta name="description" content="Browse, filter, and compare integrated rotary actuators for robot joints: peak torque, speed, mass, gear ratio, size, and inertia.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/browse.js"></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#results">Skip to results</a>
+  <header class="global-nav">
+    <div class="container">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.4" fill="currentColor"/><g fill="currentColor"><circle cx="10" cy="4.8" r="1"/><circle cx="14.5" cy="7.4" r="1"/><circle cx="14.5" cy="12.6" r="1"/><circle cx="10" cy="15.2" r="1"/><circle cx="5.5" cy="12.6" r="1"/><circle cx="5.5" cy="7.4" r="1"/></g></svg>
+        <span class="brand-name">Actuator Control</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="./" aria-current="page">Catalog</a></li>
+        <li><a href="compare.html">Compare <span class="nav-count" data-compare-count hidden></span></a></li>
+        <li><a href="guide.html">Guide</a></li>
+        <li class="wide-only"><a href="https://github.com/berkeley-humanoids/actuator-control">GitHub</a></li>
+      </ul>
+      <form class="nav-search" action="./" role="search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.2 10.2L15 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" name="q" placeholder="Search actuators" aria-label="Search actuators" autocomplete="off">
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <section class="container plp-head">
+      <ol class="breadcrumb" id="breadcrumb"></ol>
+      <h1 class="headline" id="page-title">Actuators.</h1>
+      <p class="plp-intro">
+        Every entry is a complete module you can buy as one part: motor, gearing, driver, encoder, bearings,
+        and housing. The values are vendor datasheet numbers, collected for the Draft project.
+        <span class="more" id="intro-more" hidden>
+          Peak torque and no-load speed are measured at the output. Peak power is the vendor's published
+          mechanical peak where one exists, and τ·ω/4 otherwise. Rows marked <strong>New</strong> were cataloged
+          after the Draft paper and are not part of its fitted trends. Rows marked
+          <strong>actuator-control</strong> can be driven with this library.
+        </span>
+        <button class="text-button" type="button" id="intro-toggle" aria-expanded="false" aria-controls="intro-more">Read more</button>
+      </p>
+      <ul class="category-strip" id="category-strip" aria-label="Categories"></ul>
+    </section>
+
+    <div class="filter-bar" id="filter-bar">
+      <div class="container filter-row" id="filter-row" role="toolbar" aria-label="Sort and filter"></div>
+    </div>
+
+    <section class="container results" id="results" aria-label="Results">
+      <div class="results-head">
+        <span class="result-count" id="result-count" aria-live="polite"></span>
+        <div class="active-chips" id="active-chips"></div>
+        <div class="segmented" role="group" aria-label="View">
+          <button type="button" data-view="grid">Grid</button>
+          <button type="button" data-view="table">Table</button>
+          <button type="button" data-view="chart">Chart</button>
+        </div>
+      </div>
+      <div id="results-body"></div>
+      <div class="pager" id="pager" hidden>
+        <span id="pager-text"></span>
+        <div class="progress" aria-hidden="true"><span id="pager-progress"></span></div>
+        <button class="button button-secondary" type="button" id="show-more">Show more</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="popover" id="popover" role="dialog" hidden></div>
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <h2 id="drawer-title">Filter and sort</h2>
+      <button class="icon-button" type="button" id="drawer-close" aria-label="Close">
+        <svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot">
+      <button class="button button-quiet" type="button" id="drawer-clear">Clear all</button>
+      <button class="button" type="button" id="drawer-apply">View results</button>
+    </div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Data: the actuator catalog of <a href="https://arxiv.org/abs/2609.38405">Draft: A Parametric Tool for Robot
+        Design Exploration</a> (Nguyen, Coelho, and Kim, 2026), MIT license. Values are vendor datasheet numbers, not
+        bench measurements. Check the linked datasheet before you buy.
+      </p>
+      <p>
+        Images: line-art renders of each actuator's STEP model, from the vendor or, for ENCOS, the step.parts
+        collection. The models and product names belong to their manufacturers; this site links to the models and
+        does not host them.
+      </p>
+      <div class="footer-links">
+        <a href="./">Catalog</a><a href="compare.html">Compare</a><a href="guide.html">Guide</a>
+        <a href="https://github.com/berkeley-humanoids/actuator-control">actuator-control on GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

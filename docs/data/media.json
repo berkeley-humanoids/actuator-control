@@ -1,0 +1,1666 @@
+{
+ "note": "Product pages and STEP model links per actuator, found on vendor sites. STEP files stay with their vendors; thumbnails are line-art renders of them made by docs/render_thumbnails.py.",
+ "actuators": {
+  "ak80-6": {
+   "product_page_url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak80-6-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official page (KV100). Zip holds one file 'AK80-6 & AK80-9.stp' (one model shared with AK80-9 V1/V2), only 19 KB zipped, so probably a simplified envelope. 2D PDF drawing also offered.",
+   "thumbnail": "assets/thumbnails/ak80-6.png",
+   "render_flip": true
+  },
+  "ak80-9-v3": {
+   "product_page_url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak80-9-v3-0-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK80-9 V3.0.STEP'. Image is a render with 'AK80-9 V3.0 KV100' printed on it. A separate driver-board STEP is also offered.",
+   "thumbnail": "assets/thumbnails/ak80-9-v3.png"
+  },
+  "ak10-9-v2": {
+   "product_page_url": "https://www.cubemars.com/product/ak10-9-v2-0-kv100-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak10-9-v2-0-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak10-9-v2-0-kv100-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK10-9 V2-0.stp'. Image shows the AK10-9 KV100 V2.0.",
+   "thumbnail": "assets/thumbnails/ak10-9-v2.png"
+  },
+  "ak10-9-v3": {
+   "product_page_url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202608/ak10-9-v3-0-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK10-9 KV60 V3.0-3D.STEP' plus an x_t file. Driver-board STEP also offered.",
+   "thumbnail": "assets/thumbnails/ak10-9-v3.png"
+  },
+  "ak60-6": {
+   "product_page_url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak60-6-v3-0-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Matched to V3.0 KV80, the source_url. Zip holds 'AK60-6 KV80 V3.0.STEP'. For the older V1.1 KV140 the download center has https://www.cubemars.com/data/cms/202602/ak60-6-v1-1-robotic-actuator-3d-drawing.zip (HEAD 200, application/zip).",
+   "thumbnail": "assets/thumbnails/ak60-6.png"
+  },
+  "ak70-10": {
+   "product_page_url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202607/ak70-10-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK70-10 V2.0.STEP'.",
+   "thumbnail": "assets/thumbnails/ak70-10.png"
+  },
+  "ak45-10": {
+   "product_page_url": "https://www.cubemars.com/product/AK45-10-robotic-actuatuor.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak45-10-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/AK45-10-robotic-actuatuor.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK45-10.STEP' (17.7 MB zip). The download center also has a newer V3.0 KV75 model: https://www.cubemars.com/data/cms/202607/ak45-10-v3-0-kv75-3d-drawing.zip (HEAD 200). Pick the one that matches the spec revision.",
+   "thumbnail": "assets/thumbnails/ak45-10.png"
+  },
+  "ak40-10": {
+   "product_page_url": "https://www.cubemars.com/product/ak40-10-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak40-10-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak40-10-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK40-10 KV170.STEP'. The download center also has a V3.0 KV170 model: https://www.cubemars.com/data/cms/202607/ak40-10-v3-0-kv170-3d-drawing.zip (HEAD 200).",
+   "thumbnail": "assets/thumbnails/ak40-10.png"
+  },
+  "ak80-8-kv60": {
+   "product_page_url": "https://www.cubemars.com/product/ak80-8-kv60-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak80-8-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak80-8-kv60-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds '3D-AK80-8.stp', only 22 KB zipped, so probably a simplified envelope.",
+   "thumbnail": "assets/thumbnails/ak80-8-kv60.png"
+  },
+  "aka10-9-kv60": {
+   "product_page_url": "https://www.cubemars.com/product/aka10-9-kv60-robotic-actuator.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "The product page has no downloads section, and the CubeMars download center (/technical-support-and-software-download.html) lists only the driver-board STEP for AKA10-9 (https://www.cubemars.com/data/cms/202604/driver-ak60-4820-1c-a6.zip), with no actuator model. The AK10-9 V3.0 STEP is the closest sibling, but its housing differs (AKA has a reinforced radial-load bearing). Ask CubeMars for the file. Image is a render with 'AKA10-9 KV60' printed on it."
+  },
+  "aka60-6-kv80": {
+   "product_page_url": "https://www.cubemars.com/product/aka60-6-kv80-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/aka60-6-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/aka60-6-kv80-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AKA60-6.STEP'. Driver-board STEP also offered.",
+   "thumbnail": "assets/thumbnails/aka60-6-kv80.png"
+  },
+  "ake60-8-kv80": {
+   "product_page_url": "https://www.cubemars.com/product/ake60-8-kv80-quasi-direct-drive-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ake60-8-quasi-direct-drive-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ake60-8-kv80-quasi-direct-drive-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "The source_url redirects to this product page. The site labels this zip '3D Drawing(PDF)', but it holds 'AKE60-8-KV80.STEP'. A larger test-housing assembly STEP is also offered: https://www.cubemars.com/data/cms/202602/ake60-8-test-housing-design-3d-drawings.zip.",
+   "thumbnail": "assets/thumbnails/ake60-8-kv80.png"
+  },
+  "cybergear-ms01": {
+   "product_page_url": "https://www.mi.com/cyber-gear",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Official Xiaomi render on Xiaomi's product-images CDN (1.6 MB PNG). It was found in the awesome-cybergear README, not in the static HTML of mi.com, which is Chinese-only and JS-rendered. No official STEP found. Leads to check by hand: (1) Xiaomi's community 'CyberGear 微电机产品资源包' post at https://web.vip.miui.com/page/info/mio/mio/detail?postId=40233100 (JS app, probably needs a login, contents unknown); (2) distributor rcdrone.top/products/xiaomi-cybergear-micromotor, which reportedly lists 'Xiaomi_CyberGear_Motor.stp' (returned 403/429, not verified)."
+  },
+  "go-m8010-6": {
+   "product_page_url": "https://www.unitree.com/go1/motor/",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Image is a white product render on a rounded card background. No STEP on Unitree's site, its Go1 download center, or its GitHub (unitree_actuator_sdk has no CAD). Leads: RoboSavvy's listing reportedly offered a 'Step File' but https://robosavvy.co.uk/unitree-8010-motor.html now returns 404; shop.unitree.com/products/go1-motor returned 429. Installation-drawing PDFs exist at distributors."
+  },
+  "unitree-a1": {
+   "product_page_url": "https://www.unitree.com/a1/motor/",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Image is a rear-face photo of the A1 motor with the Unitree logo; the front (output) face is at .../2022/6/16/97a1ed6164ca425a888475c7d4144337_421x429.png. No public STEP found on the Unitree site or GitHub. unitree_actuator_sdk has only a 2D diagram, Simple_Diagram_of_A1_Motor.png."
+  },
+  "mit-mini-cheetah-u8": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Research actuator; there is no product page. The photo from Ben Katz's blog ('Half a robot's worth of actuators') shows the Mini Cheetah actuators on a bench inside a leg/body module, not a clean product shot; crop it, and check reuse rights (personal blog). No official CAD: Katz said in 2019 that the design was not open source. Only third-party clones exist (MakerWorld, Instructables)."
+  },
+  "mit-u10": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Research actuator; there is no product page. The image is Fig. 3 of arXiv:2104.09025 (MIT Humanoid, Chignoli et al.), a composite: (a) U12, (b) U10, (c) dynamometer. Crop panel (b), and check the arXiv license before reuse. No public CAD."
+  },
+  "mit-u12": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Research actuator; there is no product page. The image is Fig. 3 of arXiv:2104.09025, a composite: (a) U12, (b) U10, (c) dynamometer with two U12s. Crop panel (a), and check the arXiv license before reuse. No public CAD."
+  },
+  "rmd-x8-p9-25-c-n": {
+   "product_page_url": "https://www.myactuator.com/x8-25-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_85824a1893de4b058080c363664a1c9f.zip?dn=X8-25%20%20240814.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'X8-25 (RMD-X8 PRO 1:9 V2).step' (listing read via range request). Discontinued V2 model; image is the listing photo labeled X8-25.",
+   "thumbnail": "assets/thumbnails/rmd-x8-p9-25-c-n.png",
+   "render_flip": true
+  },
+  "gim8115-6": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumbnail is from a distributor (Robotics Center), a 3338 px product photo. The official SteadyWin product page could not be loaded (429). No STEP verified: SteadyWin's document-download page (https://steadywin-motor.com/products/document-download) and its product pages (Shopify) returned HTTP 429 to automated requests during collection. Distributors rcdrone.top and aifitlab.com reportedly list SteadyWin .stp files (also Shopify, also 429). Needs a manual check in a browser."
+  },
+  "gim8108-8": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumbnail is from a distributor (Robotics Center), a 3338 px product photo. The official SteadyWin product page could not be loaded (429). No STEP verified: SteadyWin's document-download page (https://steadywin-motor.com/products/document-download) and its product pages (Shopify) returned HTTP 429 to automated requests during collection. Distributors rcdrone.top and aifitlab.com reportedly list SteadyWin .stp files (also Shopify, also 429). Needs a manual check in a browser."
+  },
+  "gim6010-8": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumbnail is the distributor's (Robotics Center) og:image, 640 px webp. Do NOT use steadywin-motor.com/cdn/shop/files/GIM6010-8.jpg: despite the name, it is a design-patent certificate. The MakerBotics GitHub repo (source_url) holds only a PDF and a software zip, no CAD. OpenELab reportedly lists GIM6010-8 3D models, but openelab.io did not resolve from here. No STEP verified: SteadyWin's document-download page (https://steadywin-motor.com/products/document-download) and its product pages (Shopify) returned HTTP 429 to automated requests during collection. Distributors rcdrone.top and aifitlab.com reportedly list SteadyWin .stp files (also Shopify, also 429). Needs a manual check in a browser."
+  },
+  "gim3510-8": {
+   "product_page_url": "https://steadywin-motor.com/products/small-robot-joint-module-with-built-in-communication-driver-dual-encoder-aloha-motor",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Official image from the SteadyWin homepage product card. It is an infographic with a spec overlay (it says 247.6 g, phi46 x 46.5), not a clean photo. The product URL was mapped from the homepage card's alt text; the page itself returned 429 and was not checked. No STEP verified: SteadyWin's document-download page (https://steadywin-motor.com/products/document-download) and its product pages (Shopify) returned HTTP 429 to automated requests during collection. Distributors rcdrone.top and aifitlab.com reportedly list SteadyWin .stp files (also Shopify, also 429). Needs a manual check in a browser."
+  },
+  "rs05": {
+   "product_page_url": "https://www.robstride.com/products/robStride05",
+   "step_url": "https://github.com/RobStride/Product_Information/raw/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS05/RS05-20261109.stp",
+   "step_page_url": "https://github.com/RobStride/Product_Information/tree/main/Product%20Literature/CAN2.0/RS05",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Official RobStride GitHub repo; raw URL pinned to commit 0291af5 because the vendor renames STEP files (date suffix) on update. Served as text/plain; body starts 'ISO-10303-21', not LFS. Thumbnail is the robstride.com nav-menu product image (SPA route).",
+   "thumbnail": "assets/thumbnails/rs05.png"
+  },
+  "rs00": {
+   "product_page_url": "https://www.robstride.com/products/robStride00",
+   "step_url": "https://github.com/RobStride/Product_Information/raw/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS00/RS00-20261117.stp",
+   "step_page_url": "https://github.com/RobStride/Product_Information/tree/main/Product%20Literature/CAN2.0/RS00",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Official RobStride GitHub repo; raw URL pinned to commit 0291af5 because the vendor renames STEP files (date suffix) on update. Served as text/plain; body starts 'ISO-10303-21', not LFS. Thumbnail is the robstride.com nav-menu product image (SPA route).",
+   "thumbnail": "assets/thumbnails/rs00.png"
+  },
+  "rs01": {
+   "product_page_url": "https://www.robstride.com/products/robStride01",
+   "step_url": "https://github.com/RobStride/Product_Information/raw/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS01/RS01-20261030.stp",
+   "step_page_url": "https://github.com/RobStride/Product_Information/tree/main/Product%20Literature/CAN2.0/RS01",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Official RobStride GitHub repo; raw URL pinned to commit 0291af5 because the vendor renames STEP files (date suffix) on update. Served as text/plain; body starts 'ISO-10303-21', not LFS. Thumbnail is the robstride.com nav-menu product image (SPA route). RS01 and RS02 share the 79 mm housing, but the vendor gives each its own photo and STEP.",
+   "thumbnail": "assets/thumbnails/rs01.png"
+  },
+  "rs02": {
+   "product_page_url": "https://www.robstride.com/products/robStride02",
+   "step_url": "https://github.com/RobStride/Product_Information/raw/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS02/RS02-20261030.stp",
+   "step_page_url": "https://github.com/RobStride/Product_Information/tree/main/Product%20Literature/CAN2.0/RS02",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Official RobStride GitHub repo; raw URL pinned to commit 0291af5 because the vendor renames STEP files (date suffix) on update. Served as text/plain; body starts 'ISO-10303-21', not LFS. Thumbnail is the robstride.com nav-menu product image (SPA route). RS02-IP67 has its own STEP in the same folder (not used).",
+   "thumbnail": "assets/thumbnails/rs02.png"
+  },
+  "rs06": {
+   "product_page_url": "https://www.robstride.com/products/robStride06",
+   "step_url": "https://github.com/RobStride/Product_Information/raw/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS06/RS06-20261030.stp",
+   "step_page_url": "https://github.com/RobStride/Product_Information/tree/main/Product%20Literature/CAN2.0/RS06",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Official RobStride GitHub repo; raw URL pinned to commit 0291af5 because the vendor renames STEP files (date suffix) on update. Served as text/plain; body starts 'ISO-10303-21', not LFS. Thumbnail is the robstride.com nav-menu product image (SPA route).",
+   "thumbnail": "assets/thumbnails/rs06.png"
+  },
+  "rs03": {
+   "product_page_url": "https://www.robstride.com/products/robStride03",
+   "step_url": "https://github.com/RobStride/Product_Information/raw/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS03/RS03-20261030.stp",
+   "step_page_url": "https://github.com/RobStride/Product_Information/tree/main/Product%20Literature/CAN2.0/RS03",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Official RobStride GitHub repo; raw URL pinned to commit 0291af5 because the vendor renames STEP files (date suffix) on update. Served as text/plain; body starts 'ISO-10303-21', not LFS. Thumbnail is the robstride.com nav-menu product image (SPA route).",
+   "thumbnail": "assets/thumbnails/rs03.png"
+  },
+  "rs04": {
+   "product_page_url": "https://www.robstride.com/products/robStride04",
+   "step_url": "https://github.com/RobStride/Product_Information/raw/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS04/RS04-20261030.stp",
+   "step_page_url": "https://github.com/RobStride/Product_Information/tree/main/Product%20Literature/CAN2.0/RS04",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Official RobStride GitHub repo; raw URL pinned to commit 0291af5 because the vendor renames STEP files (date suffix) on update. Served as text/plain; body starts 'ISO-10303-21', not LFS. Thumbnail is the robstride.com nav-menu product image (SPA route). STEP is about 31 MB.",
+   "thumbnail": "assets/thumbnails/rs04.png"
+  },
+  "rmd-x6-p8-8-c": {
+   "product_page_url": "https://www.myactuator.com/x6-8-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_dea91bce3ce54bb79854e78cc7f79afc.zip?dn=X6-8-240403.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'X6-8(RMD-X6 1:8 V3).step' (listing read via range request). Package covers RMD-X6-P8-8-R-N / -C-N.",
+   "thumbnail": "assets/thumbnails/rmd-x6-p8-8-c.png",
+   "render_flip": true
+  },
+  "rmd-x8-p9-32-r": {
+   "product_page_url": "https://www.myactuator.com/x8-32-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_ed908b1ce0ce4602a49c8de1047646e5.zip?dn=RMD-X8-32%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X8-P9-32-R 外形图 260920.STEP' (listing read via range request). STEP file name is in Chinese ('外形图' = outline drawing).",
+   "thumbnail": "assets/thumbnails/rmd-x8-p9-32-r.png"
+  },
+  "rmd-x8-p9-50-c": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "X8-50 appears in the 2025 catalog (p14) but not on myactuator.com, myactuator.cn or the DINGS Motion distributor pages; no image or CAD found."
+  },
+  "dm-j3507-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=118",
+   "step_url": "https://github.com/dmBots/DM-J3507-2EC/raw/master/models/3d/dm_3507_3d-241021.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-J3507-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "STEP and SLDPRT in the official dmBots GitHub repo (Gitee kit-miao/damiao mirrors it with Chinese paths). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j3507-2ec.png"
+  },
+  "dm-j4310-2ec-v1-1": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=84",
+   "step_url": "https://github.com/dmBots/DM-J4310-2EC/raw/master/models/3d/DM-J4310-2EC-V1.1_3d_20260228_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "STEP file is named V1.1. The repo also has a 7z archive of the discontinued V1.0 STEP; do not use it. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4310-2ec-v1-1.png"
+  },
+  "dm-j4310-2ec-v1-2": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=125",
+   "step_url": "https://github.com/dmBots/DM-J4310-2EC/raw/master/models/3d/DM-J4310-2EC-V1.1_3d_20260228_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "family",
+   "notes": "No V1.2 STEP is published; step_url is the DM-J4310-2EC V1.1 model from the same repo (sibling, same 4310 housing). Check the dimensions against the V1.2 manual. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4310-2ec-v1-1.png"
+  },
+  "dm-j4310p-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=109",
+   "step_url": "https://github.com/dmBots/DM-J4310P-2EC/raw/master/models/3d/DM-J4310P-2EC-V1.1_3d_20260228_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4310P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "STEP is in the DM-J4310P-2EC repo; the filename says V1.1 and the header says 4310-RAU 3505 (crossed-roller version). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4310p-2ec.png"
+  },
+  "dm-j4310m-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=148",
+   "step_url": "https://github.com/dmBots/DM-J4310M-2EC/raw/main/models/3d/DM_J4310M-2EC_20261107A.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4310M-2EC/tree/main/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Repo default branch is main, not master. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4310m-2ec.png"
+  },
+  "dm-j6006-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=102",
+   "step_url": "https://github.com/dmBots/DM-J6006-2EC/raw/master/models/3d/DM-J6006-2EC_20240822_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J6006-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j6006-2ec.png"
+  },
+  "dm-j8006-2ec-v1-1": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=103",
+   "step_url": "https://github.com/dmBots/DM-J8006-2EC/raw/master/models/3d/%EF%BC%88%E4%BB%A52D%E4%B8%BA%E5%87%86%EF%BC%89dm_j8006-2ec_V1.1-3d_20241127.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J8006-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "The filename prefix says the 2D drawing takes precedence over the 3D model. The repo also has a discontinued V1.0 STEP; do not use it. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j8006-2ec-v1-1.png"
+  },
+  "dm-j8009-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=104",
+   "step_url": "https://github.com/dmBots/DM-J8009-2EC/raw/master/models/3d/dm8009-20240822.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J8009-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Full motor model. The repo also has separate STEP files for the split output shaft and the output end cap. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j8009-2ec.png"
+  },
+  "dm-j8009p-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=105",
+   "step_url": "https://github.com/dmBots/DM-J8009P-2EC/raw/master/models/3d/8009-RAU_5005_%E5%A4%96%E5%BD%A2%E5%B0%BA%E5%AF%B8-20240809.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J8009P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "STEP is an outline model (8009-RAU 5005 crossed-roller version, 2024-08-09). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j8009p-2ec.png"
+  },
+  "dm-j8009p-2ec-v1-1": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=137",
+   "step_url": "https://github.com/dmBots/DM-J8009P-2EC/raw/master/models/3d/8009-RAU_5005_%E5%A4%96%E5%BD%A2%E5%B0%BA%E5%AF%B8-20240809.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J8009P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "family",
+   "notes": "No V1.1 STEP is published; step_url is the DM-J8009P-2EC (V1.0) outline model from the same repo (sibling, same 8009P housing). The repo has a V1.1 manual, so check the dimensions. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j8009p-2ec.png"
+  },
+  "dm-j10010-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=107",
+   "step_url": "https://github.com/dmBots/DM-J10010-2EC/raw/master/models/3d/DM-J10010-2EC_3d20240822_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J10010-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j10010-2ec.png"
+  },
+  "dm-j10010l-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=106",
+   "step_url": "https://github.com/dmBots/DM-J10010L-2EC/raw/master/models/3d/dm-j10010l-0730_1.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-J10010L-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "The repo also has a SolidWorks assembly (.sldasm.7z) and an SLDPRT. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j10010l-2ec.png"
+  },
+  "ak80-64": {
+   "product_page_url": "https://www.cubemars.com/product/ak80-64-kv80-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak80-64-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak80-64-kv80-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'ak80-64.stp', only 20 KB zipped, so probably a simplified envelope.",
+   "thumbnail": "assets/thumbnails/ak80-64.png",
+   "render_flip": true
+  },
+  "ak45-36": {
+   "product_page_url": "https://www.cubemars.com/product/AK45-36.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak45-36-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/AK45-36.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK45-36-KV80.STEP'. The download center also has a V3.0 KV80 model: https://www.cubemars.com/data/cms/202607/ak45-36-v3-0-kv80-3d-drawing.zip (HEAD 200).",
+   "thumbnail": "assets/thumbnails/ak45-36.png"
+  },
+  "ake90-8": {
+   "product_page_url": "https://www.cubemars.com/product/ake90-8-kv35-quasi-direct-drive-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ake90-8-quasi-direct-drive-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ake90-8-kv35-quasi-direct-drive-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "The source_url redirects to the AKE90-8 KV35 page. Zip holds 'AKE90-8-KV35-3D.STEP'. A test-housing assembly STEP (16 MB) and a driver STEP are also offered.",
+   "thumbnail": "assets/thumbnails/ake90-8.png"
+  },
+  "ak60-39-v3-0-kv80": {
+   "product_page_url": "https://www.cubemars.com/product/ak60-39-v3-0-kv80-robotic-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202602/ak60-39-v3-0-robotic-actuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/ak60-39-v3-0-kv80-robotic-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AK60-39 V3.0 KV80-3D.STEP'. Driver-board STEP also offered.",
+   "thumbnail": "assets/thumbnails/ak60-39-v3-0-kv80.png"
+  },
+  "akh70-48-v1-0-kv41": {
+   "product_page_url": "https://www.cubemars.com/product/akh70-48-v-1-0-kv41-hollow-shaft-planetary-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202608/akh70-48-v-1-0-robotic-atuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/akh70-48-v-1-0-kv41-hollow-shaft-planetary-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AKH70-48-v-1-0-robotic-atuator-3d-drawing.STEP' plus an x_t file.",
+   "thumbnail": "assets/thumbnails/akh70-48-v1-0-kv41.png"
+  },
+  "akh70-16-v1-0-kv41": {
+   "product_page_url": "https://www.cubemars.com/product/akh70-16-v-1-0-kv41-hollow-shaft-planetary-actuator.html",
+   "step_url": "https://www.cubemars.com/data/cms/202608/akh70-16-v-1-0-robotic-atuator-3d-drawing.zip",
+   "step_page_url": "https://www.cubemars.com/product/akh70-16-v-1-0-kv41-hollow-shaft-planetary-actuator.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Zip holds 'AKH70-16-v-1-0-robotic-atuator-3d-drawing.STEP' plus an x_t file.",
+   "thumbnail": "assets/thumbnails/akh70-16-v1-0-kv41.png"
+  },
+  "gim4310-36": {
+   "product_page_url": "https://steadywin-motor.com/products/built-in-planetary-reduction-high-torque-small-volume-quadruped-robot-motor-joint-servo-motor",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Official product photo from the SteadyWin homepage card (alt text 'SteadyWin GIM4310-36 ...'). The product URL was mapped from that card; the page returned 429 and was not checked. No STEP verified: SteadyWin's document-download page (https://steadywin-motor.com/products/document-download) and its product pages (Shopify) returned HTTP 429 to automated requests during collection. Distributors rcdrone.top and aifitlab.com reportedly list SteadyWin .stp files (also Shopify, also 429). Needs a manual check in a browser."
+  },
+  "rmd-x10-p7-40-c-n": {
+   "product_page_url": "https://www.myactuator.com/x10-40-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_3b056e2d89b0455fab5e14164e82937b.zip?dn=X10-40-240403.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'X10-40(RMD-X10 1:7 V3).step' (listing read via range request). Same package as the row's source_url.",
+   "thumbnail": "assets/thumbnails/rmd-x10-p7-40-c-n.png",
+   "render_flip": true
+  },
+  "x5-1": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2020-05_X5_Actuator/A-2020-05.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2020-05_X5_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and one photo cover X5-1/-4/-9, which share the same housing. X-Series is legacy (replaced by T-Series).",
+   "thumbnail": "assets/thumbnails/x5-1.png"
+  },
+  "x5-9": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2020-05_X5_Actuator/A-2020-05.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2020-05_X5_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and one photo cover X5-1/-4/-9, which share the same housing. X-Series is legacy (replaced by T-Series).",
+   "thumbnail": "assets/thumbnails/x5-1.png"
+  },
+  "im6014": {
+   "product_page_url": "https://www.unitree.com/IM6014/",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Included because the row is in this input file (the brief said IM6014 belongs to another group); drop it if that group covers it. The image is the full-motor render from the official page ('PART 1 High-Precision Bearing' section). No STEP on Unitree's site. Distributor aifitlab.com reportedly lists 'Unitree_IM6014_Motor.step' (Shopify, returned 429, not verified)."
+  },
+  "rmd-x2-p28-7-e": {
+   "product_page_url": "https://www.myactuator.com/x2-7details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_77b7670917e14f6b8256b4db4d912857.zip?dn=RMD-X2-P28-7%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X2-P28-7 外形图 260920.STEP' (listing read via range request). Package covers -C and -E.",
+   "thumbnail": "assets/thumbnails/rmd-x2-p28-7-e.png"
+  },
+  "rmd-x4-p12-10-e": {
+   "product_page_url": "https://www.myactuator.com/x4-10details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_50c5251d50b24345bc0c05c2cfcda7b6.zip?dn=X4-10%20Motor%20Parameter%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X4-P12-10 外形图 260920.STEP' (listing read via range request). Site lists it as RMD-X4-P12.5-10-C/-E and marks X4-10 discontinued (successor X4-10-L has its own package without STEP).",
+   "thumbnail": "assets/thumbnails/rmd-x4-p12-10-e.png"
+  },
+  "rmd-x4-p36-36-e": {
+   "product_page_url": "https://www.myactuator.com/x4-36details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_dcb58d860356468d817e06ffe8d248af.zip?dn=RMD-X4-P36-36%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X4-P36-36 外形图 260920.STEP' (listing read via range request). Package covers -C and -E. X4-36 marked discontinued; the separate X4-36-L package is a different model.",
+   "thumbnail": "assets/thumbnails/rmd-x4-p36-36-e.png"
+  },
+  "rmd-x6-p20-60-e": {
+   "product_page_url": "https://www.myactuator.com/x6-60details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_4231acdf891b41f3a56bb690f4c1d312.zip?dn=RMD-X6-P20-60%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X6-P20-60 外形图 260920.STEP' (listing read via range request). Package covers -C and -E.",
+   "thumbnail": "assets/thumbnails/rmd-x6-p20-60-e.png",
+   "render_flip": true
+  },
+  "rmd-x8-p20-120-e": {
+   "product_page_url": "https://www.myactuator.com/x8-120details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_2f52d96407934978a1b0e6c98b33a928.zip?dn=X8-120%20Motor%20Parameter%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X8-P20-120 外形图 260920.STEP' (listing read via range request). Package covers -C and -E.",
+   "thumbnail": "assets/thumbnails/rmd-x8-p20-120-e.png"
+  },
+  "rmd-x8-p33-150-e": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "No RMD-X8-P33-150 on myactuator.com/.cn or distributors. Nearest listed model is RMD-X8-P20-150-E (V4.1, own STEP package) but its housing match to P33 is unconfirmed."
+  },
+  "rmd-x12-p20-320-e": {
+   "product_page_url": "https://www.myactuator.com/x12-320-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_28d8574009064902a1f95668185d6121.zip?dn=X12-320%20Motor%20Parameter%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X12-P20-320 外形图 260920.STEP' (listing read via range request). Package covers -C and -E.",
+   "thumbnail": "assets/thumbnails/rmd-x12-p20-320-e.png"
+  },
+  "rmd-x15-p20-450-e": {
+   "product_page_url": "https://www.myactuator.com/x15-450-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_7763f7a2fc454e4ab2daeb361542c8d9.zip?dn=RMD-X15-P20-450%20260920.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-xseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator product package; zip contains 'RMD-X15-P20-450 外形图 260920.STEP' (listing read via range request). Package covers -C and -E.",
+   "thumbnail": "assets/thumbnails/rmd-x15-p20-450-e.png"
+  },
+  "gim3510-64": {
+   "product_page_url": "https://steadywin-motor.com/products/small-robot-joint-module-with-built-in-communication-driver-and-dual-encoder-aloha-motor",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Official product photo from the SteadyWin homepage card (alt text 'SteadyWin GIM3510-64 ...'; it shows a tall two-stage body). The product URL was mapped from that card; the page returned 429 and was not checked. No STEP verified: SteadyWin's document-download page (https://steadywin-motor.com/products/document-download) and its product pages (Shopify) returned HTTP 429 to automated requests during collection. Distributors rcdrone.top and aifitlab.com reportedly list SteadyWin .stp files (also Shopify, also 429). Needs a manual check in a browser."
+  },
+  "x8-3": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2020-08_X8_Actuator/A-2020-08.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2020-08_X8_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and one photo cover X8-3/-9/-16, which share the same housing. X-Series is legacy (replaced by T-Series).",
+   "thumbnail": "assets/thumbnails/x8-3.png"
+  },
+  "x8-9": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2020-08_X8_Actuator/A-2020-08.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2020-08_X8_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and one photo cover X8-3/-9/-16, which share the same housing. X-Series is legacy (replaced by T-Series).",
+   "thumbnail": "assets/thumbnails/x8-3.png"
+  },
+  "x8-16": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2020-08_X8_Actuator/A-2020-08.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2020-08_X8_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and one photo cover X8-3/-9/-16, which share the same housing. X-Series is legacy (replaced by T-Series).",
+   "thumbnail": "assets/thumbnails/x8-3.png"
+  },
+  "r8-3": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2200-08-XX-X_R8_Actuator/A-2200-08.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2200-08-XX-X_R8_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. Photo shows a unit labeled R8-9 (same housing); one CAD covers R8-3/-9/-16 (right-angle connector version A-2200-08_RA.STEP in same folder). Legacy R8, superseded by R8+.",
+   "thumbnail": "assets/thumbnails/r8-3.png"
+  },
+  "r8-9": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2200-08-XX-X_R8_Actuator/A-2200-08.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2200-08-XX-X_R8_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. Photo shows a unit labeled R8-9; one CAD covers R8-3/-9/-16 (right-angle connector version A-2200-08_RA.STEP in same folder). Legacy R8, superseded by R8+.",
+   "thumbnail": "assets/thumbnails/r8-3.png"
+  },
+  "r8-16": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2200-08-XX-X_R8_Actuator/A-2200-08.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2200-08-XX-X_R8_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. Photo shows a unit labeled R8-9 (same housing); one CAD covers R8-3/-9/-16 (right-angle connector version A-2200-08_RA.STEP in same folder). Legacy R8, superseded by R8+.",
+   "thumbnail": "assets/thumbnails/r8-3.png"
+  },
+  "hej-70-48-60": {
+   "product_page_url": "https://global.maxongroup.com/high-efficiency-joints",
+   "step_page_url": "https://global.maxongroup.com/high-efficiency-joints",
+   "step_access": "request",
+   "step_match": "exact",
+   "notes": "Datasheet rev1.2: 'CAD models and detailed integration drawings are available on request' (robotics@maxongroup.com or the page's contact form). Image is ~5 MB; file name carries older P/N 890070 (current P/N 933846/933847)."
+  },
+  "eps-cem-15-e-n": {
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "CEM-15 is not on myactuator.com/.cn (only CEM-25/45). Thumbnail is a distributor (roboticscenter.ai) photo; 'CEM-15' label visible. No CAD found; CEM-25 package is the closest official CAD, housing match unknown."
+  },
+  "eps-cem-25-e-n": {
+   "product_page_url": "https://www.myactuator.com/cem-25-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_4e778ee17a94420cb983753d9f233419.zip?dn=CEM-25-251014.zip",
+   "step_page_url": "https://www.myactuator.com/%E5%89%AF%E6%9C%AC-downloads-hm-series",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator package; zip contains 'CEM25-3D.STEP' (listing read via range request). Page URLs contain '副本' (percent-encoded); the CEM pages use 'hm' / 'rmd-h' slugs by site mistake.",
+   "thumbnail": "assets/thumbnails/eps-cem-25-e-n.png"
+  },
+  "eps-cem-45-e-n": {
+   "product_page_url": "https://www.myactuator.com/cem-45-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_9adbd8660c5d4021941e00ff33d6cfb8.zip?dn=CEM-45-251014.zip",
+   "step_page_url": "https://www.myactuator.com/%E5%89%AF%E6%9C%AC-downloads-hm-series",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator package; zip contains 'CEM-45-3D.STEP' (listing read via range request). Page URLs contain '副本' (percent-encoded).",
+   "thumbnail": "assets/thumbnails/eps-cem-45-e-n.png"
+  },
+  "hej-50-48-30": {
+   "product_page_url": "https://global.maxongroup.com/high-efficiency-joints",
+   "step_page_url": "https://global.maxongroup.com/high-efficiency-joints",
+   "step_access": "request",
+   "step_match": "exact",
+   "notes": "Image file name matches P/N 922156. No public CAD; the HEJ 50 datasheet does not mention CAD, but the HEJ 70/90 datasheets say CAD is on request (robotics@maxongroup.com). Image ~2.5 MB."
+  },
+  "hej-90-48-140": {
+   "product_page_url": "https://global.maxongroup.com/high-efficiency-joints",
+   "step_page_url": "https://global.maxongroup.com/high-efficiency-joints",
+   "step_access": "request",
+   "step_match": "exact",
+   "notes": "Datasheet rev2.3: 'CAD models and detailed integration drawings are available on request' (robotics@maxongroup.com). Image shows both radial (831220) and axial (895330) connector versions; ~4 MB."
+  },
+  "9317-bxi-g": {
+   "product_page_url": "https://www.faulhaber.com/en/solutions/modified-solutions/faulhaber-bxi/",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "No public CAD: BXI is a 'modified solution', not in the eShop/configurator, and the page and technical manual offer no CAD. Ask via https://www.faulhaber.com/en/contact/inquiry/. Thumbnail is a TYPO3 '_processed_' URL whose hash can change."
+  },
+  "dm-j4340-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=100",
+   "step_url": "https://github.com/dmBots/DM-J4340-2EC/raw/master/models/3d/DM-J4340-2EC-V1.1_3d_20260325_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4340-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "family",
+   "notes": "The only STEP in the repo is named V1.1; no separate V1.0 model is published. Sibling: DM-J4340-2EC V1.1. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4340-2ec.png"
+  },
+  "dm-j4340-2ec-v1-1": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=135",
+   "step_url": "https://github.com/dmBots/DM-J4340-2EC/raw/master/models/3d/DM-J4340-2EC-V1.1_3d_20260325_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4340-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4340-2ec.png"
+  },
+  "dm-j4340p-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=101",
+   "step_url": "https://github.com/dmBots/DM-J4340P-2EC/raw/master/models/3d/DM-J4340P-2EC-V1.1_3d_20260228_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4340P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "family",
+   "notes": "The only STEP in the repo is named V1.1 (header says 4340 RAU 3505); no separate V1.0 model is published. Sibling: DM-J4340P-2EC V1.1. The thumbnail is a 2025-07 photo found only on this V1.0 page. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4340p-2ec.png"
+  },
+  "dm-j4340p-2ec-v1-1": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=134",
+   "step_url": "https://github.com/dmBots/DM-J4340P-2EC/raw/master/models/3d/DM-J4340P-2EC-V1.1_3d_20260228_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J4340P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "The vendor shows the same photos (and the same listing image) on the DM-J4340P-2EC and V1.1 pages, so the photo may show either version. The STEP is named V1.1. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j4340p-2ec.png"
+  },
+  "dm-j6216l-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=143",
+   "step_url": "https://github.com/dmBots/DM-J6216L-2EC/raw/master/models/3d/DM-J6216L-2EC%203D%20Model.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-J6216L-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j6216l-2ec.png"
+  },
+  "dm-j6216p-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=144",
+   "step_url": "https://github.com/dmBots/DM-J6216P-2EC/raw/master/models/3d/DM-J6216P-2EC%203D%20Model.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-J6216P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j6216p-2ec.png"
+  },
+  "dm-j6248p-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=110",
+   "step_url": "https://github.com/dmBots/DM-J6248P-2EC/raw/master/models/3d/DM%206248%20%E5%87%8F%E9%80%9F%E7%94%B5%E6%9C%BA20250717_1.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J6248P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "The only STEP in the DM-J6248P-2EC repo is named \"DM 6248\" (2025-07-17). The repo has a later 6248P 2D drawing (2025-09-20), so check the STEP against it. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j6248p-2ec.png"
+  },
+  "dm-j8520p-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=142",
+   "step_url": "https://github.com/dmBots/DM-J8520P-2EC/raw/master/models/3d/%E5%A4%96%E5%BD%A2%E6%A8%A1%E5%9E%8B-8520A.stp",
+   "step_page_url": "https://github.com/dmBots/DM-J8520P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "STEP is an outline model named \"8520A\" in the DM-J8520P-2EC repo. No manual is in the repo yet. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j8520p-2ec.png"
+  },
+  "dm-j10422p-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=126",
+   "step_url": "https://github.com/dmBots/DM-J10422P-2EC/raw/master/models/3d/DM-J10422P-2EC%E5%A4%96%E5%BD%A2%E5%9B%BE-20251231.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-J10422P-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "STEP is an outline model (2025-12-31). The repo also has an SLDPRT. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-j10422p-2ec.png"
+  },
+  "ec-a2806-p2-36": {
+   "product_page_url": "https://www.encos.cn/productinfo/178177.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a2806_p2_36.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a2806_p2_36",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A2806-P2-36(20250925).STEP\" (2025-09-25). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a2806-p2-36.png"
+  },
+  "ec-a4310-p2-36": {
+   "product_page_url": "https://www.encos.cn/productinfo/57543.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a4310_p2_36.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a4310_p2_36",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A4310-P2-36(20260123).STEP\" (2026-01-23). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a4310-p2-36.png"
+  },
+  "ec-a4315-p2-36": {
+   "product_page_url": "https://www.encos.cn/productinfo/55373.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a4315_p2_36.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a4315_p2_36",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A4315-P2-36-V2.0(20260123).STEP\" (2026-01-23). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a4315-p2-36.png"
+  },
+  "ec-a6408-p2-25": {
+   "product_page_url": "https://www.encos.cn/productinfo/55372.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a6408_p2_25.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a6408_p2_25",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A6408-P2-25.STEP\" (2025-05-07). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a6408-p2-25.png"
+  },
+  "ec-a6416-p2-25": {
+   "product_page_url": "https://www.encos.cn/productinfo/57096.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a6416_p2_25.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a6416_p2_25",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A6416-P2-25.STEP\" (2025-09-12). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a6416-p2-25.png"
+  },
+  "ec-a8112-p1-18": {
+   "product_page_url": "https://www.encos.cn/productinfo/57074.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a8112_p1_18.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a8112_p1_18",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A8112-P1-18(20251122).STEP\" (2025-11-22). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a8112-p1-18.png"
+  },
+  "ec-a8116-p1-18": {
+   "product_page_url": "https://www.encos.cn/productinfo/57098.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a8116_p1_18.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a8116_p1_18",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A8116-P1-18(20251201).STEP\" (2025-12-01). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a8116-p1-18.png"
+  },
+  "ec-a10020-p1-12": {
+   "product_page_url": "https://www.encos.cn/productinfo/57076.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a10020_p1_12.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a10020_p1_12",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A10020-P1-12.STEP\" (2025-09-20). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a10020-p1-12.png"
+  },
+  "ec-a13715-p1-12-67": {
+   "product_page_url": "https://www.encos.cn/productinfo/57100.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a13715_p1_12_67.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a13715_p1_12_67",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A13715-P1-12.67(20251014).STEP\" (2025-10-14). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a13715-p1-12-67.png"
+  },
+  "ec-a13720-p1-11-4": {
+   "product_page_url": "https://www.encos.cn/productinfo/57101.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a13720_p1_11_4.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a13720_p1_11_4",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A13720-P1-11.4(20251014).STEP\" (2025-10-14). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a13720-p1-11-4.png"
+  },
+  "ec-a4310-p2-36h": {
+   "product_page_url": "https://www.encos.cn/productinfo/55390.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a4310_p2_36h.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a4310_p2_36h",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A4310-P2-36H(20260122).STEP\" (2026-01-23). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a4310-p2-36h.png"
+  },
+  "ec-a6408-p2-16h": {
+   "product_page_url": "https://www.encos.cn/productinfo/178198.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). Sibling EC-A6408-P2-30.25H STEP exists but is not the same housing (datasheet 88x65 vs 88x60 mm)."
+  },
+  "ec-a6408-p2-30-25h": {
+   "product_page_url": "https://www.encos.cn/productinfo/55391.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a6408_p2_30_25h.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a6408_p2_30_25h",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A6408-P2-30.25H(20250925).STEP\" (2025-09-27). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a6408-p2-30-25h.png"
+  },
+  "ec-a6408-p2-30-25hb": {
+   "product_page_url": "https://www.encos.cn/productinfo/300909.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb is official encos.cn listing image but img.wanwang.xin returns 403 without an encos.cn Referer (hotlink protection): download and self-host. No distributor image found. No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). HB is longer than 30.25H (datasheet 88x73 vs 88x65 mm), so the 30.25H STEP/image are not a housing match."
+  },
+  "ec-a6416-p2-30-25h": {
+   "product_page_url": "https://www.encos.cn/productinfo/178200.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a6416_p2_30_25h.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a6416_p2_30_25h",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A6416-P2-30.25H(20250928).STEP\" (2026-01-14). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a6416-p2-30-25h.png"
+  },
+  "ec-a8112-p1-18h": {
+   "product_page_url": "https://www.encos.cn/productinfo/57102.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a8112_p1_18h.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a8112_p1_18h",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A8112-P1-18H.STEP\" (2025-06-11). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a8112-p1-18h.png"
+  },
+  "ec-a8116-p1-18h": {
+   "product_page_url": "https://www.encos.cn/productinfo/57103.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a8116_p1_18h.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a8116_p1_18h",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A8116-P1-18H(20251201).STEP\" (2025-12-01). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a8116-p1-18h.png"
+  },
+  "ec-a10010-p2-16h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308481.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb is official encos.cn listing image but img.wanwang.xin returns 403 without an encos.cn Referer (hotlink protection): download and self-host. No distributor image found. No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser)."
+  },
+  "ec-a10010-p2-24h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308484.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). No image found: official listing page 2 is AJAX-loaded and product pages are JS-rendered. Siblings differ in length (datasheet)."
+  },
+  "ec-a10015-p2-16h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308482.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). No image found: official listing page 2 is AJAX-loaded and product pages are JS-rendered."
+  },
+  "ec-a10015-p2-24h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308485.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). No image found: official listing page 2 is AJAX-loaded and product pages are JS-rendered."
+  },
+  "ec-a10020-p2-16h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308483.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). No image found: official listing page 2 is AJAX-loaded and product pages are JS-rendered."
+  },
+  "ec-a10020-p2-24h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308486.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a10020_p2_24.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a10020_p2_24",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "family",
+   "notes": "Thumb is family image of EC-A10020-P2-24 (AIFitLab). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A10020-P2-24.STEP\" (2025-09-20). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). Family: EC-A10020-P2-24 (datasheet 124x85 mm/2.21 kg vs 124x84.5 mm/2.21 kg; both in hollow series). Confirm same housing.",
+   "thumbnail": "assets/thumbnails/ec-a10020-p2-24h.png"
+  },
+  "ec-a10020-p2-24": {
+   "product_page_url": "https://www.encos.cn/productinfo/57105.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a10020_p2_24.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a10020_p2_24",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A10020-P2-24.STEP\" (2025-09-20). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser). Listed in the hollow (中空) series on encos.cn and in the datasheet.",
+   "thumbnail": "assets/thumbnails/ec-a10020-p2-24h.png"
+  },
+  "ec-a5016-p2-17h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308464.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a5020-p2-17h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308465.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a5025-p2-17h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308466.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a7216-p2-22h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308467.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a7220-p2-22h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308469.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a7225-p2-22h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308470.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a9016-p2-23-625h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308471.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a9020-p2-23-625h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308472.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a9025-p2-23-625h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308473.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a10820-p2-24h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308474.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "ec-a10825-p2-24h": {
+   "product_page_url": "https://www.encos.cn/productinfo/308477.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). Gen-2 (72 V): no standalone STEP found; encos.cn download center lists \"AB款参考配合零件.zip\" (mating parts, per search index; not the joint). Gen-2 joints only appear inside EncosTech/hunter130_hardware full-robot STEP (LFS)."
+  },
+  "erob-80f": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80f",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80F/eRob80F_V4/eRob80FXXI-XX-18CX_V4_MC2B.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Single-variant zip (18CX, V4) from the zeroerr.cn Chinese download page; it holds the .STEP, .IGS, .x_t and PDF. The English 80F page links an all-variant archive (https://dl.zeroerr.cn/static/download/20260303/eRob80F%202D%263D.zip) that I could not verify because dl.zeroerr.cn stopped answering. 80F is missing from the English 2D/3D page. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used.",
+   "thumbnail": "assets/thumbnails/erob-80f.png"
+  },
+  "erob-70t": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70t",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobT/eRob70T/V4/eRob70H%C3%97%C3%97T-XX-18CX_V4_MC2B.CX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Product-level archive for eRob70T (files named eRob70H××T, ×× = ratio), all variants. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobT/eRob70T/V4/eRob70H%C3%97%C3%97T-XX-18CX_V4_MC2B.CX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. The T housing differs from the H/I housing of the same size. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob-70t.png"
+  },
+  "erob-80t": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80t",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobT/eRob80T/V5/eRob80H%C3%97%C3%97T-XX-18CX_V5_MC2D.CX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Product-level archive for eRob80T (files named eRob80H××T, ×× = ratio), all variants. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobT/eRob80T/V5/eRob80H%C3%97%C3%97T-XX-18CX_V5_MC2D.CX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. The T housing differs from the H/I housing of the same size. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob-80t.png",
+   "render_flip": true
+  },
+  "erob-90t": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90t",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobT/eRob90T/V3/eRob90H%C3%97%C3%97T-XX-18CX_V3_MC2A.CX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Product-level archive for eRob90T (files named eRob90H××T, ×× = ratio), all variants. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobT/eRob90T/V3/eRob90H%C3%97%C3%97T-XX-18CX_V3_MC2A.CX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. The T housing differs from the H/I housing of the same size. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob-90t.png"
+  },
+  "h25-45": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2488-25-XX_H25_Actuator/A-2488-25-XX.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2488-25-XX_H25_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and image cover H25-45/-90/-140; datasheet gives the same 2.9 kg and 126x115x114 mm for all three.",
+   "thumbnail": "assets/thumbnails/h25-45.png"
+  },
+  "h25-90": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2488-25-XX_H25_Actuator/A-2488-25-XX.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2488-25-XX_H25_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and image cover H25-45/-90/-140; datasheet gives the same 2.9 kg and 126x115x114 mm for all three.",
+   "thumbnail": "assets/thumbnails/h25-45.png"
+  },
+  "h25-140": {
+   "product_page_url": "https://www.hebirobotics.com/actuators",
+   "step_url": "https://media.githubusercontent.com/media/HebiRobotics/hebi-cad/main/A-2488-25-XX_H25_Actuator/A-2488-25-XX.STEP",
+   "step_page_url": "https://github.com/HebiRobotics/hebi-cad/tree/main/A-2488-25-XX_H25_Actuator",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Official HEBI hebi-cad repo; files are Git LFS, so URLs use media.githubusercontent.com. One CAD and image cover H25-45/-90/-140; datasheet gives the same 2.9 kg and 126x115x114 mm for all three.",
+   "thumbnail": "assets/thumbnails/h25-45.png"
+  },
+  "mja-h11": {
+   "product_page_url": "https://techsoft-robots.com/en/product/joint-module/mja-h",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Image is small (180x147 webp). No MJA-H CAD in Techsoft's download center (it has STEP only for the older MJA14/MJA17, MJB and RJS modules)."
+  },
+  "mja-h17s": {
+   "product_page_url": "https://techsoft-robots.com/en/product/joint-module/mja-h",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Image is small (180x147 webp). No MJA-H CAD in Techsoft's download center (it has STEP only for the older MJA14/MJA17, MJB and RJS modules)."
+  },
+  "mja-h17t": {
+   "product_page_url": "https://techsoft-robots.com/en/product/joint-module/mja-h",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Image is small (180x147 webp). No MJA-H CAD in Techsoft's download center (it has STEP only for the older MJA14/MJA17, MJB and RJS modules)."
+  },
+  "eps-rh-11-80-c-n-d": {
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_2984d301d4b64312b49d0f1166fe3fff.zip?dn=HM50-80-E-N-D%20261127.zip",
+   "step_page_url": "https://www.myactuator.com/%E5%89%AF%E6%9C%AC-downloads-h-series",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "RH-11 no longer listed. Image and CAD are HM-50 (EPS-HM-50-80-E-N-D, zip contains HM50-80-E-N-D.STEP): 2025 catalog gives HM-50 identical specs, 52 mm flange and 0.38 kg, but drawing length 69.5 vs 73 mm and CAN+EtherCAT variant. Check before use.",
+   "thumbnail": "assets/thumbnails/eps-rh-11-80-c-n-d.png",
+   "render_flip": true
+  },
+  "eps-rh-14-100-e-n-d": {
+   "product_page_url": "https://www.myactuator.com/rh-14details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_80d85177821b4840859a3f2f79269182.zip?dn=RH-14-100-E-N-D%20260805.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-rhseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator package; zip contains 'RH-14-100-E-N-D 3D-A0.STEP' (listing read via range request). Zip is ~30 MB (includes product manual).",
+   "thumbnail": "assets/thumbnails/eps-rh-14-100-e-n-d.png",
+   "render_flip": true
+  },
+  "eps-rh-17-lite-100-c-n-d": {
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_6302113a5bab47eeab527c6db50c8fee.zip?dn=HM70-100-E-N-D%20261127.zip",
+   "step_page_url": "https://www.myactuator.com/%E5%89%AF%E6%9C%AC-downloads-h-series",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "RH-17 Lite no longer listed. Image and CAD are HM-70 (EPS-HM-70-100-E-N-D, zip contains HM70-100-E-N-D.STEP), which the 2025 catalog gives the same specs and 0.8 kg; CAN+EtherCAT variant. Housing identity not confirmed.",
+   "thumbnail": "assets/thumbnails/eps-rh-17-lite-100-c-n-d.png",
+   "render_flip": true
+  },
+  "eps-rh-17-100-e-n-d": {
+   "product_page_url": "https://www.myactuator.com/rh-17details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_e83c5096831240dbb0f680b9f6b2cfeb.zip?dn=RH-17-100-E-B-D%20260805.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-rhseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator package; zip contains 'RH-17-100-E-N-D 3D-A.STEP' (listing read via range request). Zip is named for the -B-D (brake) model but also holds the -N-D STEP. ~33 MB.",
+   "thumbnail": "assets/thumbnails/eps-rh-17-100-e-n-d.png",
+   "render_flip": true
+  },
+  "eps-rh-20-100-e-n-d": {
+   "product_page_url": "https://www.myactuator.com/rh-20details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_5ebf837a05c14a718f4c6611666c03ad.zip?dn=RH-20-100-E-B-D%20260805.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-rhseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator package; zip contains 'RH-20-100-E-N-D 3D A.STEP' (listing read via range request). Zip is named for the -B-D model but also holds the -N-D STEP. ~39 MB.",
+   "thumbnail": "assets/thumbnails/eps-rh-20-100-e-n-d.png",
+   "render_flip": true
+  },
+  "eps-rh-25-100-e-n-d": {
+   "product_page_url": "https://www.myactuator.com/rh-25details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_bc732701dadf4512a0d917ecaab12747.zip?dn=RH-25-100-E-B-D%20260805.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-rhseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator package; zip contains 'RH-25-100-E-N-D 3D-A0.STEP' (listing read via range request). Zip is named for the -B-D model but also holds the -N-D STEP. ~33 MB.",
+   "thumbnail": "assets/thumbnails/eps-rh-25-100-e-n-d.png",
+   "render_flip": true
+  },
+  "eps-rh-32-100-e-n-d": {
+   "product_page_url": "https://www.myactuator.com/rh-32details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_60073a382e7844e087edb3d98549776e.zip?dn=RH-32-100-E-B-D%20260805.zip",
+   "step_page_url": "https://www.myactuator.com/downloads-rhseries",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Official MyActuator package; zip contains 'RH-32-100-E-N-D 3D-A0.STEP' (listing read via range request). Zip is named for the -B-D model but also holds the -N-D STEP. ~31 MB.",
+   "thumbnail": "assets/thumbnails/eps-rh-32-100-e-n-d.png",
+   "render_flip": true
+  },
+  "eps-hm-60-15-100-c": {
+   "product_page_url": "https://www.myactuator.com/hm-60-details",
+   "step_url": "https://www.myactuator.com/_files/archives/cab28a_76c9e2025d4844bf8e5721ffd8a07206.zip?dn=HM60-100-E-N-D%20261127.zip",
+   "step_page_url": "https://www.myactuator.com/%E5%89%AF%E6%9C%AC-downloads-h-series",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Official MyActuator package; zip contains 'HM60-100-E-N-D.STEP' (listing read via range request). Site now offers HM-60 only as EPS-HM-60-100-E-N-D (CAN+EtherCAT); image shows that variant's EtherCAT ports. Catalog CAN-only -C part may differ at the connector end.",
+   "thumbnail": "assets/thumbnails/eps-hm-60-15-100-c.png",
+   "render_flip": true
+  },
+  "erob70f-50": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70f",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70F/eRob70F_V4/eRob70F_F_V4.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70F (part no. eRob70F××I, ×× = ratio) uses one housing for all ratios. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Image is from the eRob70F page gallery (www.zeroerr.com, no Referer needed). step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob70f-50.png"
+  },
+  "erob70f-80": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70f",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70F/eRob70F_V4/eRob70F_F_V4.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70F (part no. eRob70F××I, ×× = ratio) uses one housing for all ratios. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Image is from the eRob70F page gallery (www.zeroerr.com, no Referer needed). The current eRob70F page lists only ratios 50 and 100. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob70f-50.png"
+  },
+  "erob70f-100": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70f",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70F/eRob70F_V4/eRob70F_F_V4.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70F (part no. eRob70F××I, ×× = ratio) uses one housing for all ratios. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Image is from the eRob70F page gallery (www.zeroerr.com, no Referer needed). step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob70f-50.png"
+  },
+  "erob70h-50": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I (part no. eRob70H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob70I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob70h-80": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I (part no. eRob70H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob70I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob70h-100": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I (part no. eRob70H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob70I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob70h-120": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I (part no. eRob70H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob70I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob80h-50": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V5/eRob80H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I (part no. eRob80H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob80I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob80h-50.png"
+  },
+  "erob80h-80": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V5/eRob80H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I (part no. eRob80H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob80I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob80h-50.png"
+  },
+  "erob80h-100": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V5/eRob80H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I (part no. eRob80H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob80I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob80h-50.png"
+  },
+  "erob80h-120": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V5/eRob80H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I (part no. eRob80H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob80I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob80h-50.png"
+  },
+  "erob90h-50": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V3/eRob90H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I (part no. eRob90H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob90I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob90h-50.png"
+  },
+  "erob90h-80": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V3/eRob90H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I (part no. eRob90H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob90I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob90h-50.png"
+  },
+  "erob90h-100": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V3/eRob90H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I (part no. eRob90H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob90I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob90h-50.png"
+  },
+  "erob90h-120": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V3/eRob90H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I (part no. eRob90H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob90I. Archive lists .STEP/.IGS/.x_t/PDF directly (zip directory read by range request). dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob90h-50.png"
+  },
+  "erob110h-50": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I (part no. eRob110H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob110I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110h-80": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I (part no. eRob110H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob110I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110h-100": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I (part no. eRob110H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob110I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110h-120": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I (part no. eRob110H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob110I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110h-160": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I (part no. eRob110H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob110I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. The current eRob110I page lists ratios 50 to 120 only. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob142h-50": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob142i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob142I (part no. eRob142H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob142I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob142h-50.png"
+  },
+  "erob142h-80": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob142i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob142I (part no. eRob142H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob142I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob142h-50.png"
+  },
+  "erob142h-100": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob142i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob142I (part no. eRob142H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob142I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob142h-50.png"
+  },
+  "erob142h-120": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob142i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob142I (part no. eRob142H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob142I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob142h-50.png"
+  },
+  "erob142h-160": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob142i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob142I (part no. eRob142H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob142I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob142I/V4/eRob142H%C3%97%C3%97I-XX-18CX_V4_MC2B.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob142h-50.png"
+  },
+  "erob170h-50": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob170i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob170I (part no. eRob170H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob170I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob170h-50.png"
+  },
+  "erob170h-80": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob170i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob170I (part no. eRob170H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob170I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob170h-50.png"
+  },
+  "erob170h-100": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob170i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob170I (part no. eRob170H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob170I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob170h-50.png"
+  },
+  "erob170h-120": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob170i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob170I (part no. eRob170H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob170I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob170h-50.png"
+  },
+  "erob170h-160": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob170i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.com/support/download/drawings/eRob2D3D",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob170I (part no. eRob170H××I, ×× = ratio) uses one housing for all ratios; the H rows are now sold as eRob170I. STEP sits inside nested per-variant zips; the same-name single-variant zip has .step at top level: https://download.zeroerr.cn/static/download/eRobI/eRob170I/V3/eRob170H%C3%97%C3%97I-XX-18CX_V3_MC2A.DX.XX.zip. dl.zeroerr.cn gave 200 application/zip, then stopped answering me (rate limit?); re-check. Page image is on cdn.zeroerr.com (Referer ACL: 403 when hotlinked); the www.zeroerr.com copy of the same path is used. step_url is the single-variant zip on download.zeroerr.cn; dl.zeroerr.cn (all variants) refused automated downloads.",
+   "thumbnail": "assets/thumbnails/erob170h-50.png"
+  },
+  "dm-jh11-51-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=120",
+   "step_url": "https://github.com/dmBots/DM-JH11-51_101-2EC/raw/master/models/3d/DM-JH11-2EC-20251015.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-JH11-51_101-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP (plus x_t) for both JH11 ratios (51:1 and 101:1). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh11-51-2ec.png"
+  },
+  "dm-jh11-101-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=120",
+   "step_url": "https://github.com/dmBots/DM-JH11-51_101-2EC/raw/master/models/3d/DM-JH11-2EC-20251015.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-JH11-51_101-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP (plus x_t) for both JH11 ratios (51:1 and 101:1). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh11-51-2ec.png"
+  },
+  "dm-jh14-51-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=127",
+   "step_url": "https://github.com/dmBots/DM-JH14-51_101-2EC/raw/master/models/3d/DM-JH14-2EC-20260108.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-JH14-51_101-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP (plus x_t) for both JH14 ratios (51:1 and 101:1). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh14-51-2ec.png"
+  },
+  "dm-jh14-101-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=127",
+   "step_url": "https://github.com/dmBots/DM-JH14-51_101-2EC/raw/master/models/3d/DM-JH14-2EC-20260108.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-JH14-51_101-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP (plus x_t) for both JH14 ratios (51:1 and 101:1). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh14-51-2ec.png"
+  },
+  "dm-jh17-51-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=128",
+   "step_url": "https://github.com/dmBots/DM-JH17-51_101-2EC/raw/master/models/3d/DM-JH17-2EC-20260302.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-JH17-51_101-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP (plus x_t) for both JH17 ratios (51:1 and 101:1). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh17-51-2ec.png"
+  },
+  "dm-jh17-101-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=128",
+   "step_url": "https://github.com/dmBots/DM-JH17-51_101-2EC/raw/master/models/3d/DM-JH17-2EC-20260302.STEP",
+   "step_page_url": "https://github.com/dmBots/DM-JH17-51_101-2EC/tree/master/models/3d",
+   "step_access": "direct",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP (plus x_t) for both JH17 ratios (51:1 and 101:1). Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh17-51-2ec.png"
+  },
+  "dm-jh20-51-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=149",
+   "step_url": "https://github.com/dmBots/DM-JH20-51_101-2EC/raw/master/3d/DM-JH20-51_101-2EC-3D-20261127.stp",
+   "step_page_url": "https://github.com/dmBots/DM-JH20-51_101-2EC/tree/master/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP for both JH20 ratios (51:1 and 101:1). The STEP is 55 MB and sits in a top-level 3d/ folder, not models/3d/. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh20-51-2ec.png"
+  },
+  "dm-jh20-101-2ec": {
+   "product_page_url": "https://www.mdmbot.com/index.php?c=show&id=149",
+   "step_url": "https://github.com/dmBots/DM-JH20-51_101-2EC/raw/master/3d/DM-JH20-51_101-2EC-3D-20261127.stp",
+   "step_page_url": "https://github.com/dmBots/DM-JH20-51_101-2EC/tree/master/3d",
+   "step_access": "direct",
+   "step_format": "stp",
+   "step_match": "exact",
+   "notes": "The vendor publishes one product page, one photo set and one STEP for both JH20 ratios (51:1 and 101:1). The STEP is 55 MB and sits in a top-level 3d/ folder, not models/3d/. Product page is Chinese-only.",
+   "thumbnail": "assets/thumbnails/dm-jh20-51-2ec.png"
+  },
+  "ec-a3814-h14-107": {
+   "product_page_url": "https://www.encos.cn/productinfo/55392.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a3814_h14_107.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a3814_h14_107",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A3814-H14-107.STEP\" (2025-09-28). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a3814-h14-107.png"
+  },
+  "ec-a5013-h17-100": {
+   "product_page_url": "https://www.encos.cn/productinfo/55393.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a5013_h17_100.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a5013_h17_100",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A5013-H17-100.STEP\" (2025-09-28). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a5013-h17-100.png"
+  },
+  "ec-a6013-h20-100": {
+   "product_page_url": "https://www.encos.cn/productinfo/55394.html",
+   "step_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/encos_ec_a6013_h20_100.step",
+   "step_page_url": "https://www.step.parts/parts/encos_ec_a6013_h20_100",
+   "step_access": "third_party",
+   "step_format": "step",
+   "step_match": "exact",
+   "notes": "Thumb from distributor AIFitLab (ENCOS-branded product image); official encos.cn images are hotlink-protected (403 without Referer). STEP is a third-party mirror (step.parts, GitHub LFS, no ENCOS license notice) of ENCOS SolidWorks export \"EC-A6013-H20-100.(20250928)SLDASM.STEP\" (2025-09-28). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser).",
+   "thumbnail": "assets/thumbnails/ec-a6013-h20-100.png"
+  },
+  "ec-a6416-h25-100b": {
+   "product_page_url": "https://www.encos.cn/productinfo/308479.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb is official encos.cn listing image but img.wanwang.xin returns 403 without an encos.cn Referer (hotlink protection): download and self-host. No distributor image found. No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser)."
+  },
+  "ec-a8116-h32-100b": {
+   "product_page_url": "https://www.encos.cn/productinfo/308480.html",
+   "step_access": "none",
+   "step_match": "none",
+   "notes": "Thumb is official encos.cn listing image but img.wanwang.xin returns 403 without an encos.cn Referer (hotlink protection): download and self-host. No distributor image found. No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser)."
+  }
+ }
+}

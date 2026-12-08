@@ -117,3 +117,30 @@ calibration = {
   only sends `SET_MIT_KP_KD` when they change.
 - `with_control_frequency()` sets the requested feedback intervals for the
   feedback-1 and feedback-2 streams.
+
+## Actuator catalog site
+
+`docs/` is a static site for GitHub Pages that helps you choose an actuator. You can
+filter and sort the catalog, plot any two properties against each other, compare up
+to four actuators, and estimate a joint's gear ratio, mass, and size from its torque
+and speed. The data is the actuator catalog of
+[Draft](https://arxiv.org/abs/2609.38405) (MIT license): 183 integrated actuators from
+datasheets. Its license is kept in `docs/data/LICENSE`. Actuators that this library
+can drive (eRob and RobStride) carry a badge.
+
+To preview the site locally:
+
+```bash
+python3 -m http.server -d docs
+```
+
+Then open http://localhost:8000. The pages load `docs/data/actuators.json` with
+`fetch`, so opening the HTML files directly from disk does not work.
+
+To rebuild `docs/data/actuators.json` from a checkout of the Draft repository:
+
+```bash
+uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
+```
+
+To publish the site, set GitHub Pages to deploy from the `main` branch, `/docs` folder.
