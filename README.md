@@ -143,4 +143,24 @@ To rebuild `docs/data/actuators.json` from a checkout of the Draft repository:
 uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
 ```
 
+`docs/data/media.json` holds each actuator's product page and STEP model link, found
+on vendor sites and edited by hand. The thumbnails in `docs/assets/thumbnails/` are
+line-art renders of those STEP models. To download the STEP files and render the
+thumbnails:
+
+```bash
+uv run --no-project --with "cadquery-ocp<8" --with moderngl --with numpy --with pillow \
+  python docs/render_thumbnails.py
+```
+
+The script saves each model as `docs/models/<id>.step`, renders it with OpenGL, and
+writes the image path into `media.json`. Git ignores `docs/models/`, so the site links
+to the vendor for STEP downloads. Actuators that share a model share one file. The
+script keeps files and images that already exist: delete a STEP file to download it
+again, or use `--force` to render again. Rendering needs an EGL device, which can be a
+GPU or Mesa's software renderer. Select one with `--egl-device` if the default fails.
+If a render shows the back of the actuator, set `"render_flip": true` on that entry in
+`media.json`. Actuators without a STEP link get a drawing made from their diameter and
+length.
+
 To publish the site, set GitHub Pages to deploy from the `main` branch, `/docs` folder.

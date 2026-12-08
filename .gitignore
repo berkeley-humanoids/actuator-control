@@ -16,3 +16,6 @@ actuator_control/_rust*.so
 # Local tool state
 .codex
 .codex/
+
+# Vendor STEP models, downloaded by docs/render_thumbnails.py
+docs/models/
