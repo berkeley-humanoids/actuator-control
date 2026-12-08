@@ -163,4 +163,6 @@ If a render shows the back of the actuator, set `"render_flip": true` on that en
 `media.json`. Actuators without a STEP link get a drawing made from their diameter and
 length.
 
-To publish the site, set GitHub Pages to deploy from the `main` branch, `/docs` folder.
+On each push to `main` that changes `docs/`, `.github/workflows/pages.yml` deploys the
+site to https://berkeley-humanoids.github.io/actuator-control/. The repository's Pages
+source must be set to GitHub Actions.
