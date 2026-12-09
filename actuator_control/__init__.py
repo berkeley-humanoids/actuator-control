@@ -1,38 +1,68 @@
-"""Unified Python interface backed by the Rust extension module."""
+from enum import IntEnum
 
-from .api import Actuator, ActuatorState, BusBase
-from .erob import EROB_PARAMETER_DATA_TYPES, EROB_PROTOCOL, ERobBus, ErobCommandType, ErobMode, ErobParameterType
-from .protocol import ACTUATOR_PROTOCOLS, ActuatorProtocol, get_parameter_data_type
-from .robstride import (
-    ROBSTRIDE_PARAMETER_DATA_TYPES,
-    ROBSTRIDE_PROTOCOL,
-    RobstrideBus,
-    RobstrideCommunicationType,
-    RobstrideParameterType,
-)
-from .sito import SITO_PARAMETER_DATA_TYPES, SITO_PROTOCOL, SitoBus, SitoCommunicationType, SitoMode
+from ._rust import Actuator, ActuatorState, Bus, ERobBus, RobstrideBus, SitoBus
+
+
+class ERobParameter(IntEnum):
+    ACTUAL_POSITION = 0x0002
+    ACTUAL_SPEED = 0x0005
+    MOTOR_CURRENT = 0x0008
+    ERROR_CODE = 0x001F
+    RUN_STATUS = 0x0020
+    POWER_TEMP = 0x0026
+    CONTROL_MODE = 0x004E
+    MAX_POSITION_ERROR = 0x0054
+    MAX_SPEED = 0x0055
+    POSITION_LOOP_GAIN = 0x0064
+    SPEED_LOOP_GAIN = 0x0066
+    SPEED_LOOP_INTEGRAL = 0x0067
+    TARGET_POSITION = 0x0086
+    RELATIVE_POSITION = 0x0087
+    ACCELERATION = 0x0088
+    DECELERATION = 0x0089
+    TARGET_SPEED = 0x008A
+    MOTION_MODE = 0x008D
+    PID_ADJUSTMENT = 0x0124
+
+
+class RobstrideParameter(IntEnum):
+    MECHANICAL_OFFSET = 0x2005
+    MEASURED_POSITION = 0x3016
+    MEASURED_VELOCITY = 0x3017
+    MEASURED_TORQUE = 0x302C
+    MODE = 0x7005
+    IQ_TARGET = 0x7006
+    VELOCITY_TARGET = 0x700A
+    TORQUE_LIMIT = 0x700B
+    CURRENT_KP = 0x7010
+    CURRENT_KI = 0x7011
+    CURRENT_FILTER_GAIN = 0x7014
+    POSITION_TARGET = 0x7016
+    VELOCITY_LIMIT = 0x7017
+    CURRENT_LIMIT = 0x7018
+    MECHANICAL_POSITION = 0x7019
+    IQ_FILTERED = 0x701A
+    MECHANICAL_VELOCITY = 0x701B
+    VBUS = 0x701C
+    POSITION_KP = 0x701E
+    VELOCITY_KP = 0x701F
+    VELOCITY_KI = 0x7020
+    VELOCITY_FILTER_GAIN = 0x7021
+    VEL_ACCELERATION_TARGET = 0x7022
+    PP_VELOCITY_MAX = 0x7024
+    PP_ACCELERATION_TARGET = 0x7025
+    EPSCAN_TIME = 0x7026
+    CAN_TIMEOUT = 0x7028
+    ZERO_STATE = 0x7029
+
 
 __all__ = [
     "Actuator",
     "ActuatorState",
-    "BusBase",
+    "Bus",
     "ERobBus",
+    "ERobParameter",
     "RobstrideBus",
-    "ActuatorProtocol",
-    "ACTUATOR_PROTOCOLS",
-    "EROB_PARAMETER_DATA_TYPES",
-    "EROB_PROTOCOL",
-    "ROBSTRIDE_PARAMETER_DATA_TYPES",
-    "ROBSTRIDE_PROTOCOL",
-    "SITO_PARAMETER_DATA_TYPES",
-    "SITO_PROTOCOL",
-    "ErobCommandType",
-    "ErobMode",
-    "ErobParameterType",
-    "RobstrideCommunicationType",
-    "RobstrideParameterType",
-    "SitoCommunicationType",
-    "SitoMode",
-    "get_parameter_data_type",
+    "RobstrideParameter",
     "SitoBus",
 ]
