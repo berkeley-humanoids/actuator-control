@@ -1,5 +1,3 @@
-// Product page: one actuator's specs, its place in the catalog, and similar parts.
-
 import {
   CATEGORIES, METRIC, actuator_svg, bind_compare_checkboxes, cad_link, card_html, compare_ids, describe, escape_html,
   format_metric, format_number, format_size, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,
@@ -21,7 +19,6 @@ function host_name(url) {
   return new URL(url).hostname.replace(/^www\./, "");
 }
 
-/** Render of the vendor's STEP model and the dimension drawing, with a toggle when there is a render. */
 function media_html(a) {
   const drawing = actuator_svg(a, { scale_cue: false, dimensions: true });
   if (!a.media.thumbnail) return `<div class="pdp-media">${drawing}</div>`;
