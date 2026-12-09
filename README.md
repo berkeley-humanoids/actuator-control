@@ -1,122 +1,133 @@
 # Actuator Control
 
-Actuator Control is a communication library to interface with eRob, Robstride, and Sito actuators over
-SocketCAN. The implementation is in Rust, with Python bindings.
-
-The main control model exposed by the library is MIT control. At the API level,
-an MIT command is one control frame with five fields:
-
-- `position`: target output position in radians
-- `velocity`: target output velocity in radians per second
-- `kp`: proportional gain, or stiffness
-- `kd`: derivative gain, or damping
-- `torque`: feedforward output torque in newton-meters
-
-Those values are sent with `write_mit_control()`. The library keeps that control
-surface consistent across backends even when the underlying device protocol does
-not use a literal MIT packet on the wire.
+Actuator Control drives eRob, Robstride, and Sito actuators over SocketCAN. The core is in Rust,
+with a Python API.
 
 ## Installation
 
-The package uses `maturin` to provide Python-Rust binding under the hood, but `uv` remains the user-facing
-workflow for syncing, building, and running the project.
+The package builds with `maturin`. Use `uv` to sync, build, and run it:
 
 ```bash
 uv sync
 ```
 
-For the plotting utilities in `examples/actuator_characterization`:
+The examples need the `examples` extra:
 
 ```bash
 uv sync --extra examples
 ```
 
-## Runtime model
+Set the bitrate and bring the CAN interface up before you connect, as `examples/canup.sh` does:
 
-## MIT control model
-
-`write_mit_control(actuator, position, velocity, kp, kd, torque)` is the main
-command interface for closed-loop actuator control.
-
-Conceptually, the commanded output torque is:
-
-```text
-tau = kp * (position_target - position) +
-      kd * (velocity_target - velocity) +
-      torque_feedforward
+```bash
+sudo ip link set can0 up type can bitrate 1000000
 ```
 
-All three backends now use the same receive architecture:
-
-1. Python API calls send command frames on the calling thread
-2. a dedicated receive thread continuously reads the bus
-3. received frames are dispatched by protocol/message type
-4. the receiver updates the local actuator state buffer
-5. `get_state()` returns the latest cached state reported by the backend
-
-For eRob, `write_mit_control()` refreshes the cached position and velocity
-before returning.
-
-## Examples
+## Usage
 
 ```python
-from actuator_control import Actuator, ERobBus
+from actuator_control import Actuator, RobstrideBus
 
-actuators = {
-    "joint": Actuator(id=15, model="eRob70"),
-}
-
-bus = ERobBus(channel="can0", actuators=actuators, bitrate=1_000_000)
+bus = RobstrideBus("can0", {"knee": Actuator(id=11, model="rs-02")})
 bus.connect()
-
 try:
-    bus.enable("joint")
-    bus.write_mit_control("joint", position=0.25, velocity=0.0, kp=10.0, kd=1.0, torque=0.0)
-    state = bus.get_state("joint")
-    if state is not None:
-        print(state.position, state.velocity)
+    bus.enable("knee")
+    bus.write_mit_control("knee", position=0.25, kp=10.0, kd=1.0)
+    print(bus.get_state("knee"))
 finally:
     bus.disconnect()
 ```
 
-More examples can be found in `./examples/` folder.
+`ERobBus`, `RobstrideBus`, and `SitoBus` share the `Bus` API:
+
+| Member | Description |
+|---|---|
+| `connect()` | Open the CAN channel and start the receive thread. |
+| `disconnect(disable_torque=True)` | Disable every actuator, then close the channel. |
+| `enable(actuator)`, `disable(actuator)` | Turn the actuator's torque on or off. |
+| `write_mit_control(actuator, position, kp, kd, velocity=0.0, torque=0.0)` | Send one MIT command. |
+| `get_state(actuator)` | Return the latest `ActuatorState`, or `None` before the first feedback. |
+| `is_connected`, `tx_counter`, `rx_counter` | Connection state and frame counts. |
+
+`ActuatorState` has `position`, `velocity`, `torque`, `temperature` (°C), and `faults`.
+
+Vendor-specific members:
+
+- `ERobBus.read(actuator, parameter)` and `ERobBus.write(actuator, parameter, value)` access integer
+  registers. `ERobParameter` lists them.
+- `RobstrideBus.read` and `RobstrideBus.write` access integer and float parameters.
+  `RobstrideParameter` lists them.
+- `RobstrideBus.clear_fault(actuator)` clears the device faults and the cached faults.
+- `RobstrideBus.ping(channel, device_id, timeout=0.1)` returns the reply of one device ID, or `None`.
+- `SitoBus(channel, actuators, calibration=None, control_frequency=50.0)` sets the period of the
+  feedback streams from `control_frequency`.
+
+An unknown actuator name raises `KeyError`. An invalid value or a fault that the actuator reports
+raises `ValueError`. A missing reply raises `TimeoutError`, and a command on a closed bus raises
+`RuntimeError`.
+
+## MIT control
+
+An MIT command has five fields:
+
+- `position`: target output position in radians
+- `velocity`: target output velocity in radians per second
+- `kp`: stiffness
+- `kd`: damping
+- `torque`: feedforward output torque in newton-meters
+
+The commanded output torque is:
+
+```text
+tau = kp * (position_target - position) + kd * (velocity_target - velocity) + torque_feedforward
+```
+
+Each bus has a receive thread. It reads the channel and updates a state cache for each actuator.
+`get_state()` reads this cache and does not send frames.
 
 ## Calibration
 
-Optional calibration is passed as a Python dictionary:
+Calibration is optional. Give it for each actuator by name:
 
 ```python
-calibration = {
-    "joint": {
-        "direction": -1,
-        "homing_offset": 0.15,
-    },
-}
+calibration = {"knee": {"direction": -1, "homing_offset": 0.15}}
+bus = RobstrideBus("can0", actuators, calibration=calibration)
 ```
+
+`direction` must be 1 or -1. The actuator position is `direction * position + homing_offset`.
+All positions, velocities, and torques in the API use the calibrated frame.
 
 ## Backend notes
 
 ### eRob
 
-- MIT control is still mapped onto the position-mode protocol.
-- `write_mit_control()` performs the explicit register reads needed to refresh
-  the local state cache.
-- `write_mit_control()` caches the last applied `kp` and `kd` per actuator and
-  only rewrites the loop-gain registers when they change.
+- eRob has no MIT mode. `write_mit_control()` writes `kp` and `kd` to the position and speed loop
+  gains, sends the target position, and reads back position and velocity into the state cache.
+  It ignores `velocity` and `torque`.
+- Each command waits for its acknowledgment.
+- The loop gains are written only when `kp` or `kd` changes.
 
 ### Robstride
 
-- MIT gains are packed directly into each operation-control frame.
-- Operation-control writes are followed by a device status frame that updates
-  the local state cache.
+- Each MIT command is one operation-control frame. The status reply updates the state cache.
+- `enable`, `disable`, `write`, and `clear_fault` wait for the status reply. They raise
+  `ValueError` if the actuator reports a fault.
 
 ### Sito
 
-- The actuator streams feedback continuously after `enable()`.
-- `write_mit_control()` caches the last applied `kp` and `kd` per actuator and
-  only sends `SET_MIT_KP_KD` when they change.
-- `with_control_frequency()` sets the requested feedback intervals for the
-  feedback-1 and feedback-2 streams.
+- The actuator streams feedback after `enable()`.
+- The MIT gains are sent only when `kp` or `kd` changes.
+
+## Examples
+
+- `examples/move.py {erob,robstride,sito}` moves the actuators on one bus through a sine wave.
+- `examples/discover_actuators.py` scans a channel for Robstride actuators.
+- `examples/actuator_characterization/` profiles an actuator on a torque test stand.
+
+## Tests
+
+`cargo test` runs the protocol tests. They connect each bus to a Unix socket pair that acts as
+the actuators, so they do not need CAN hardware.
 
 ## Actuator catalog site
 

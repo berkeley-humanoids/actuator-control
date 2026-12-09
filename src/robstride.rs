@@ -1,823 +1,384 @@
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::{SyncSender, sync_channel};
-use std::sync::{Arc, Mutex, RwLock};
-use std::thread::{self, JoinHandle};
+use std::f64::consts::PI;
 use std::time::{Duration, Instant};
 
-use socketcan::{CanSocket, Socket};
+use pyo3::prelude::*;
+use pyo3::types::PyBytes;
+use socketcan::{CanFrame, EmbeddedFrame, Frame, Socket};
 
-use crate::core::{
-    Actuator, ActuatorError, ActuatorState, CachedActuatorState, Calibration, ParameterValue,
-    Result, build_frame, is_timeout_error, open_socket_pair, validate_unique_ids,
-};
-use crate::protocol::robstride::{self, CommunicationType, ParameterType};
+use crate::bus::{Actuator, Bus, Calibration, Error, Joint, Protocol, Result, Shared, frame, open};
 
-const RX_TIMEOUT: Duration = Duration::from_millis(20);
-const COMMAND_TIMEOUT: Duration = Duration::from_millis(100);
+const HOST_ID: u8 = 0xFF;
 
-struct PendingRead {
-    actuator_id: u8,
-    parameter: ParameterType,
-    actuator_name: String,
-    tx: SyncSender<ParameterValue>,
+const GET_DEVICE_ID: u32 = 0;
+const OPERATION_CONTROL: u32 = 1;
+const OPERATION_STATUS: u32 = 2;
+const ENABLE: u32 = 3;
+const DISABLE: u32 = 4;
+const READ_PARAMETER: u32 = 17;
+const WRITE_PARAMETER: u32 = 18;
+const FAULT_REPORT: u32 = 21;
+
+// Bits 8..13 of the extra field of status and fault frames.
+const STATUS_FAULTS: [(u32, &str); 6] = [
+    (5, "uncalibrated"),
+    (4, "stall overload"),
+    (3, "magnetic encoder fault"),
+    (2, "overtemperature"),
+    (1, "gate driver fault"),
+    (0, "undervoltage"),
+];
+
+// Fault report payload: fault word in bits 0..31, warning word in bits 32..63.
+const REPORTED_FAULTS: [(u32, &str); 7] = [
+    (0, "overtemperature"),
+    (1, "gate driver fault"),
+    (2, "undervoltage"),
+    (3, "overvoltage"),
+    (7, "uncalibrated"),
+    (14, "stall overload"),
+    (32, "overtemperature warning"),
+];
+
+struct Limits {
+    position: f64,
+    velocity: f64,
+    torque: f64,
+    kp: f64,
+    kd: f64,
 }
 
-struct SharedState {
-    running: AtomicBool,
-    frames_sent: AtomicU64,
-    frames_received: AtomicU64,
-    states: RwLock<HashMap<String, CachedActuatorState>>,
-    pending_reads: Mutex<Option<PendingRead>>,
-    pending_status: Mutex<HashMap<u8, SyncSender<robstride::StatusFrame>>>,
+#[derive(Clone, Copy)]
+enum Kind {
+    Float,
+    Unsigned(u32),
 }
 
-pub struct RobstrideBus {
-    channel: String,
-    bitrate: u32,
-    host_id: u8,
-    actuators: HashMap<String, Actuator>,
-    calibrations: HashMap<String, Calibration>,
-    shared: Arc<SharedState>,
-    tx_socket: Option<CanSocket>,
-    rx_thread: Option<JoinHandle<()>>,
-}
+#[pyclass(extends = Bus, module = "actuator_control._rust")]
+pub struct RobstrideBus;
 
+#[pymethods]
 impl RobstrideBus {
-    pub fn new(channel: impl Into<String>, actuators: HashMap<String, Actuator>) -> Result<Self> {
-        validate_unique_ids(&actuators)?;
-        let states = actuators
-            .keys()
-            .cloned()
-            .map(|name| (name, CachedActuatorState::default()))
-            .collect();
+    #[new]
+    #[pyo3(signature = (channel, actuators, calibration = None))]
+    fn new(
+        channel: String,
+        actuators: HashMap<String, Actuator>,
+        calibration: Option<Calibration>,
+    ) -> Result<(Self, Bus)> {
+        for actuator in actuators.values() {
+            limits(&actuator.model)?;
+        }
+        Ok((
+            Self,
+            Bus::new(channel, Protocol::Robstride, actuators, calibration)?,
+        ))
+    }
 
-        Ok(Self {
-            channel: channel.into(),
-            bitrate: 1_000_000,
-            host_id: 0xFF,
-            actuators,
-            calibrations: HashMap::new(),
-            shared: Arc::new(SharedState {
-                running: AtomicBool::new(false),
-                frames_sent: AtomicU64::new(0),
-                frames_received: AtomicU64::new(0),
-                states: RwLock::new(states),
-                pending_reads: Mutex::new(None),
-                pending_status: Mutex::new(HashMap::new()),
-            }),
-            tx_socket: None,
-            rx_thread: None,
+    fn read(slf: PyRef<'_, Self>, actuator: &str, parameter: u16) -> Result<PyObject> {
+        let kind = kind(parameter)?;
+        let bus = slf.as_ref();
+        let joint = bus.joint(actuator)?;
+        let mut data = [0; 8];
+        data[..2].copy_from_slice(&parameter.to_le_bytes());
+        let id = can_id(READ_PARAMETER, HOST_ID.into(), joint.id);
+        let reply = bus.request(joint, Some(parameter), id, &data)?;
+        let value = u32::from_le_bytes(reply[4..8].try_into().unwrap());
+        Ok(match kind {
+            Kind::Float => f32::from_bits(value).into_py(slf.py()),
+            Kind::Unsigned(max) => (value & max).into_py(slf.py()),
         })
     }
 
-    pub fn with_bitrate(mut self, bitrate: u32) -> Self {
-        self.bitrate = bitrate;
-        self
-    }
-
-    pub fn with_calibrations(mut self, calibrations: HashMap<String, Calibration>) -> Self {
-        self.calibrations = calibrations;
-        self
-    }
-
-    pub fn set_calibration(
-        &mut self,
-        actuator: impl Into<String>,
-        calibration: Calibration,
-    ) -> Result<()> {
-        let actuator = actuator.into();
-        if !self.actuators.contains_key(&actuator) {
-            return Err(ActuatorError::UnknownActuator(actuator));
-        }
-        self.calibrations.insert(actuator, calibration);
-        Ok(())
-    }
-
-    pub fn connect(&mut self) -> Result<()> {
-        if self.tx_socket.is_some() {
-            return Err(ActuatorError::AlreadyConnected(self.channel.clone()));
-        }
-
-        let (tx_socket, rx_socket) = open_socket_pair(&self.channel, RX_TIMEOUT)?;
-        let shared = Arc::clone(&self.shared);
-        let calibrations = self.calibrations.clone();
-        let actuator_lookup = self
-            .actuators
-            .iter()
-            .map(|(name, actuator)| (actuator.id, (name.clone(), actuator.model.clone())))
-            .collect::<HashMap<_, _>>();
-
-        self.shared.running.store(true, Ordering::Relaxed);
-        self.rx_thread = Some(thread::spawn(move || {
-            receiver_loop(rx_socket, shared, actuator_lookup, calibrations);
-        }));
-        self.tx_socket = Some(tx_socket);
-
-        Ok(())
-    }
-
-    pub fn disconnect(&mut self, disable_torque: bool) -> Result<()> {
-        if self.tx_socket.is_none() {
-            return Err(ActuatorError::NotConnected(self.channel.clone()));
-        }
-
-        let mut first_error = None;
-        if disable_torque {
-            for name in self.actuators.keys().cloned().collect::<Vec<_>>() {
-                if let Err(error) = self.disable(&name) {
-                    if first_error.is_none() {
-                        first_error = Some(error);
-                    }
-                }
+    fn write(slf: PyRef<'_, Self>, actuator: &str, parameter: u16, value: f64) -> Result<()> {
+        let value = match kind(parameter)? {
+            Kind::Float => (value as f32).to_le_bytes(),
+            Kind::Unsigned(max) if (0.0..=f64::from(max)).contains(&value.trunc()) => {
+                (value as u32).to_le_bytes()
             }
-        }
-
-        self.shared.running.store(false, Ordering::Relaxed);
-        self.tx_socket.take();
-
-        if let Some(handle) = self.rx_thread.take() {
-            let _ = handle.join();
-        }
-
-        self.shared
-            .pending_reads
-            .lock()
-            .expect("pending poisoned")
-            .take();
-        self.shared
-            .pending_status
-            .lock()
-            .expect("pending poisoned")
-            .clear();
-
-        if let Some(error) = first_error {
-            return Err(error);
-        }
-
-        Ok(())
-    }
-
-    pub fn enable(&self, actuator: &str) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        let frame = build_frame(
-            robstride::make_id(
-                CommunicationType::Enable,
-                u16::from(self.host_id),
-                actuator_config.id,
-            ),
-            &[],
-        )?;
-        self.wait_for_status_after_send(actuator, actuator_config.id, frame)?;
-        Ok(())
-    }
-
-    pub fn disable(&self, actuator: &str) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        let frame = build_frame(
-            robstride::make_id(
-                CommunicationType::Disable,
-                u16::from(self.host_id),
-                actuator_config.id,
-            ),
-            &[0x00; 8],
-        )?;
-        self.wait_for_status_after_send(actuator, actuator_config.id, frame)?;
-        Ok(())
-    }
-
-    pub fn read(&self, actuator: &str, parameter: ParameterType) -> Result<ParameterValue> {
-        let actuator_config = self.require_actuator(actuator)?;
-        let tx_socket = self.require_connected()?;
-        let data = [
-            (parameter.id & 0x00FF) as u8,
-            (parameter.id >> 8) as u8,
-            0x00,
-            0x00,
-            0x00,
-            0x00,
-            0x00,
-            0x00,
-        ];
-        let frame = build_frame(
-            robstride::make_id(
-                CommunicationType::ReadParameter,
-                u16::from(self.host_id),
-                actuator_config.id,
-            ),
-            &data,
-        )?;
-        let (reply_tx, reply_rx) = sync_channel(1);
-
-        {
-            let mut pending = self.shared.pending_reads.lock().expect("pending poisoned");
-            if pending.is_some() {
-                return Err(ActuatorError::Busy(
-                    "another Robstride parameter read is already in flight".to_string(),
-                ));
-            }
-
-            *pending = Some(PendingRead {
-                actuator_id: actuator_config.id,
-                parameter,
-                actuator_name: actuator.to_string(),
-                tx: reply_tx,
-            });
-        }
-
-        if let Err(error) = tx_socket.write_frame(&frame) {
-            self.shared
-                .pending_reads
-                .lock()
-                .expect("pending poisoned")
-                .take();
-            return Err(error.into());
-        }
-        self.shared.frames_sent.fetch_add(1, Ordering::Relaxed);
-
-        match reply_rx.recv_timeout(COMMAND_TIMEOUT) {
-            Ok(value) => Ok(value),
-            Err(_) => {
-                self.shared
-                    .pending_reads
-                    .lock()
-                    .expect("pending poisoned")
-                    .take();
-                Err(ActuatorError::Timeout {
-                    description: format!("Robstride parameter read for actuator {actuator:?}"),
-                    timeout: COMMAND_TIMEOUT,
-                })
-            }
-        }
-    }
-
-    pub fn write(
-        &self,
-        actuator: &str,
-        parameter: ParameterType,
-        value: ParameterValue,
-    ) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        let value_bytes = robstride::encode_parameter_value(parameter, value)?;
-        let mut data = Vec::with_capacity(8);
-        data.extend_from_slice(&parameter.id.to_le_bytes());
-        data.extend_from_slice(&0u16.to_le_bytes());
-        data.extend_from_slice(&value_bytes);
-
-        let frame = build_frame(
-            robstride::make_id(
-                CommunicationType::WriteParameter,
-                u16::from(self.host_id),
-                actuator_config.id,
-            ),
-            &data,
-        )?;
-        self.wait_for_status_after_send(actuator, actuator_config.id, frame)?;
-        Ok(())
-    }
-
-    pub fn write_mit_control(
-        &self,
-        actuator: &str,
-        position: f64,
-        kp: f64,
-        kd: f64,
-        velocity: f64,
-        torque: f64,
-    ) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        let limits = robstride::mit_limits(&actuator_config.model).ok_or_else(|| {
-            ActuatorError::UnsupportedModel {
-                backend: "Robstride",
-                actuator: actuator.to_string(),
-                model: actuator_config.model.clone(),
-            }
-        })?;
-        let calibration = self.calibration_for(actuator)?;
-        let (position, velocity, torque) = calibration.apply_command(position, velocity, torque);
-
-        let position_u16 = scale_signed(position, limits.position);
-        let velocity_u16 = scale_signed(velocity, limits.velocity);
-        let torque_u16 = scale_signed(torque, limits.torque);
-        let kp_u16 = scale_unsigned(kp, limits.kp);
-        let kd_u16 = scale_unsigned(kd, limits.kd);
-
-        let mut data = Vec::with_capacity(8);
-        data.extend_from_slice(&position_u16.to_be_bytes());
-        data.extend_from_slice(&velocity_u16.to_be_bytes());
-        data.extend_from_slice(&kp_u16.to_be_bytes());
-        data.extend_from_slice(&kd_u16.to_be_bytes());
-
-        let frame = build_frame(
-            robstride::make_id(
-                CommunicationType::OperationControl,
-                torque_u16,
-                actuator_config.id,
-            ),
-            &data,
-        )?;
-        self.require_connected()?.write_frame(&frame)?;
-        self.shared.frames_sent.fetch_add(1, Ordering::Relaxed);
-        Ok(())
-    }
-
-    pub fn read_state(&self, actuator: &str) -> Result<Option<ActuatorState>> {
-        self.require_actuator(actuator)?;
-        Ok(self
-            .shared
-            .states
-            .read()
-            .expect("states poisoned")
-            .get(actuator)
-            .and_then(CachedActuatorState::state))
-    }
-
-    pub fn read_fault_status(
-        &self,
-        actuator: Option<&str>,
-    ) -> Result<HashMap<String, Vec<String>>> {
-        let states = self.shared.states.read().expect("states poisoned");
-
-        if let Some(actuator) = actuator {
-            self.require_actuator(actuator)?;
-            return Ok(HashMap::from([(
-                actuator.to_string(),
-                states
-                    .get(actuator)
-                    .map(|state| state.faults.clone())
-                    .unwrap_or_default(),
-            )]));
-        }
-
-        Ok(states
-            .iter()
-            .filter_map(|(name, state)| {
-                (!state.faults.is_empty()).then(|| (name.clone(), state.faults.clone()))
-            })
-            .collect())
-    }
-
-    pub fn clear_fault(&self, actuator: &str) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        let frame = build_frame(
-            robstride::make_id(
-                CommunicationType::Disable,
-                u16::from(self.host_id),
-                actuator_config.id,
-            ),
-            &[0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
-        )?;
-        self.wait_for_status_after_send(actuator, actuator_config.id, frame)?;
-        self.shared
-            .states
-            .write()
-            .expect("states poisoned")
-            .get_mut(actuator)
-            .expect("actuator state initialized")
-            .clear_faults();
-        Ok(())
-    }
-
-    pub fn bitrate(&self) -> u32 {
-        self.bitrate
-    }
-
-    pub fn tx_counter(&self) -> u64 {
-        self.shared.frames_sent.load(Ordering::Relaxed)
-    }
-
-    pub fn rx_counter(&self) -> u64 {
-        self.shared.frames_received.load(Ordering::Relaxed)
-    }
-
-    pub fn ping_by_id(
-        channel: &str,
-        device_id: u8,
-        timeout: Duration,
-    ) -> Result<Option<(u16, Vec<u8>)>> {
-        let host_id: u8 = 0xFF;
-        let (tx_socket, rx_socket) = open_socket_pair(channel, timeout)?;
-        drain_scan_socket(&rx_socket);
-
-        let frame = build_frame(
-            robstride::make_id(
-                CommunicationType::GetDeviceId,
-                u16::from(host_id),
-                device_id,
-            ),
-            &[],
-        )?;
-        tx_socket.write_frame(&frame)?;
-
-        wait_for_scan_response(&rx_socket, device_id, timeout)
-    }
-
-    fn wait_for_status_after_send(
-        &self,
-        actuator: &str,
-        actuator_id: u8,
-        frame: socketcan::CanFrame,
-    ) -> Result<robstride::StatusFrame> {
-        let tx_socket = self.require_connected()?;
-        let (status_tx, status_rx) = sync_channel(1);
-
-        {
-            let mut pending = self.shared.pending_status.lock().expect("pending poisoned");
-            if pending.contains_key(&actuator_id) {
-                return Err(ActuatorError::Busy(format!(
-                    "actuator {actuator:?} already has an in-flight Robstride status request"
+            Kind::Unsigned(_) => {
+                return Err(Error::InvalidValue(format!(
+                    "{value} is out of range for Robstride parameter 0x{parameter:04X}"
                 )));
             }
-            pending.insert(actuator_id, status_tx);
-        }
+        };
+        let bus = slf.as_ref();
+        let data = [&parameter.to_le_bytes()[..], &[0, 0], &value].concat();
+        command(bus, bus.joint(actuator)?, WRITE_PARAMETER, &data)
+    }
 
-        if let Err(error) = tx_socket.write_frame(&frame) {
-            self.shared
-                .pending_status
-                .lock()
-                .expect("pending poisoned")
-                .remove(&actuator_id);
-            return Err(error.into());
-        }
-        self.shared.frames_sent.fetch_add(1, Ordering::Relaxed);
+    fn clear_fault(slf: PyRef<'_, Self>, actuator: &str) -> Result<()> {
+        let bus = slf.as_ref();
+        let joint = bus.joint(actuator)?;
+        command(bus, joint, DISABLE, &[1, 0, 0, 0, 0, 0, 0, 0])?;
+        joint.update(|state| state.faults.clear());
+        Ok(())
+    }
 
-        match status_rx.recv_timeout(COMMAND_TIMEOUT) {
-            Ok(status) => {
-                if status.is_fault {
-                    Err(ActuatorError::Protocol(format!(
-                        "Robstride actuator {actuator:?} reported fault(s): {}",
-                        status.faults.join(", ")
-                    )))
-                } else {
-                    Ok(status)
-                }
+    /// Returns the reply's extra field and payload (the device's unique id), or `None`.
+    #[staticmethod]
+    #[pyo3(signature = (channel, device_id, timeout = 0.1))]
+    fn ping(
+        py: Python<'_>,
+        channel: &str,
+        device_id: u8,
+        timeout: f64,
+    ) -> Result<Option<(u16, Py<PyBytes>)>> {
+        let timeout = Duration::try_from_secs_f64(timeout)
+            .map_err(|error| Error::InvalidValue(format!("timeout: {error}")))?;
+        let (tx, rx) = open(channel)?;
+        tx.write_frame(&frame(
+            can_id(GET_DEVICE_ID, HOST_ID.into(), device_id),
+            &[],
+        ))?;
+        let deadline = Instant::now() + timeout;
+        while Instant::now() < deadline {
+            let Ok(reply) = rx.read_frame() else {
+                continue;
+            };
+            let extra = (reply.raw_id() >> 8) as u16;
+            let is_reply = reply.is_extended() && reply.raw_id() >> 24 == GET_DEVICE_ID;
+            if is_reply && extra as u8 == device_id {
+                return Ok(Some((extra, PyBytes::new_bound(py, reply.data()).unbind())));
             }
-            Err(_) => {
-                self.shared
-                    .pending_status
-                    .lock()
-                    .expect("pending poisoned")
-                    .remove(&actuator_id);
-                Err(ActuatorError::Timeout {
-                    description: format!("Robstride status for actuator {actuator:?}"),
-                    timeout: COMMAND_TIMEOUT,
-                })
-            }
         }
-    }
-
-    fn require_connected(&self) -> Result<&CanSocket> {
-        self.tx_socket
-            .as_ref()
-            .ok_or_else(|| ActuatorError::NotConnected(self.channel.clone()))
-    }
-
-    fn require_actuator(&self, actuator: &str) -> Result<&Actuator> {
-        self.actuators
-            .get(actuator)
-            .ok_or_else(|| ActuatorError::UnknownActuator(actuator.to_string()))
-    }
-
-    fn calibration_for(&self, actuator: &str) -> Result<Calibration> {
-        self.require_actuator(actuator)?;
-        Ok(self.calibrations.get(actuator).copied().unwrap_or_default())
+        Ok(None)
     }
 }
 
-impl Drop for RobstrideBus {
-    fn drop(&mut self) {
-        let _ = self.disconnect(false);
-    }
+pub(crate) fn enable(bus: &Bus, joint: &Joint) -> Result<()> {
+    command(bus, joint, ENABLE, &[])
 }
 
-fn receiver_loop(
-    rx_socket: CanSocket,
-    shared: Arc<SharedState>,
-    actuator_lookup: HashMap<u8, (String, String)>,
-    calibrations: HashMap<String, Calibration>,
-) {
-    while shared.running.load(Ordering::Relaxed) {
-        match rx_socket.read_frame() {
-            Ok(frame) => {
-                shared.frames_received.fetch_add(1, Ordering::Relaxed);
-                let Some(parsed) = robstride::parse_frame(&frame) else {
-                    continue;
-                };
-
-                match parsed.communication_type {
-                    CommunicationType::ReadParameter => handle_read_parameter(&shared, parsed),
-                    CommunicationType::OperationStatus | CommunicationType::FaultReport => {
-                        handle_status_frame(&shared, parsed, &actuator_lookup, &calibrations);
-                    }
-                    _ => {}
-                }
-            }
-            Err(error) if is_timeout_error(&error) => {}
-            Err(_) => {}
-        }
-    }
+pub(crate) fn disable(bus: &Bus, joint: &Joint) -> Result<()> {
+    command(bus, joint, DISABLE, &[0; 8])
 }
 
-fn drain_scan_socket(rx_socket: &CanSocket) {
-    loop {
-        match rx_socket.read_frame() {
-            Ok(_) => {}
-            Err(error) if is_timeout_error(&error) => return,
-            Err(_) => return,
-        }
-    }
+pub(crate) fn write_mit_control(
+    bus: &Bus,
+    joint: &Joint,
+    position: f64,
+    kp: f64,
+    kd: f64,
+    velocity: f64,
+    torque: f64,
+) -> Result<()> {
+    let limits = limits(&joint.model)?;
+    let data = [
+        to_signed(joint.to_motor(position), limits.position),
+        to_signed(velocity * joint.direction, limits.velocity),
+        to_unsigned(kp, limits.kp),
+        to_unsigned(kd, limits.kd),
+    ];
+    let torque = to_signed(torque * joint.direction, limits.torque);
+    bus.send(
+        can_id(OPERATION_CONTROL, torque, joint.id),
+        &data.map(u16::to_be_bytes).concat(),
+    )
 }
 
-fn wait_for_scan_response(
-    rx_socket: &CanSocket,
-    actuator_id: u8,
-    timeout: Duration,
-) -> Result<Option<(u16, Vec<u8>)>> {
-    let deadline = Instant::now() + timeout;
-
-    loop {
-        match rx_socket.read_frame() {
-            Ok(frame) => {
-                let Some(parsed) = robstride::parse_frame(&frame) else {
-                    continue;
-                };
-                if parsed.communication_type != CommunicationType::GetDeviceId {
-                    continue;
-                }
-
-                let response_actuator_id = parsed.extra_data as u8;
-                if response_actuator_id == actuator_id {
-                    return Ok(Some((parsed.extra_data, parsed.data)));
-                }
-            }
-            Err(error) if is_timeout_error(&error) => {
-                if Instant::now() >= deadline {
-                    return Ok(None);
-                }
-            }
-            Err(error) => return Err(error.into()),
-        }
+/// Status replies update the cached state; a fault report fails the pending command.
+pub(crate) fn receive(shared: &Shared, frame: &CanFrame) {
+    let raw_id = frame.raw_id();
+    let extra = (raw_id >> 8) & 0xFFFF;
+    if !frame.is_extended() {
+        return;
     }
-}
-
-fn handle_read_parameter(shared: &SharedState, parsed: robstride::ParsedFrame) {
-    let mut pending_reads = shared.pending_reads.lock().expect("pending poisoned");
-    let Some(inflight) = pending_reads.as_ref() else {
+    // Replies carry the actuator id in the low byte of the extra field; the id field holds the host.
+    let Some(joint) = shared.joint(extra as u8) else {
         return;
     };
-
-    // Robstride read replies report the source actuator ID in extra_data, while device_id remains
-    // the destination host ID from the original request.
-    let response_actuator_id = (parsed.extra_data & 0x00FF) as u8;
-    if response_actuator_id != inflight.actuator_id || parsed.data.len() < 8 {
-        return;
-    }
-
-    let response_parameter_id = u16::from_le_bytes([parsed.data[0], parsed.data[1]]);
-    if response_parameter_id != inflight.parameter.id {
-        return;
-    }
-
-    let Ok(value) = robstride::decode_parameter_value(inflight.parameter, &parsed.data[4..8])
-    else {
+    let Ok(data) = <[u8; 8]>::try_from(frame.data()) else {
         return;
     };
-
-    let pending = pending_reads
-        .take()
-        .expect("pending read matches inflight request");
-    drop(pending_reads);
-
-    if let Some(state) = shared
-        .states
-        .write()
-        .expect("states poisoned")
-        .get_mut(&pending.actuator_name)
-    {
-        match pending.parameter {
-            robstride::parameter::MEASURED_POSITION => {
-                state.update_position(match value {
-                    ParameterValue::Float(value) => f64::from(value),
-                    ParameterValue::Integer(_) => return,
-                });
-            }
-            robstride::parameter::MEASURED_VELOCITY => {
-                state.update_velocity(match value {
-                    ParameterValue::Float(value) => f64::from(value),
-                    ParameterValue::Integer(_) => return,
-                });
-            }
-            robstride::parameter::MEASURED_TORQUE => {
-                state.update_torque(match value {
-                    ParameterValue::Float(value) => f64::from(value),
-                    ParameterValue::Integer(_) => return,
-                });
-            }
-            _ => {}
+    let mut faults = flags(u64::from(extra >> 8), &STATUS_FAULTS);
+    match raw_id >> 24 {
+        READ_PARAMETER => joint.reply(
+            Some(u16::from_le_bytes([data[0], data[1]])),
+            Ok(data.to_vec()),
+        ),
+        OPERATION_STATUS => {
+            let Ok(limits) = limits(&joint.model) else {
+                return;
+            };
+            let [position, velocity, torque, temperature] =
+                [0, 2, 4, 6].map(|i| u16::from_be_bytes([data[i], data[i + 1]]));
+            joint.update(|state| {
+                state.position = joint.to_joint(from_signed(position, limits.position));
+                state.velocity = from_signed(velocity, limits.velocity) * joint.direction;
+                state.torque = from_signed(torque, limits.torque) * joint.direction;
+                state.temperature = f64::from(temperature) * 0.1;
+                state.faults = faults;
+            });
+            joint.reply(None, Ok(Vec::new()));
         }
-    }
-
-    let _ = pending.tx.send(value);
-}
-
-fn handle_status_frame(
-    shared: &SharedState,
-    parsed: robstride::ParsedFrame,
-    actuator_lookup: &HashMap<u8, (String, String)>,
-    calibrations: &HashMap<String, Calibration>,
-) {
-    let actuator_id = (parsed.extra_data & 0xFF) as u8;
-    let Some((actuator_name, model)) = actuator_lookup.get(&actuator_id) else {
-        return;
-    };
-    let Ok(status) = robstride::decode_status(model, &parsed) else {
-        return;
-    };
-
-    {
-        let calibration = calibrations.get(actuator_name).copied().unwrap_or_default();
-        if let Some(state) = shared
-            .states
-            .write()
-            .expect("states poisoned")
-            .get_mut(actuator_name)
-        {
-            if status.is_fault {
-                state.set_faults(status.faults.clone());
-            } else {
-                let (position, velocity, torque) =
-                    calibration.apply_state(status.position, status.velocity, status.torque);
-                state.set_all(position, velocity, torque, status.temperature);
-                state.set_faults(status.faults.clone());
-            }
+        FAULT_REPORT => {
+            faults.extend(flags(u64::from_le_bytes(data), &REPORTED_FAULTS));
+            let error = Error::InvalidValue(format!(
+                "Robstride actuator {:?} reported fault(s): {}",
+                joint.name,
+                faults.join(", ")
+            ));
+            joint.update(|state| state.faults = faults);
+            joint.reply(None, Err(error));
         }
-    }
-
-    if let Some(waiter) = shared
-        .pending_status
-        .lock()
-        .expect("pending poisoned")
-        .remove(&actuator_id)
-    {
-        let _ = waiter.send(status);
+        _ => {}
     }
 }
 
-fn scale_signed(value: f64, limit: f64) -> u16 {
-    let value = value.clamp(-limit, limit);
-    let scaled = ((value / limit) + 1.0) * 32_767.0;
-    scaled.clamp(0.0, 65_535.0) as u16
+fn limits(model: &str) -> Result<Limits> {
+    let (velocity, torque, kp, kd) = match model {
+        "rs-00" => (33.0, 14.0, 500.0, 5.0),
+        "rs-01" | "rs-02" => (44.0, 17.0, 500.0, 5.0),
+        "rs-03" => (20.0, 60.0, 5000.0, 100.0),
+        "rs-04" => (15.0, 120.0, 5000.0, 100.0),
+        "rs-05" => (50.0, 5.5, 500.0, 5.0),
+        "rs-06" => (50.0, 36.0, 5000.0, 100.0),
+        _ => {
+            return Err(Error::InvalidValue(format!(
+                "unsupported Robstride model {model:?}"
+            )));
+        }
+    };
+    Ok(Limits {
+        position: 4.0 * PI,
+        velocity,
+        torque,
+        kp,
+        kd,
+    })
 }
 
-fn scale_unsigned(value: f64, limit: f64) -> u16 {
-    let value = value.clamp(0.0, limit);
-    let scaled = (value / limit) * 65_535.0;
-    scaled.clamp(0.0, 65_535.0) as u16
+fn kind(parameter: u16) -> Result<Kind> {
+    match parameter {
+        0x7005 | 0x7029 => Ok(Kind::Unsigned(u8::MAX.into())),
+        0x7026 => Ok(Kind::Unsigned(u16::MAX.into())),
+        0x7028 => Ok(Kind::Unsigned(u32::MAX)),
+        0x2005
+        | 0x3016
+        | 0x3017
+        | 0x302C
+        | 0x7006
+        | 0x700A
+        | 0x700B
+        | 0x7010
+        | 0x7011
+        | 0x7014
+        | 0x7016..=0x701C
+        | 0x701E..=0x7022
+        | 0x7024
+        | 0x7025 => Ok(Kind::Float),
+        _ => Err(Error::InvalidValue(format!(
+            "unknown Robstride parameter 0x{parameter:04X}"
+        ))),
+    }
+}
+
+fn can_id(communication_type: u32, extra: u16, device_id: u8) -> u32 {
+    communication_type << 24 | u32::from(extra) << 8 | u32::from(device_id)
+}
+
+fn command(bus: &Bus, joint: &Joint, communication_type: u32, data: &[u8]) -> Result<()> {
+    let id = can_id(communication_type, HOST_ID.into(), joint.id);
+    bus.request(joint, None, id, data).map(drop)
+}
+
+// MIT fields map [-limit, limit], or [0, limit] for gains, linearly onto 16 bits.
+fn to_signed(value: f64, limit: f64) -> u16 {
+    ((value.clamp(-limit, limit) / limit + 1.0) * 32_767.0) as u16
+}
+
+fn to_unsigned(value: f64, limit: f64) -> u16 {
+    (value.clamp(0.0, limit) / limit * 65_535.0) as u16
+}
+
+fn from_signed(value: u16, limit: f64) -> f64 {
+    (f64::from(value) / 32_767.0 - 1.0) * limit
+}
+
+fn flags(bits: u64, table: &[(u32, &str)]) -> Vec<String> {
+    table
+        .iter()
+        .filter(|(bit, _)| bits >> bit & 1 == 1)
+        .map(|(_, name)| name.to_string())
+        .collect()
 }
 
 #[cfg(test)]
 mod tests {
+    use std::thread;
+
     use super::*;
-    use std::collections::HashMap;
-    use std::sync::atomic::{AtomicBool, AtomicU64};
-    use std::sync::mpsc::{TryRecvError, sync_channel};
-    use std::sync::{Mutex, RwLock};
+    use crate::bus::testing;
 
-    fn shared_state_with_pending(
-        actuator_name: &str,
-        actuator_id: u8,
-        parameter: ParameterType,
-        tx: SyncSender<ParameterValue>,
-    ) -> SharedState {
-        SharedState {
-            running: AtomicBool::new(false),
-            frames_sent: AtomicU64::new(0),
-            frames_received: AtomicU64::new(0),
-            states: RwLock::new(HashMap::from([(
-                actuator_name.to_string(),
-                CachedActuatorState::default(),
-            )])),
-            pending_reads: Mutex::new(Some(PendingRead {
-                actuator_id,
-                parameter,
-                actuator_name: actuator_name.to_string(),
-                tx,
-            })),
-            pending_status: Mutex::new(HashMap::new()),
-        }
+    fn connect() -> (Bus, socketcan::CanSocket) {
+        testing::connect(
+            Protocol::Robstride,
+            &[("a", 11, "rs-02"), ("b", 12, "rs-03")],
+            &[("a", -1.0, 0.3)],
+        )
     }
 
     #[test]
-    fn signed_scaling_stays_in_range() {
-        assert_eq!(scale_signed(-10.0, 5.0), 0);
-        assert_eq!(scale_signed(10.0, 5.0), 65_534);
-    }
-
-    #[test]
-    fn read_parameter_ignores_frame_for_other_actuator() {
-        let (tx, rx) = sync_channel(1);
-        let shared =
-            shared_state_with_pending("knee", 0x01, robstride::parameter::MEASURED_POSITION, tx);
-
-        handle_read_parameter(
-            &shared,
-            robstride::ParsedFrame {
-                communication_type: CommunicationType::ReadParameter,
-                extra_data: 0x02,
-                device_id: 0xFF,
-                data: [0x16, 0x30, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3F].to_vec(),
-            },
-        );
-
-        assert!(
-            shared
-                .pending_reads
-                .lock()
-                .expect("pending poisoned")
-                .is_some()
-        );
-        assert!(matches!(rx.try_recv(), Err(TryRecvError::Empty)));
-        assert!(
-            !shared
-                .states
-                .read()
-                .expect("states poisoned")
-                .get("knee")
-                .expect("state initialized")
-                .has_feedback
-        );
-    }
-
-    #[test]
-    fn read_parameter_ignores_frame_for_other_parameter() {
-        let (tx, rx) = sync_channel(1);
-        let shared =
-            shared_state_with_pending("knee", 0x01, robstride::parameter::MEASURED_POSITION, tx);
-
-        handle_read_parameter(
-            &shared,
-            robstride::ParsedFrame {
-                communication_type: CommunicationType::ReadParameter,
-                extra_data: 0x01,
-                device_id: 0xFF,
-                data: [0x17, 0x30, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3F].to_vec(),
-            },
-        );
-
-        assert!(
-            shared
-                .pending_reads
-                .lock()
-                .expect("pending poisoned")
-                .is_some()
-        );
-        assert!(matches!(rx.try_recv(), Err(TryRecvError::Empty)));
-        assert!(
-            !shared
-                .states
-                .read()
-                .expect("states poisoned")
-                .get("knee")
-                .expect("state initialized")
-                .has_feedback
-        );
-    }
-
-    #[test]
-    fn read_parameter_fulfills_matching_frame_and_updates_state() {
-        let (tx, rx) = sync_channel(1);
-        let shared =
-            shared_state_with_pending("knee", 0x01, robstride::parameter::MEASURED_POSITION, tx);
-
-        handle_read_parameter(
-            &shared,
-            robstride::ParsedFrame {
-                communication_type: CommunicationType::ReadParameter,
-                extra_data: 0x01,
-                device_id: 0xFF,
-                data: [0x16, 0x30, 0x00, 0x00, 0x00, 0x00, 0x48, 0x41].to_vec(),
-            },
-        );
-
-        assert!(
-            shared
-                .pending_reads
-                .lock()
-                .expect("pending poisoned")
-                .is_none()
-        );
+    fn mit_command_encodes_calibrated_and_clamped_fields() {
+        let (bus, device) = connect();
+        bus.write_mit_control("a", 0.5, 10.0, 1.0, 0.2, 1.5)
+            .unwrap();
+        bus.write_mit_control("b", -1.0, 6000.0, -1.0, 100.0, -200.0)
+            .unwrap();
+        let expected = [
+            (0x0174_B30B, 0x7DF5_7F6A_051E_3333u64),
+            (0x0100_000C, 0x75CF_FFFE_FFFF_0000),
+        ];
         assert_eq!(
-            rx.recv().expect("matching response received"),
-            ParameterValue::Float(12.5)
+            testing::sent(&device),
+            expected.map(|(id, data)| (id, data.to_be_bytes().to_vec()))
         );
-        let state = shared
-            .states
-            .read()
-            .expect("states poisoned")
-            .get("knee")
-            .expect("state initialized")
-            .clone();
-        assert!(state.has_feedback);
-        assert_eq!(state.position, 12.5);
+    }
+
+    #[test]
+    fn status_reply_completes_command_and_updates_state() {
+        let (bus, device) = connect();
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                assert_eq!(device.read_frame().unwrap().raw_id(), 0x0300_FF0B);
+                let status = 0x7DF5_7F6A_74B3_012Cu64.to_be_bytes();
+                device
+                    .write_frame(&frame(can_id(OPERATION_STATUS, 0x210B, HOST_ID), &status))
+                    .unwrap();
+            });
+            bus.enable("a").unwrap();
+        });
+        assert_eq!(
+            testing::state(&bus, "a"),
+            [0.500191, 0.200079, 1.500412, 30.0]
+        );
+        let faults = bus.get_state("a").unwrap().unwrap().faults;
+        assert_eq!(faults, ["uncalibrated", "undervoltage"]);
+    }
+
+    #[test]
+    fn fault_report_fails_command() {
+        let (bus, device) = connect();
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                device.read_frame().unwrap();
+                let report = (0x4081u64 | 1 << 32).to_le_bytes();
+                device
+                    .write_frame(&frame(can_id(FAULT_REPORT, 0x0C, HOST_ID), &report))
+                    .unwrap();
+            });
+            assert!(matches!(bus.disable("b"), Err(Error::InvalidValue(_))));
+        });
+        let faults = bus.get_state("b").unwrap().unwrap().faults;
+        assert_eq!(
+            faults,
+            [
+                "overtemperature",
+                "uncalibrated",
+                "stall overload",
+                "overtemperature warning"
+            ]
+        );
     }
 }

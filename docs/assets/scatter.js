@@ -1,5 +1,3 @@
-// Log-log scatter of two actuator metrics, colored by category, with an optional fitted trend line.
-
 import {
   CATEGORIES, CATEGORY_ORDER, METRIC, actuator_url, escape_html, format_metric, format_number,
   trend_gear_ratio, trend_mass_kg, trend_speed_rad_s,
@@ -45,16 +43,7 @@ function padded_domain(values) {
   return [min / 10 ** pad, max * 10 ** pad];
 }
 
-/**
- * Draw the scatter into `container` and redraw it on resize.
- *
- * Args:
- *   container: element that receives the chart and its tooltip.
- *   options.actuators: records to plot; rows missing either value are skipped.
- *   options.x, options.y: metric ids from METRICS.
- *   options.trends: catalog trends, for the fitted line.
- *   options.highlight_id: actuator drawn large and labeled.
- */
+/** Draws into `container` and redraws on resize. Rows missing either value are skipped. */
 export function render_scatter(container, options) {
   container._scatter_options = options;
   if (!container._scatter_observer) {

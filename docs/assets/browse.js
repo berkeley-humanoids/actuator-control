@@ -1,5 +1,3 @@
-// Browse page: category strip, filter bar, and grid / table / chart views of the catalog.
-
 import {
   CATEGORIES, CATEGORY_ORDER, METRIC, METRICS, actuator_url, bind_compare_checkboxes, card_html, compare_ids,
   escape_html, format_number, has_cad, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,

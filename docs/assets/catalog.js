@@ -1,5 +1,3 @@
-// Shared catalog code: data loading, derived metrics, formatting, illustration, compare list.
-
 export const CATEGORIES = {
   QDD: {
     name: "Quasi-direct drive",
@@ -183,14 +181,7 @@ function size_cue(a) {
   return Math.min(1, Math.max(0.55, (extent / REFERENCE_EXTENT_MM) ** 0.35));
 }
 
-/**
- * Line drawing of an actuator, to its published diameter-to-length ratio, in the style of the STEP renders.
- *
- * Args:
- *   a: actuator record.
- *   options.scale_cue: shrink small actuators a little so size reads across a grid.
- *   options.dimensions: draw diameter and length callouts.
- */
+/** Line drawing at the published diameter-to-length ratio, in the style of the STEP renders. */
 export function actuator_svg(a, { scale_cue = true, dimensions = false } = {}) {
   const id = `act${++svg_count}`;
   const diameter = a.outer_diameter_mm;
@@ -263,13 +254,7 @@ export function actuator_svg(a, { scale_cue = true, dimensions = false } = {}) {
   </svg>`;
 }
 
-/**
- * Thumbnail of an actuator: the line-art render of its STEP model when there is one, else the drawing.
- *
- * Args:
- *   a: actuator record.
- *   options.scale_cue: shrink small actuators a little so size reads across a grid.
- */
+/** The line-art render of the STEP model when there is one, else the drawing. */
 export function thumbnail_html(a, { scale_cue = true } = {}) {
   if (!a.media.thumbnail) return actuator_svg(a, { scale_cue });
   const fit = RENDER_FIT * (scale_cue ? size_cue(a) : 1);
@@ -323,7 +308,6 @@ export function toggle_compare(id) {
   set_compare_ids(ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]);
 }
 
-/** Keep the count next to the Compare link in the global nav in step with the compare list. */
 export function mount_compare_badge() {
   const badge = document.querySelector("[data-compare-count]");
   const render = () => {
@@ -336,7 +320,6 @@ export function mount_compare_badge() {
   render();
 }
 
-/** Floating tray listing the actuators picked for comparison, with a link to the compare page. */
 export function mount_compare_tray(catalog) {
   const tray = document.createElement("div");
   tray.className = "compare-tray";
@@ -392,7 +375,6 @@ export function card_html(a) {
   </li>`;
 }
 
-/** Wire every compare checkbox under `root` to the compare list. */
 export function bind_compare_checkboxes(root) {
   root.addEventListener("change", (event) => {
     const id = event.target.dataset?.compare;

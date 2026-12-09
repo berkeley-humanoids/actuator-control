@@ -1,5 +1,3 @@
-// Compare page: up to four actuators side by side, one column each.
-
 import {
   CATEGORIES, CATEGORY_ORDER, COMPARE_LIMIT, METRIC, actuator_url, cad_link, compare_ids, escape_html,
   format_number, load_catalog, mount_compare_badge, set_compare_ids, show_load_error, thumbnail_html,
