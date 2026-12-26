@@ -25,7 +25,7 @@ workflow for syncing, building, and running the project.
 uv sync
 ```
 
-For the plotting utilities in `examples/actuator_characterization`:
+For the scripts in `examples`, including `examples/actuator_characterization`:
 
 ```bash
 uv sync --extra examples
