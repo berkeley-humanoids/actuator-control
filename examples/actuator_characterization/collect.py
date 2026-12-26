@@ -105,10 +105,12 @@ def track(
 
 def stop(bus: RobstrideBus) -> None:
     """Damp the arm for 1 s, then disable the motor."""
-    for _ in range(COMMAND_FREQUENCY):
-        bus.write_mit_control(NAME, position=0.0, kp=0.0, kd=KD)
-        time.sleep(1 / COMMAND_FREQUENCY)
-    bus.disable(NAME)
+    try:
+        for _ in range(COMMAND_FREQUENCY):
+            bus.write_mit_control(NAME, position=0.0, kp=0.0, kd=KD)
+            time.sleep(1 / COMMAND_FREQUENCY)
+    finally:
+        bus.disable(NAME)
 
 
 if __name__ == "__main__":
@@ -161,7 +163,8 @@ if __name__ == "__main__":
         finally:
             stop(bus)
     finally:
-        bus.disconnect(disable_torque=False)
+        # Disable again: an interrupt or a send error can cut stop() short.
+        bus.disconnect(disable_torque=True)
 
     np.savez(
         path,
