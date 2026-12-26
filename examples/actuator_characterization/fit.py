@@ -11,17 +11,18 @@ import numpy as np
 from mujoco import sysid
 from rig import COMMAND_FREQUENCY, GRAVITY, LOADS, TORQUE_LIMIT
 
-# The fitted armature depends on the integrator and timestep: implicit integration of the
-# motor damping acts like extra inertia. "physical" matches the 1 kHz firmware loop,
-# "training" matches a policy simulator that uses the MuJoCo position actuator.
+# The fitted armature depends on the integrator, timestep and delay. "physical" approximates the
+# continuous motor loop. "training" matches mjlab's DcMotorActuator: Euler applies the PD torque
+# from the start of the step for the whole step.
 SIMULATIONS = {
     "physical": {
         "timestep": 0.001,
         "integrator": "Euler",
         "friction": 'solreffriction="0.004 1" solimpfriction="0.99 0.999 0.001"',
     },
-    "training": {"timestep": 0.005, "integrator": "implicitfast", "friction": ""},
+    "training": {"timestep": 0.005, "integrator": "Euler", "friction": ""},
 }
+TRAINING_DELAY_STEPS = (0, 1, 2)
 
 # Start value (the current robot model), lower bound, upper bound.
 PARAMETERS = {
@@ -109,7 +110,7 @@ def build_residual(run: dict, simulation: str, params: sysid.ParameterDict):
 
 
 def fit(runs: list[dict], simulation: str, params: sysid.ParameterDict):
-    """Return the fitted parameters and their 95 % confidence half-widths."""
+    """Return the fitted parameters, their 95 % confidence half-widths, and the cost."""
     residuals = [build_residual(run, simulation, params) for run in runs]
 
     def residual(x, values, **overrides):
@@ -121,7 +122,7 @@ def fit(runs: list[dict], simulation: str, params: sysid.ParameterDict):
         params, residual, optimizer="scipy_parallel_fd", verbose=False, x_scale=high - low, ftol=1e-4
     )
     _, intervals = sysid.calculate_intervals(residual(result.x, fitted)[0], result.jac)
-    return fitted, intervals
+    return fitted, intervals, result.cost
 
 
 def predict(run: dict, simulation: str, params: sysid.ParameterDict) -> np.ndarray:
@@ -165,10 +166,21 @@ if __name__ == "__main__":
 
     results = {}
     predictions = {}
-    params = initial.copy()
     for simulation, settings in SIMULATIONS.items():
-        fitted, intervals = fit(train, simulation, params)
         print(f"\n{simulation}: {settings['integrator']}, {1000 * settings['timestep']:g} ms")
+        if simulation == "physical":
+            fitted, intervals, _ = fit(train, simulation, initial)
+        else:
+            # Training delays the target by whole steps and uses the deployed gains unscaled.
+            fits = []
+            for steps in TRAINING_DELAY_STEPS:
+                params = initial.copy()
+                params["delay"].value[0] = steps * settings["timestep"]
+                params["delay"].frozen = True
+                params["torque_scale"].frozen = True
+                fits.append(fit(train, simulation, params))
+                print(f"  delay {steps} steps: armature {fits[-1][0]['armature'].value[0]:.5f}, cost {fits[-1][2]:.3e}")
+            fitted, intervals, _ = min(fits, key=lambda candidate: candidate[2])
         intervals = iter(intervals)
         for name, parameter in fitted.parameters.items():
             interval = "(fixed)" if parameter.frozen else f"+- {next(intervals):.5f}"
@@ -176,12 +188,6 @@ if __name__ == "__main__":
         results[simulation] = {name: float(p.value[0]) for name, p in fitted.parameters.items()}
         predictions[f"start values, {simulation}"] = [predict(run, simulation, initial) for run in test]
         predictions[f"fitted, {simulation}"] = [predict(run, simulation, fitted) for run in test]
-        if simulation == "physical":
-            # Training delays the target by whole steps. At a coarse timestep a free delay also
-            # trades off against armature.
-            step = SIMULATIONS["training"]["timestep"]
-            params["delay"].value[0] = step * round(fitted["delay"].value[0] / step)
-            params["delay"].frozen = True
 
     figure, axes = plt.subplots(2, len(test), figsize=(8 * len(test), 6), sharex=True, squeeze=False)
     results["test_position_rms_mrad"] = {}

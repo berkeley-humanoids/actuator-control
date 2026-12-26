@@ -86,20 +86,23 @@ uv run python fit.py data/{0-0,200-200,400-0}_multisine_0.npz --test data/200-20
 
 The script fits two simulations and writes `data/fit.json` and `data/fit.png`:
 
-- **physical** (Euler, 1 ms) matches the 1 kHz firmware loop. Use it to judge the motor.
-- **training** (implicitfast, 5 ms) matches a policy simulator that uses MuJoCo's `position` actuator.
-  Set `SIMULATIONS` in `fit.py` to your training timestep and integrator.
+- **physical** (Euler, 1 ms) approximates the continuous PD loop in the motor.
+- **training** (Euler, 5 ms) matches a simulator that computes the PD torque once per step and holds it,
+  as mjlab's `DcMotorActuator` does. It fits each delay in `TRAINING_DELAY_STEPS` and keeps the best one.
 
 > [!IMPORTANT]
-> Do not use the training values if your simulator computes the PD torque once per step and holds it, as
-> mjlab's `DcMotorActuator` does. That simulator needs a different armature, and `fit.py` does not model it.
+> The training values belong to one actuator model, timestep, and pair of gains. For MuJoCo's `position`
+> actuator with `implicitfast`, change the integrator in `SIMULATIONS` and fit again. Use `armature` and
+> `delay` from the same fit.
 
-The two armatures differ because the integrator and timestep change the effective inertia.
+`armature` is an effective value at these gains, not the rotor inertia: a lag in the motor's torque looks
+like extra inertia. If your training code computes `kp`, `kd`, or the action scale from the armature, keep
+them at the deployed values.
 
 | Parameter | Use in training |
 |---|---|
 | `armature`, `frictionloss`, `damping` | Joint attributes |
-| `torque_scale` | Multiply the actuator `kp`, `kv`, and force limit |
+| `torque_scale` | None. The training fit keeps it at 1, so the gains stay the deployed ones |
 | `delay` | Delay of the position target, a whole number of timesteps |
 | `gravity_angle` | None. Motor position at which the arm hangs straight down |
 
