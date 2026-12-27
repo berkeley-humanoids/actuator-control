@@ -12,6 +12,7 @@ export const LOADS = [
   { grams: [400, 0], used: "Fit" },
   { grams: [400, 200], used: "Check only" },
 ];
+const MAX_NATURAL_FREQUENCY_HZ = 80; // the last value that the tuning script tries
 const ACCENT = "var(--cat-qdd)";
 const CONTEXT = "var(--text-3)";
 const WARNING = "var(--cat-midgear)";
@@ -172,7 +173,7 @@ function gain_map(container, points) {
         : `<circle class="mark-quiet" cx="${x}" cy="${y}" r="6.5"/>`;
       const text = p.natural_frequency_hz ? `${p.natural_frequency_hz} Hz` : "";
       return `<g data-point="${i}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/>${mark}
-        <text class="highlight-label" x="${x + 13}" y="${y + 4}">${text}</text></g>`;
+        <text class="highlight-label" x="${x}" y="${y - 13}" text-anchor="middle">${text}</text></g>`;
     });
     container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img"
         aria-label="Tested position gains, quiet or ringing">
@@ -228,6 +229,17 @@ function kd_callout_html({ factory_quiet, tuned_quiet, empty_arm_quiet, tuned_ri
       ${recommended} or less, also in standby and at shutdown.</p></div>`;
 }
 
+function quiet_note(t) {
+  const quiet = t.quiet_natural_frequency_hz;
+  const noise = `The torque noise at ${quiet} Hz is ${t.quiet_torque_noise_nm} N·m RMS.`;
+  if (t.ringing_natural_frequency_hz) {
+    return `The motor rings at ${t.ringing_natural_frequency_hz} Hz, the next value we tried. ${noise}`;
+  }
+  return quiet === MAX_NATURAL_FREQUENCY_HZ
+    ? `The motor did not ring. We do not test higher values. ${noise}`
+    : `The motor did not ring. A higher value needs more kD than it accepts. ${noise}`;
+}
+
 export function headline_tiles_html(a) {
   const t = a.test;
   const { detailed } = t.model;
@@ -238,9 +250,7 @@ export function headline_tiles_html(a) {
     ${tile_html("Current rise time, tuned", `≤${t.tuned.rise_ms}`, "ms",
       `${t.factory.rise_ms} ms with the factory default gains. Time to 90% of a current step.`)}
     ${tile_html("Highest quiet natural frequency", `${ringing_hz ? "" : "≥"}${t.quiet_natural_frequency_hz}`, "Hz",
-      ringing_hz
-        ? `The motor rings at ${ringing_hz} Hz, the next value we tried.`
-        : "The motor did not ring. A higher value needs more kD than it accepts.")}
+      quiet_note(t))}
     ${tile_html("Reflected inertia (armature)", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
       `${Math.abs(change)}% ${change > 0 ? "above" : "below"} the datasheet value of
       ${format_number(datasheet * 1e4)} kg·cm².`)}
@@ -268,7 +278,7 @@ export function render_step_response(t, curves) {
     series: curves.current_steps.map((s) => ({ name: s.name, x: s.time_ms, y: s.current, ...step_style[s.name] })),
     x_domain: [0, 5], y_domain: [0, 1.4], x_ticks: [0, 1, 2, 3, 4, 5], y_ticks: [0, 0.5, 1],
     x_title: "Time after the step (ms) →", y_title: "↑ Current / target", x_unit: "ms", y_unit: "", height: 320,
-    label: "Current step responses at factory default gains, 200, 800 and 1000 Hz bandwidth",
+    label: `Current step responses at factory default gains, 200, ${t.tuned.bandwidth_hz} and 1000 Hz bandwidth`,
   });
 }
 
@@ -357,7 +367,8 @@ export function testing_html(a) {
         <div class="panel">
           ${panel_title_html("Which gains stay quiet",
             `With the tuned current gains, the motor holds its position while we apply short torque pulses of up to 3
-              N·m. We raise kP and kD until it rings or kD reaches 5, the highest value that it accepts.`,
+              N·m. We raise kP and kD until it rings, kD reaches the highest value that it accepts, or the natural
+              frequency reaches ${MAX_NATURAL_FREQUENCY_HZ} Hz.`,
             `Use gains near the blue dots and stay away from the crosses. Labels show the natural frequency that the
               gains give.`)}
           <ul class="legend"><li><svg width="14" height="14"><circle class="mark-quiet" cx="7" cy="7" r="5.5"/></svg>

@@ -20,7 +20,7 @@ const CHARTS = [
   {
     id: "rise", title: "Current rise time", legend: [TUNED, FACTORY],
     method: "Time to 90% of a current step on the D axis, with our tuned gains and with the factory default gains.",
-    reading: `Shorter bars are better. With the factory default gains, the torque arrives tens of milliseconds late. The
+    reading: `Shorter bars are better. With the factory default gains, the torque arrives 10 to 80 ms late. The
       tuned values are upper limits, because the motor reports its current too slowly to show the exact time.`,
     bars: ({ test }) => [
       { ...TUNED, value: test.tuned.rise_ms, text: `≤${test.tuned.rise_ms} ms` },

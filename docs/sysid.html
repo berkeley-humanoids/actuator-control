@@ -57,7 +57,7 @@
           <li class="term"><h3>Tune the current loop</h3><p>On the D axis, which makes no torque, we raise the bandwidth
             until the overshoot passes 15% or the noise rises by half.</p></li>
           <li class="term"><h3>Tune the position loop</h3><p>We raise kP and kD under short torque pulses until the motor
-            rings or reaches its highest gain.</p></li>
+            rings, reaches its highest gain, or reaches 80 Hz.</p></li>
           <li class="term"><h3>Record</h3><p>The motor follows steps and multisines at two natural frequencies, on three
             loads.</p></li>
           <li class="term"><h3>Fit</h3><p>We fit armature, friction, damping, torque scale, and delay in MuJoCo, and then

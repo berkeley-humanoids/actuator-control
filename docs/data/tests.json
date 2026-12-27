@@ -21,6 +21,7 @@
       "rise_ms": 0.4
     },
     "quiet_natural_frequency_hz": 40,
+    "quiet_torque_noise_nm": 0.06,
     "ringing_natural_frequency_hz": 50,
     "kd_limit": {
       "factory_quiet": 5,
@@ -76,6 +77,7 @@
       "rise_ms": 0.2
     },
     "quiet_natural_frequency_hz": 50,
+    "quiet_torque_noise_nm": 0.1,
     "ringing_natural_frequency_hz": 60,
     "kd_limit": {
       "tuned_quiet": 3,
@@ -130,6 +132,7 @@
       "rise_ms": 0.3
     },
     "quiet_natural_frequency_hz": 30,
+    "quiet_torque_noise_nm": 0.4,
     "ringing_natural_frequency_hz": null,
     "kd_limit": {
       "tuned_quiet": 5,
@@ -160,6 +163,61 @@
     "repeatability_mrad": [
       0.2,
       0.6
+    ]
+  },
+  "rs06": {
+    "date": "2026-12-27",
+    "sample": "1 unit, with factory default settings",
+    "firmware": "0.6.0.18",
+    "supply_v": 48,
+    "max_temperature_c": 36,
+    "resistance_ohm": 0.15,
+    "inductance_mh": 0.08,
+    "factory": {
+      "kp": 0.17,
+      "ki": 0.012,
+      "filter": 0.1,
+      "rise_ms": 10
+    },
+    "tuned": {
+      "bandwidth_hz": 400,
+      "kp": 0.2027,
+      "ki": 0.0956,
+      "filter": 0.314,
+      "rise_ms": 0.4
+    },
+    "quiet_natural_frequency_hz": 80,
+    "quiet_torque_noise_nm": 1.0,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 18,
+      "tuned_rings": 20,
+      "recommended": 14
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.009701,
+        "friction_nm": 0.145,
+        "damping_nms": 0.0229,
+        "torque_scale": 1.0,
+        "delay_ms": 1.1
+      },
+      "training": {
+        "armature_kgm2": 0.009351,
+        "friction_nm": 0.091,
+        "damping_nms": 0.1958,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 2.25,
+      "training": 3.0,
+      "datasheet": 4.07
+    },
+    "repeatability_mrad": [
+      0.2,
+      0.5
     ]
   }
 }
