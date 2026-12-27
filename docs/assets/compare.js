@@ -2,7 +2,7 @@
 
 import {
   CATEGORIES, CATEGORY_ORDER, COMPARE_LIMIT, METRIC, actuator_url, cad_link, compare_ids, escape_html,
-  format_number, load_catalog, mount_compare_badge, set_compare_ids, show_load_error, thumbnail_html,
+  TEST_METRICS, format_number, load_catalog, mount_compare_badge, set_compare_ids, show_load_error, thumbnail_html,
 } from "./catalog.js";
 
 const SECTIONS = [
@@ -75,7 +75,10 @@ function cell_html(metric_id, a, row_values, column_class) {
   }
   const metric = METRIC[metric_id];
   const value = metric.value(a);
-  if (value == null) return `<div class="compare-cell ${column_class}"><span class="empty">Not published</span></div>`;
+  if (value == null) {
+    const reason = TEST_METRICS.includes(metric) ? "Not tested yet" : "Not published";
+    return `<div class="compare-cell ${column_class}"><span class="empty">${reason}</span></div>`;
+  }
   const known = row_values.filter((v) => v != null);
   const best = metric.better === "high" ? Math.max(...known) : metric.better === "low" ? Math.min(...known) : null;
   const is_best = best != null && known.length > 1 && value === best && new Set(known).size > 1;
@@ -104,7 +107,11 @@ function render() {
        <a class="link-arrow" href="${actuator_url(a)}" style="font-size: 14px">Details</a>`
     : `<div class="compare-media" style="color: var(--text-3); font-size: 14px">Empty</div>`}</div>`));
 
-  const sections = SECTIONS.map(([title, rows]) => `<section class="compare-section"><h3>${title}</h3>
+  const tested = slots.some((a) => a?.test);
+  const shown_sections = tested
+    ? [["In-house testing", TEST_METRICS.map((metric) => metric.id)], ...SECTIONS]
+    : SECTIONS;
+  const sections = shown_sections.map(([title, rows]) => `<section class="compare-section"><h3>${title}</h3>
     ${rows.map((row) => {
       const label = TEXT_ROWS[row]?.label ?? METRIC[row].label;
       const values = TEXT_ROWS[row] ? [] : slots.map((a) => (a ? METRIC[row].value(a) : null));
