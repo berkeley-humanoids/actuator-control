@@ -103,8 +103,9 @@ uv run python tune.py --id 1 --motor rs-05 --load 200-200 --check data/rs-05_tun
    values. If one of them rings, the lower result counts.
 
 In step 3, the motor rings once with each current loop, because this shows the limit. If the ringing is
-strong, the script disables the motor 40 ms to 90 ms after the start of the pulse. `--check` only repeats
-the quiet values, so it does not ring unless the new load changes the limit.
+strong, the script disables the motor 40 ms to 90 ms after the start of the pulse. It also stops a motor that
+rings before the first pulse. `--check` only repeats the quiet values, so it does not ring unless the new load
+changes the limit.
 
 The results go to `data/MOTOR_tuning/LOAD/` as `tune.json` and `tune.png`. The script restores the stored
 gains at the end and never saves the new ones in the motor.

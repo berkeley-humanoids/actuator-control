@@ -16,6 +16,7 @@ from collect import (
     CAN_TIMEOUT,
     MAX_VELOCITY,
     NAME,
+    POSITION_RANGE,
     CurrentGains,
     read_current_gains,
     write_current_gains,
@@ -52,6 +53,7 @@ RINGING = (((0.1, 0.2), 0.8), ((0.2, 0.3), 0.15))
 RIPPLE_SAMPLES = 12  # about 13 ms, three periods of the ringing
 STRONG_RIPPLE = 3.5  # N*m, from 36 ms after the start of the pulse
 STEADY_RIPPLE = 1.2  # N*m, from 65 ms if it does not decay, and from 90 ms in any case
+NOISE_FACTOR = 3  # The steady limit is at least this many times the noise before the pulses.
 MAX_POSITION = 0.8  # rad, from the start pose
 MAX_TEMPERATURE = 55.0  # deg C
 
@@ -217,13 +219,16 @@ def ripple(torques: np.ndarray) -> float:
     return float(np.std(torques - np.polyval(np.polyfit(x, torques, 2), x)))
 
 
-def must_stop(torques: np.ndarray, phase: float) -> bool:
-    """Judge the last samples of a pulse. `phase` is the time since the pulse started, in seconds."""
+def must_stop(torques: np.ndarray, phase: float, noise: float) -> bool:
+    """Judge the last samples of a pulse.
+
+    `phase` is the time since the pulse started, in seconds. `noise` is the ripple before the first pulse, in N*m.
+    """
     earlier, latest = (ripple(part) for part in np.split(torques[-2 * RIPPLE_SAMPLES :], 2))
     if phase > 0.036 and latest > STRONG_RIPPLE:
         return True
     decays = latest < 0.9 * earlier
-    return latest > STEADY_RIPPLE and (phase > 0.09 or (phase > 0.065 and not decays))
+    return latest > max(STEADY_RIPPLE, NOISE_FACTOR * noise) and (phase > 0.09 or (phase > 0.065 and not decays))
 
 
 def pulse_test(bus: RobstrideBus, kp: float, kd: float, inertia: float) -> tuple[bool, dict[str, np.ndarray]]:
@@ -231,11 +236,14 @@ def pulse_test(bus: RobstrideBus, kp: float, kd: float, inertia: float) -> tuple
     bus.disable(NAME)
     time.sleep(0.6)
     start_position = bus.get_position(NAME)
+    if abs(start_position) + MAX_POSITION > POSITION_RANGE:
+        raise RuntimeError(f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand")
     speed = max(PULSES) * (1 - math.exp(-kd * PULSE_TIME / inertia)) / kd
     pulses = np.array(PULSES) * min(1.0, MAX_PULSE_SPEED / speed)
     rng = np.random.default_rng(1)
     rows: list[tuple[float, ...]] = []
     quiet, missed, judged = True, 0, 0
+    noise = math.inf  # until the first pulse, only strong ringing stops the test
     next_command = 0.0
     bus.enable(NAME)
     start = time.perf_counter()
@@ -270,16 +278,19 @@ def pulse_test(bus: RobstrideBus, kp: float, kd: float, inertia: float) -> tuple
                 raise RuntimeError(f"the motor is at {state.temperature:.0f} deg C, let it cool down")
             if abs(position) > MAX_POSITION or abs(state.velocity) > MAX_VELOCITY:
                 quiet = False
+            if pulse >= 0 and math.isinf(noise):
+                times, _, _, torques, _ = np.array(rows).T
+                noise = ripple(torques[(times > PULSE_PERIOD - 0.15) & (times < PULSE_PERIOD - 0.05)])
             # Strong ringing stops the test at once. Weak ringing shows after the pulse.
-            if pulse >= 0 and must_stop(np.array([row[3] for row in rows[-2 * RIPPLE_SAMPLES :]]), phase):
+            latest = np.array([row[3] for row in rows[-2 * RIPPLE_SAMPLES :]])
+            if len(latest) == 2 * RIPPLE_SAMPLES and must_stop(latest, phase, noise):
                 quiet = False
             if pulse > judged:
                 times, _, _, torques, _ = np.array(rows).T
                 elapsed = times - (judged + 1) * PULSE_PERIOD
-                # A noisy motor exceeds the lower limit without ringing.
-                rest = ripple(torques[(times > PULSE_PERIOD - 0.15) & (times < PULSE_PERIOD - 0.05)])
                 for (begin, end), limit in RINGING:
-                    quiet &= ripple(torques[(elapsed > begin) & (elapsed < end)]) <= max(limit, 2 * rest)
+                    # A noisy motor exceeds the lower limit without ringing.
+                    quiet &= ripple(torques[(elapsed > begin) & (elapsed < end)]) <= max(limit, 2 * noise)
                 judged += 1
     finally:
         bus.disable(NAME)
