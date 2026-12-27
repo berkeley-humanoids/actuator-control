@@ -1,0 +1,57 @@
+{
+  "rs05": {
+    "date": "2026-12-27",
+    "sample": "1 unit, new from the factory",
+    "firmware": "0.5.0.17",
+    "supply_v": 48,
+    "max_temperature_c": 38,
+    "resistance_ohm": 1.6,
+    "inductance_mh": 0.43,
+    "factory": {
+      "kp": 0.125,
+      "ki": 0.0158,
+      "filter": 0.1,
+      "rise_ms": 80
+    },
+    "tuned": {
+      "bandwidth_hz": 800,
+      "kp": 2.1449,
+      "ki": 0.1871,
+      "filter": 0.53,
+      "rise_ms": 0.4
+    },
+    "quiet_natural_frequency_hz": 40,
+    "ringing_natural_frequency_hz": 50,
+    "kd_limit": {
+      "factory_quiet": 5,
+      "tuned_quiet": 1.25,
+      "tuned_rings": 1.5,
+      "recommended": 1
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.000786,
+        "friction_nm": 0.038,
+        "damping_nms": 0.0013,
+        "torque_scale": 1.03,
+        "delay_ms": 0.8
+      },
+      "training": {
+        "armature_kgm2": 0.000527,
+        "friction_nm": 0.032,
+        "damping_nms": 0.0185,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 3.99,
+      "training": 4.35,
+      "datasheet": 9.67
+    },
+    "repeatability_mrad": [
+      0.4,
+      1.8
+    ]
+  }
+}

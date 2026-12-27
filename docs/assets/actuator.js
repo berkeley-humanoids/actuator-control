@@ -6,6 +6,7 @@ import {
   toggle_compare, trend_mass_kg, trend_speed_rad_s,
 } from "./catalog.js";
 import { legend_html, render_scatter } from "./scatter.js";
+import { load_test_curves, render_testing, testing_html } from "./testing.js";
 
 const STRIP_METRICS = ["peak_torque", "no_load_speed", "torque_density", "power_density", "reflected_inertia"];
 const RPM_TO_RAD_S = (2 * Math.PI) / 60;
@@ -46,6 +47,7 @@ function hero_html(a) {
       <span class="cat-dot"></span> ${CATEGORIES[a.category].name}</span>`,
     a.fitted ? "" : `<span class="badge badge-new">New</span>`,
     a.driver ? `<span class="badge badge-driver">Works with actuator-control</span>` : "",
+    a.test ? `<a class="badge badge-driver" href="#testing">Tested in-house</a>` : "",
   ].join("");
   const power_rule = a.peak_power_published ? "published" : "τ·ω/4";
   const driver = a.driver
@@ -277,7 +279,7 @@ function render(a, catalog) {
   document.querySelector("#local-title").textContent = a.name;
 
   const main = document.querySelector("#product");
-  main.innerHTML = hero_html(a) + comparison_html(a, catalog) + specs_html(a) +
+  main.innerHTML = hero_html(a) + comparison_html(a, catalog) + (a.test ? testing_html(a) : "") + specs_html(a) +
     `<section class="section section-alt" id="similar"><div class="container">
       <h2 class="section-title">Similar actuators.</h2>
       <p class="section-lede">Closest in peak torque and speed within the same category.</p>
@@ -287,6 +289,11 @@ function render(a, catalog) {
   render_scatter(document.querySelector("#pdp-chart"), {
     actuators: catalog.actuators, x: "peak_torque", y: "mass", trends: catalog.trends, highlight_id: a.id,
   });
+
+  if (a.test) {
+    document.querySelector("[data-testing-link]").hidden = false;
+    load_test_curves(a.id).then((curves) => render_testing(a, curves));
+  }
 
   const sync_buttons = () => {
     const selected = compare_ids().includes(a.id);

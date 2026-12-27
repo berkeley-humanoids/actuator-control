@@ -46,7 +46,35 @@ export const METRICS = [
   },
 ];
 
-export const METRIC = Object.fromEntries(METRICS.map((metric) => [metric.id, metric]));
+// Measured on our bench, so most actuators have no value yet. The compare page shows these.
+export const TEST_METRICS = [
+  {
+    id: "test_current_rise", label: "Current rise time, tuned gains", unit: "ms",
+    value: (a) => a.test?.tuned.rise_ms ?? null, better: "low",
+  },
+  {
+    id: "test_current_rise_factory", label: "Current rise time, factory gains", unit: "ms",
+    value: (a) => a.test?.factory.rise_ms ?? null, better: "low",
+  },
+  {
+    id: "test_natural_frequency", label: "Highest quiet natural frequency", unit: "Hz",
+    value: (a) => a.test?.quiet_natural_frequency_hz ?? null, better: "high",
+  },
+  {
+    id: "test_armature", label: "Armature", unit: "kg·cm²",
+    value: (a) => (a.test ? a.test.model.detailed.armature_kgm2 * 1e4 : null), better: "low",
+  },
+  {
+    id: "test_friction", label: "Friction loss", unit: "N·m",
+    value: (a) => a.test?.model.detailed.friction_nm ?? null, better: "low",
+  },
+  {
+    id: "test_prediction_error", label: "Model error on an unseen load", unit: "mrad",
+    value: (a) => a.test?.held_out_error_mrad.detailed ?? null, better: "low",
+  },
+];
+
+export const METRIC = Object.fromEntries([...METRICS, ...TEST_METRICS].map((metric) => [metric.id, metric]));
 
 const RPM_TO_RAD_S = (2 * Math.PI) / 60;
 
@@ -56,12 +84,15 @@ async function fetch_json(path) {
   return response.json();
 }
 
-/** Catalog rows with derived metrics, joined with their photo and CAD links from media.json. */
+/** Catalog rows with derived metrics, joined with their photo and CAD links and with their in-house test results. */
 export async function load_catalog() {
-  const [catalog, media] = await Promise.all([fetch_json("../data/actuators.json"), fetch_json("../data/media.json")]);
+  const [catalog, media, tests] = await Promise.all(
+    ["actuators", "media", "tests"].map((name) => fetch_json(`../data/${name}.json`)),
+  );
   for (const actuator of catalog.actuators) {
     add_derived(actuator);
     actuator.media = media.actuators[actuator.id] ?? {};
+    actuator.test = tests[actuator.id] ?? null;
   }
   catalog.by_id = new Map(catalog.actuators.map((actuator) => [actuator.id, actuator]));
   return catalog;

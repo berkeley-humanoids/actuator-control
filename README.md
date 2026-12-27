@@ -143,6 +143,11 @@ To rebuild `docs/data/actuators.json` from a checkout of the Draft repository:
 uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
 ```
 
+`docs/data/tests.json` holds our own bench results, keyed by actuator id. The compare
+page shows them next to the datasheet values. `docs/data/tests/<id>.json` holds the
+curves for the "In-house testing" section of the actuator page. To add a tested
+actuator, add an entry and a curve file.
+
 `docs/data/media.json` holds each actuator's product page and STEP model link, found
 on vendor sites and edited by hand. The thumbnails in `docs/assets/thumbnails/` are
 line-art renders of those STEP models. To download the STEP files and render the
