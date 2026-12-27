@@ -51,7 +51,7 @@ function hero_html(a) {
       <span class="cat-dot"></span> ${CATEGORIES[a.category].name}</span>`,
     a.fitted ? "" : `<span class="badge badge-new">New</span>`,
     a.driver ? `<span class="badge badge-driver">Works with actuator-control</span>` : "",
-    a.test ? `<a class="badge badge-driver" href="#testing">Tested in-house</a>` : "",
+    a.test ? `<a class="badge badge-driver" href="#testing">In-house tested</a>` : "",
   ].join("");
   const power_rule = a.peak_power_published ? "published" : "τ·ω/4";
   const driver = a.driver

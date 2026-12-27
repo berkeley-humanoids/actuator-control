@@ -163,14 +163,14 @@ function render_sizer(catalog) {
          Actuators with enough torque</a>`;
 }
 
-// ── Tested in-house ───────────────────────────────────────────────────────────
+// ── In-house tested ───────────────────────────────────────────────────────────
 
 async function render_example(catalog) {
   const a = catalog.by_id.get(EXAMPLE_ID);
   const curves = await load_test_curves(a.id);
   const tested = catalog.actuators.filter((other) => other.test);
   document.querySelector("#tested-body").innerHTML = `
-    <h2 class="section-title">Tested in-house.</h2>
+    <h2 class="section-title">In-house tested.</h2>
     <p class="section-lede">A datasheet does not say how a motor behaves in simulation or on a robot. We put selected
       actuators on our own bench, tune them, and fit a model to each one. We tested ${tested.length} so far and will add
       more.</p>

@@ -34,6 +34,7 @@ const state = {
   category: null,
   vendors: new Set(),
   ranges: {},
+  tested: false,
   driver: false,
   cad: false,
   status: null,
@@ -60,6 +61,7 @@ function read_url() {
   state.q = params.get("q") ?? "";
   state.category = CATEGORIES[params.get("category")] ? params.get("category") : null;
   state.vendors = new Set((params.get("vendor") ?? "").split(",").filter(Boolean));
+  state.tested = params.get("tested") === "1";
   state.driver = params.get("driver") === "1";
   state.cad = params.get("cad") === "1";
   state.status = ["fitted", "new"].includes(params.get("status")) ? params.get("status") : null;
@@ -82,6 +84,7 @@ function write_url() {
   if (state.q) params.set("q", state.q);
   if (state.category) params.set("category", state.category);
   if (state.vendors.size) params.set("vendor", [...state.vendors].join(","));
+  if (state.tested) params.set("tested", "1");
   if (state.driver) params.set("driver", "1");
   if (state.cad) params.set("cad", "1");
   if (state.status) params.set("status", state.status);
@@ -111,6 +114,7 @@ function matches(a) {
   }
   if (state.category && a.category !== state.category) return false;
   if (state.vendors.size && !state.vendors.has(a.vendor)) return false;
+  if (state.tested && !a.test) return false;
   if (state.driver && !a.driver) return false;
   if (state.cad && !has_cad(a)) return false;
   if (state.status === "fitted" && !a.fitted) return false;
@@ -150,17 +154,15 @@ function range_label(id, { min, max }) {
 // ── Category strip ────────────────────────────────────────────────────────────
 
 function tile_active(id) {
-  if (id === "all") return !state.category && !state.driver && !state.status;
-  if (id === "driver") return state.driver;
-  if (id === "new") return state.status === "new";
+  if (id === "all") return !state.category && !state.tested;
+  if (id === "tested") return state.tested;
   return state.category === id;
 }
 
 function apply_tile(id) {
-  if (id === "all") Object.assign(state, { category: null, driver: false, status: null });
-  else if (id === "driver") state.driver = !state.driver;
-  else if (id === "new") state.status = state.status === "new" ? null : "new";
-  else state.category = state.category === id ? null : id;
+  const selected = id !== "all" && !tile_active(id);
+  state.tested = selected && id === "tested";
+  state.category = selected && id !== "tested" ? id : null;
 }
 
 function build_strip() {
@@ -207,6 +209,7 @@ function section_html(section) {
   if (section === "status") {
     const count = (filter) => catalog.actuators.filter(filter).length;
     return `<div class="filter-section"><h3>Software and data</h3><ul class="option-list">
+      ${option("checkbox", "tested", "1", "In-house tested", state.tested, count((a) => a.test))}
       ${option("checkbox", "driver", "1", "Works with actuator-control", state.driver, count((a) => a.driver))}
       ${option("checkbox", "cad", "1", "Has a 3D model (STEP)", state.cad, count(has_cad))}
       </ul><ul class="option-list" style="margin-top: 8px">
@@ -239,6 +242,7 @@ function on_filter_input(event) {
   if (filter === "sort") state.sort = input.value;
   else if (filter === "category") state.category = input.value || null;
   else if (filter === "vendor") input.checked ? state.vendors.add(input.value) : state.vendors.delete(input.value);
+  else if (filter === "tested") state.tested = input.checked;
   else if (filter === "driver") state.driver = input.checked;
   else if (filter === "cad") state.cad = input.checked;
   else if (filter === "status") state.status = input.value || null;
@@ -377,7 +381,8 @@ function close_drawer() {
 
 function clear_filters() {
   Object.assign(state, {
-    q: "", category: null, vendors: new Set(), ranges: {}, driver: false, cad: false, status: null,
+    q: "", category: null, vendors: new Set(), ranges: {}, tested: false, driver: false, cad: false,
+    status: null,
   });
   $(".nav-search input").value = "";
   state.shown = PAGE_SIZE;
@@ -392,6 +397,7 @@ function active_chips() {
   }
   if (state.category) chips.push({ label: CATEGORIES[state.category].name, clear: () => { state.category = null; } });
   for (const vendor of state.vendors) chips.push({ label: vendor, clear: () => state.vendors.delete(vendor) });
+  if (state.tested) chips.push({ label: "In-house tested", clear: () => { state.tested = false; } });
   if (state.driver) chips.push({ label: "Works with actuator-control", clear: () => { state.driver = false; } });
   if (state.cad) chips.push({ label: "Has a 3D model", clear: () => { state.cad = false; } });
   if (state.status) {
@@ -496,6 +502,9 @@ function render_head(count) {
   if (state.category) {
     title = `${CATEGORIES[state.category].name}.`;
     subtitle = `${CATEGORIES[state.category].reduction} reduction. ${CATEGORIES[state.category].tagline}`;
+  } else if (state.tested) {
+    title = "In-house tested.";
+    subtitle = "Open one to see its bench results.";
   } else if (state.driver) {
     title = "Works with actuator-control.";
     subtitle = "eRob and RobStride modules this library drives over CAN.";
