@@ -1,24 +1,28 @@
-"""Excite an RS02 on the load rig and record its response."""
+"""Play every test signal on one load of the rig and record the response of the motor."""
 
 import argparse
+import json
 import math
 import time
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
-from rig import COMMAND_FREQUENCY, KD, KP, LOADS, POLICY_FREQUENCY
+from rig import COMMAND_FREQUENCY, LOADS, MOTORS, POLICY_FREQUENCY, position_gains
 
 from actuator_control import Actuator, RobstrideBus, RobstrideParameterType
 
-NAME = "rs02"
+NAME = "motor"
+SIGNALS = ("multisine", "steps", "torque")
 REPEATS = 2  # The difference between repeats is the repeatability of the rig.
 
-CAN_TIMEOUT = 2000  # 100 ms, in counts of 50 us. RS02 firmware 0.2.3.9 ignores it.
+CAN_TIMEOUT = 2000  # 100 ms, in counts of 50 us. Old firmware ignores it, see README.md.
 MAX_POSITION = 1.0  # rad, from the start pose
 POSITION_RANGE = 4 * math.pi  # rad, the motor counts turns, and commands beyond this are clipped
 MAX_VELOCITY = 10.0  # rad/s
 MAX_TEMPERATURE = 70.0  # deg C
 MAX_MISSED_REPLIES = 10
+REST_TIME = 2.0  # s, lets the arm swing out before each signal
 
 SETTINGS = {
     "mode": RobstrideParameterType.MODE,
@@ -30,6 +34,35 @@ SETTINGS = {
     "bus_voltage": RobstrideParameterType.VBUS,
     "can_timeout": RobstrideParameterType.CAN_TIMEOUT,
 }
+
+
+@dataclass(frozen=True)
+class CurrentGains:
+    kp: float  # V/A
+    ki: float  # per loop period, the motor multiplies it by kp
+    filter: float  # share of each new current sample
+
+
+CURRENT_GAINS = {
+    "kp": RobstrideParameterType.CURRENT_KP,
+    "ki": RobstrideParameterType.CURRENT_KI,
+    "filter": RobstrideParameterType.CURRENT_FILTER_GAIN,
+}
+
+
+def read_current_gains(bus: RobstrideBus) -> CurrentGains:
+    return CurrentGains(**{name: bus.read(NAME, parameter) for name, parameter in CURRENT_GAINS.items()})
+
+
+def write_current_gains(bus: RobstrideBus, gains: CurrentGains) -> None:
+    """Change the gains until the next power cycle."""
+    bus.disable(NAME)
+    for name, parameter in CURRENT_GAINS.items():
+        bus.write(NAME, parameter, getattr(gains, name))
+    time.sleep(0.05)
+    accepted = read_current_gains(bus)
+    if not np.allclose(list(asdict(accepted).values()), list(asdict(gains).values()), rtol=1e-5):
+        raise RuntimeError(f"the motor holds {accepted} instead of {gains}")
 
 
 def multisine(rng: np.random.Generator, max_frequency: float) -> np.ndarray:
@@ -103,11 +136,11 @@ def track(
     return log
 
 
-def stop(bus: RobstrideBus) -> None:
+def stop(bus: RobstrideBus, kd: float) -> None:
     """Damp the arm for 1 s, then disable the motor."""
     try:
         for _ in range(COMMAND_FREQUENCY):
-            bus.write_mit_control(NAME, position=0.0, kp=0.0, kd=KD)
+            bus.write_mit_control(NAME, position=0.0, kp=0.0, kd=kd)
             time.sleep(1 / COMMAND_FREQUENCY)
     finally:
         bus.disable(NAME)
@@ -117,33 +150,48 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", default="can0")
     parser.add_argument("--id", type=int, required=True, help="motor CAN id")
+    parser.add_argument("--motor", choices=MOTORS, required=True)
     parser.add_argument("--load", choices=LOADS, required=True, help="grams on the left-right arm tips")
-    parser.add_argument("--signal", choices=("multisine", "steps", "torque"), default="multisine")
+    parser.add_argument("--signal", choices=SIGNALS, nargs="+", default=SIGNALS, help="default: all")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--output", type=Path, default=Path("data"), help="output folder")
+    parser.add_argument("--current-gains", type=Path, help="tune.json with the current gains to use")
+    parser.add_argument(
+        "--natural-frequency", type=int, nargs="+", help="set kp and kd from these values in Hz instead of rig.py"
+    )
+    parser.add_argument("--output", type=Path, help="output folder (default: data/MOTOR)")
     args = parser.parse_args()
+    motor = MOTORS[args.motor]
 
-    path = args.output / f"{args.load}_{args.signal}_{args.seed}.npz"
-    if path.exists():
-        parser.error(f"{path} already exists")
-    path.parent.mkdir(parents=True, exist_ok=True)
+    folder = args.output or Path("data") / args.motor
+    folder.mkdir(parents=True, exist_ok=True)
+    # Each run is a signal with its kp and kd.
+    runs = {}
+    for signal in args.signal:
+        if signal == "torque":
+            # Weak gains only keep the arm near the start pose, so the response shows the delay directly.
+            runs[folder / f"{args.load}_torque_{args.seed}.npz"] = signal, 2.0, 0.05
+        elif args.natural_frequency:
+            for frequency in args.natural_frequency:
+                path = folder / f"{args.load}_{signal}_{frequency}hz_{args.seed}.npz"
+                runs[path] = signal, *position_gains(args.motor, frequency)
+        else:
+            runs[folder / f"{args.load}_{signal}_{args.seed}.npz"] = signal, motor.kp, motor.kd
+    for path in list(runs):
+        if path.exists():
+            print(f"Skipping {path}: it already exists")
+            del runs[path]
+    if not runs:
+        parser.exit(message="Nothing left to record.\n")
 
-    rng = np.random.default_rng(args.seed)
-    if args.signal == "torque":
-        # Weak gains only keep the arm near the start pose, so the response shows the delay directly.
-        kp, kd = 2.0, 0.05
-        torques = np.tile(torque_pulses(rng), REPEATS)
-        targets = np.zeros(len(torques))
-    else:
-        kp, kd = KP, KD
-        signal = multisine(rng, LOADS[args.load].max_frequency) if args.signal == "multisine" else steps(rng)
-        targets = np.tile(np.repeat(signal, COMMAND_FREQUENCY // POLICY_FREQUENCY), REPEATS)
-        torques = np.zeros(len(targets))
-
-    bus = RobstrideBus(args.channel, {NAME: Actuator(id=args.id, model="rs-02")})
+    bus = RobstrideBus(args.channel, {NAME: Actuator(id=args.id, model=args.motor)})
     bus.connect()
+    stored_gains = None
     try:
         bus.disable(NAME)
+        if args.current_gains:
+            gains = CurrentGains(**json.loads(args.current_gains.read_text())["chosen"]["gains"])
+            stored_gains = read_current_gains(bus)
+            write_current_gains(bus, gains)
         bus.write(NAME, RobstrideParameterType.CAN_TIMEOUT, CAN_TIMEOUT)
         settings = {name: bus.read(NAME, parameter) for name, parameter in SETTINGS.items()}
         for name, value in settings.items():
@@ -151,39 +199,60 @@ if __name__ == "__main__":
         if settings["can_timeout"] != CAN_TIMEOUT or settings["mode"] != 0:
             raise RuntimeError("the motor must accept the CAN timeout and be in MIT mode (0)")
 
-        print(f"\nLoad {args.load}, {len(targets) / COMMAND_FREQUENCY:.0f} s, up to {MAX_POSITION} rad from the start pose.")
-        input("If the arm is mounted, hang it with the heavy side down and clear its full circle. Press Enter to start. ")
-        bus.disable(NAME)
-        start_position = bus.get_position(NAME)
-        if abs(start_position) + MAX_POSITION > POSITION_RANGE:
-            raise RuntimeError(f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand")
-        try:
-            bus.enable(NAME)
-            log = track(bus, targets, torques, kp, kd, start_position)
-        finally:
-            stop(bus)
+        print(f"\nLoad {args.load}, {len(runs)} runs. Up to {MAX_POSITION} rad from the start pose.")
+        input("Hang the arm with the heavy side down and clear its full circle. Press Enter to start. ")
+
+        for path, (signal, kp, kd) in runs.items():
+            # Each signal depends only on the seed, not on the signals before it.
+            rng = np.random.default_rng(args.seed)
+            if signal == "torque":
+                torques = np.tile(torque_pulses(rng), REPEATS)
+                targets = np.zeros(len(torques))
+            else:
+                policy_targets = multisine(rng, LOADS[args.load].max_frequency) if signal == "multisine" else steps(rng)
+                targets = np.tile(np.repeat(policy_targets, COMMAND_FREQUENCY // POLICY_FREQUENCY), REPEATS)
+                torques = np.zeros(len(targets))
+
+            print(f"\n{path.stem}, {len(targets) / COMMAND_FREQUENCY:.0f} s", flush=True)
+            time.sleep(REST_TIME)
+            bus.disable(NAME)
+            start_position = bus.get_position(NAME)
+            if abs(start_position) + MAX_POSITION > POSITION_RANGE:
+                raise RuntimeError(
+                    f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand"
+                )
+            try:
+                bus.enable(NAME)
+                log = track(bus, targets, torques, kp, kd, start_position)
+            finally:
+                stop(bus, motor.kd)
+
+            np.savez(
+                path,
+                motor=args.motor,
+                load=args.load,
+                kp=kp,
+                kd=kd,
+                repeats=REPEATS,
+                start_position=start_position,
+                target=targets,
+                target_torque=torques,
+                **log,
+                **{f"motor_{name}": value for name, value in settings.items()},
+            )
+            latency_ms = 1000 * (log["receive_time"] - log["send_time"])
+            period_ms = 1000 * np.diff(log["send_time"])
+            print(f"Saved {path}")
+            print(f"missed replies  {np.isnan(latency_ms).sum()} of {len(latency_ms)}")
+            print(f"round trip      median {np.nanmedian(latency_ms):.2f} ms, max {np.nanmax(latency_ms):.2f} ms")
+            print(f"command period  min {period_ms.min():.2f} ms, max {period_ms.max():.2f} ms")
+            print(f"peak velocity   {np.nanmax(np.abs(log['velocity'])):.1f} rad/s")
+            print(f"peak torque     {np.nanmax(np.abs(log['torque'])):.1f} N*m")
+            print(f"temperature     max {np.nanmax(log['temperature']):.0f} deg C")
     finally:
         # Disable again: an interrupt or a send error can cut stop() short.
-        bus.disconnect(disable_torque=True)
-
-    np.savez(
-        path,
-        load=args.load,
-        kp=kp,
-        kd=kd,
-        repeats=REPEATS,
-        start_position=start_position,
-        target=targets,
-        target_torque=torques,
-        **log,
-        **{f"motor_{name}": value for name, value in settings.items()},
-    )
-    latency_ms = 1000 * (log["receive_time"] - log["send_time"])
-    period_ms = 1000 * np.diff(log["send_time"])
-    print(f"Saved {path}")
-    print(f"missed replies  {np.isnan(latency_ms).sum()} of {len(latency_ms)}")
-    print(f"round trip      median {np.nanmedian(latency_ms):.2f} ms, max {np.nanmax(latency_ms):.2f} ms")
-    print(f"command period  min {period_ms.min():.2f} ms, max {period_ms.max():.2f} ms")
-    print(f"peak velocity   {np.nanmax(np.abs(log['velocity'])):.1f} rad/s")
-    print(f"peak torque     {np.nanmax(np.abs(log['torque'])):.1f} N*m")
-    print(f"temperature     max {np.nanmax(log['temperature']):.0f} deg C")
+        try:
+            if stored_gains:
+                write_current_gains(bus, stored_gains)
+        finally:
+            bus.disconnect(disable_torque=True)

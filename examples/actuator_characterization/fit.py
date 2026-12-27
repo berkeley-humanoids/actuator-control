@@ -1,4 +1,4 @@
-"""Fit a MuJoCo actuator model to RS02 recordings and check it on held-out recordings."""
+"""Fit a MuJoCo actuator model to motor recordings and check it on held-out recordings."""
 
 import argparse
 import json
@@ -9,24 +9,23 @@ import matplotlib.pyplot as plt
 import mujoco
 import numpy as np
 from mujoco import sysid
-from rig import COMMAND_FREQUENCY, GRAVITY, LOADS, TORQUE_LIMIT
+from rig import COMMAND_FREQUENCY, GRAVITY, MOTORS, mounted_load
 
 # The fitted armature depends on the integrator, timestep and delay. "physical" approximates the
-# continuous motor loop. "training" matches mjlab's DcMotorActuator: Euler applies the PD torque
-# from the start of the step for the whole step.
+# continuous motor loop. "training" matches MuJoCo's position actuator as mjlab steps it.
 SIMULATIONS = {
     "physical": {
         "timestep": 0.001,
         "integrator": "Euler",
         "friction": 'solreffriction="0.004 1" solimpfriction="0.99 0.999 0.001"',
     },
-    "training": {"timestep": 0.005, "integrator": "Euler", "friction": ""},
+    "training": {"timestep": 0.005, "integrator": "implicitfast", "friction": ""},
 }
 TRAINING_DELAY_STEPS = (0, 1, 2)
 
-# Start value (the current robot model), lower bound, upper bound.
+# Start value, lower bound, upper bound. The armature starts at the datasheet value.
 PARAMETERS = {
-    "armature": (0.0042, 0.0005, 0.02),  # kg*m^2
+    "armature": (None, 0.0001, 0.02),  # kg*m^2
     "frictionloss": (0.1, 0.0, 1.0),  # N*m
     "damping": (0.01, 0.0, 0.3),  # N*m*s/rad
     "torque_scale": (1.0, 0.5, 1.5),  # delivered / commanded torque
@@ -42,7 +41,8 @@ def load_run(path: Path) -> dict:
     run["position"] = run["position"][valid]
     commands = [run["target"], run.get("target_torque", np.zeros(len(run["target"])))]
     run["command"] = np.stack(commands, axis=1)
-    run["load"] = LOADS[str(run["load"])]
+    run["motor"] = str(run.get("motor", "rs-02"))
+    run["load"] = mounted_load(run["motor"], str(run["load"]))
     run["name"] = path.stem
     return run
 
@@ -52,7 +52,7 @@ def build_spec(run: dict, simulation: str, params: sysid.ParameterDict) -> mujoc
     load = run["load"]
     settings = SIMULATIONS[simulation]
     value = {name: params[name].value[0] for name in (*PARAMETERS, "gravity_angle")}
-    kp, kd, limit = value["torque_scale"] * np.array([run["kp"], run["kd"], TORQUE_LIMIT])
+    kp, kd, limit = value["torque_scale"] * np.array([run["kp"], run["kd"], MOTORS[run["motor"]].torque_limit])
     inertia = load.inertia - load.mass * load.center_of_mass**2
     # Every run starts with the heavy side hanging down, whichever end of the arm carries it.
     tilt = math.remainder(run["start_position"] - value["gravity_angle"], math.pi)
@@ -150,15 +150,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("train", type=Path, nargs="+", help="recordings to fit")
     parser.add_argument("--test", type=Path, nargs="+", required=True, help="held-out recordings")
-    parser.add_argument("--output", type=Path, default=Path("data/fit"), help="output path without suffix")
+    parser.add_argument("--output", type=Path, help="output path without suffix (default: fit, next to the first recording)")
     args = parser.parse_args()
+    output = args.output or args.train[0].parent / "fit"
 
     train = [load_run(path) for path in args.train]
     test = [load_run(path) for path in args.test]
 
+    motors = {run["motor"] for run in train + test}
+    if len(motors) > 1:
+        parser.error(f"the recordings are from different motors: {', '.join(sorted(motors))}")
+    if len({(float(run["motor_current_kp"]), float(run["motor_current_ki"])) for run in train + test}) > 1:
+        parser.error("the recordings use different current gains, fit each set on its own")
+
     initial = sysid.ParameterDict()
     for name, (start, low, high) in PARAMETERS.items():
-        initial.add(sysid.Parameter(name, start, low, high))
+        initial.add(sysid.Parameter(name, MOTORS[train[0]["motor"]].armature if start is None else start, low, high))
     # Motor position at which the arm hangs straight down. Friction lets the arm rest off-center.
     hanging = [float(run["start_position"]) for run in train if run["load"].center_of_mass]
     angle = hanging[0] if hanging else 0.0
@@ -212,8 +219,8 @@ if __name__ == "__main__":
         axes[0, i].legend(loc="upper right")
         axes[1, i].legend(loc="upper right")
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.with_suffix(".json").write_text(json.dumps(results, indent=2) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.with_suffix(".json").write_text(json.dumps(results, indent=2) + "\n")
     figure.tight_layout()
-    figure.savefig(args.output.with_suffix(".png"), dpi=150)
-    print(f"\nSaved {args.output}.json and {args.output}.png")
+    figure.savefig(output.with_suffix(".png"), dpi=150)
+    print(f"\nSaved {output}.json and {output}.png")
