@@ -767,6 +767,22 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 .test-title { margin: 56px 0 20px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
 #testing .stat-tile, #testing .panel { background: var(--bg-alt); box-shadow: none; }
 #testing .panel { --surface: var(--bg-alt); }
+.panel-title { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.panel-title h3 { margin: 0; }
+.help button {
+  display: block; width: 20px; height: 20px; padding: 0; border: 1px solid var(--text-3); border-radius: 50%;
+  background: none; color: var(--text-2); font-size: 12px; font-weight: 600; line-height: 1; cursor: help;
+}
+.help:hover button, .help button:focus { border-color: var(--accent); color: var(--accent); }
+.help-text {
+  position: absolute; z-index: 6; bottom: 100%; left: 0; width: min(340px, 100%); padding: 14px 16px;
+  border-radius: 12px; background: var(--bg); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--hairline-soft);
+  font-size: 13px; line-height: 1.45; color: var(--text-2); visibility: hidden;
+}
+.help-text strong { display: block; color: var(--text); }
+.help-text strong:not(:first-child) { margin-top: 8px; }
+.help.is-below .help-text { top: 100%; bottom: auto; }
+.help:hover .help-text, .help button:focus + .help-text { visibility: visible; }
 #testing .panel h4 { margin: 12px 0 8px; font-size: 14px; font-weight: 600; }
 #testing .legend { margin-bottom: 12px; }
 #testing .tooltip { background: var(--bg); }

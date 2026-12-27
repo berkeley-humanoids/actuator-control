@@ -165,7 +165,8 @@ function gain_map(container, points) {
           width, height, sx, sy, x_ticks: [0, 0.5, 1, 1.5], y_ticks: [0, 25, 50, 75, 100],
           x_title: "kD (N·m·s/rad) →", y_title: "↑ kP (N·m/rad)",
         })}${marks.join("")}
-        <text class="tick-label" x="${sx(0.7)}" y="${sy(0) - 14}">kP 0, damping only</text></svg><div class="tooltip" hidden></div>`;
+        <text class="tick-label" x="${sx(0.7)}" y="${sy(0) - 14}">kP 0, damping only</text></svg>
+      <div class="tooltip" hidden></div>`;
     const tooltip = container.querySelector(".tooltip");
     for (const group of container.querySelectorAll("[data-point]")) {
       const p = points[Number(group.dataset.point)];
@@ -197,6 +198,15 @@ function load_diagram_html({ grams: [left, right], used }) {
 function legend_html(items) {
   return `<ul class="legend">${items.map(({ name, color, line }) => `<li>
     <i class="${line ? "key-line" : "key-box"}" style="background: ${color}"></i>${name}</li>`).join("")}</ul>`;
+}
+
+/** Panel title with a help button that explains the test and how to read its result. */
+function title_html(title, test, reading) {
+  const id = `help-${title.toLowerCase().replaceAll(" ", "-")}`;
+  return `<div class="panel-title"><h3>${title}</h3>
+    <span class="help"><button type="button" aria-label="About this test" aria-describedby="${id}">?</button>
+      <span class="help-text" role="tooltip" id="${id}"><strong>How it works</strong>${test}
+        <strong>How to read it</strong>${reading}</span></span></div>`;
 }
 
 function tile_html(label, value, unit, note) {
@@ -235,14 +245,18 @@ export function testing_html(a) {
       <h3 class="test-title">Current loop</h3>
       <div class="insight-grid">
         <div class="panel">
-          <h3>Step response</h3>
-          <p>Measured current after a step. At ${t.tuned.bandwidth_hz} Hz bandwidth, the current follows in
-            ${t.tuned.rise_ms} ms or less. The factory gains need ${t.factory.rise_ms} ms.</p>
+          ${title_html("Step response",
+            `The motor gets current steps on its D axis, which makes no torque. The line is the median of many steps.`,
+            `A good loop reaches 1 quickly and stays there. ${t.tuned.bandwidth_hz} Hz gets there in ${t.tuned.rise_ms}
+              ms or less. The factory gains need ${t.factory.rise_ms} ms, so their torque arrives late.`)}
           <div class="chart" id="test-current"></div>
         </div>
         <div class="panel">
-          <h3>Overshoot by bandwidth</h3>
-          <p>We raise the bandwidth until the current overshoots by more than 15%, then keep the last good value.</p>
+          ${title_html("Overshoot by bandwidth",
+            `We raise the current-loop bandwidth step by step. The test ends when the overshoot passes 15% or the noise
+              rises by half.`,
+            `Shorter bars are better. Blue is the bandwidth we chose for the position-loop tests and the recordings.
+              Orange is too fast.`)}
           <div class="chart" id="test-overshoot"></div>
         </div>
       </div>
@@ -250,17 +264,21 @@ export function testing_html(a) {
       <h3 class="test-title">Position loop</h3>
       <div class="insight-grid">
         <div class="panel">
-          <h3>Which gains stay quiet</h3>
-          <p>Tuned current gains, torque pulses of up to 3 N·m. Labels show the natural frequency.</p>
+          ${title_html("Which gains stay quiet",
+            `With the tuned current gains, the motor holds its position while we apply short torque pulses of up to 3
+              N·m. We raise kP and kD until it rings.`,
+            `Use gains near the blue dots and stay away from the crosses. Labels show the natural frequency that the
+              gains give.`)}
           <ul class="legend"><li><svg width="14" height="14"><circle class="mark-quiet" cx="7" cy="7" r="5.5"/></svg>
             Quiet</li><li><svg width="14" height="14"><path class="mark-rings" d="M2,2l10,10m0,-10l-10,10"/></svg>
             Rings</li></ul>
           <div class="chart" id="test-gain-map"></div>
         </div>
         <div class="panel">
-          <h3>Quiet against ringing</h3>
-          <p>Reported torque after the same 1.5 N·m pulse. At ${t.ringing_natural_frequency_hz} Hz the torque
-            oscillates until the test stops the motor.</p>
+          ${title_html("Quiet against ringing",
+            `Both charts show the torque that the motor reports after the same 1.5 N·m pulse, which lasts 20 ms.`,
+            `A quiet motor settles soon after the pulse. A ringing motor oscillates more and more, until the test stops
+              it.`)}
           <h4>${t.quiet_natural_frequency_hz} Hz natural frequency</h4><div class="chart" id="test-pulse-quiet"></div>
           <h4>${t.ringing_natural_frequency_hz} Hz natural frequency</h4><div class="chart" id="test-pulse-rings"></div>
         </div>
@@ -272,15 +290,19 @@ export function testing_html(a) {
 
       <h3 class="test-title">System identification</h3>
       <div class="panel">
-        <h3>Load arm</h3>
-        <p>A 300 mm arm swings known weights. Three loads give the model parameters. We mount the fourth only after the
-          parameters are locked. Labels are grams on each tip.</p>
+        ${title_html("Load arm",
+          `A 300 mm arm swings known weights. We fit the model on three loads and lock it. Then we mount the fourth
+            load.`,
+          `Labels are grams on each tip. The fourth load shows if the model also works for a load that it never saw.`)}
         <ul class="rig-loads">${LOADS.map(load_diagram_html).join("")}</ul>
       </div>
       <div class="insight-grid" style="margin-top: 24px">
         <div class="panel">
-          <h3>Prediction against the motor</h3>
-          <p>The fourth load, 400-200. The model never saw this load or this signal.</p>
+          ${title_html("Prediction against the motor",
+            `The motor and the locked model follow the same target with the fourth load, 400-200. The model never saw
+              this load or signal.`,
+            `The dashed line must lie on the measured line. The distance to the target is normal: these gains are
+              soft.`)}
           <div class="segmented test-signals" role="group" aria-label="Test signal"></div>
           ${legend_html([
             { name: "Target", color: "var(--text-3)", line: true },
@@ -290,9 +312,10 @@ export function testing_html(a) {
           <div class="chart" id="test-held-out"></div>
         </div>
         <div class="panel">
-          <h3>Prediction error</h3>
-          <p>RMS position error on the fourth load, in mrad. Lower is better. The motor itself repeats within
-            ${t.repeatability_mrad.join(" to ")} mrad.</p>
+          ${title_html("Prediction error",
+            `RMS difference between the predicted and the measured position on the fourth load, in mrad.`,
+            `Shorter bars are better. The motor itself repeats within ${t.repeatability_mrad.join(" to ")} mrad, so no
+              model can be much better than that.`)}
           ${legend_html(MODELS)}
           <div class="chart" id="test-error" style="margin-top: 12px"></div>
         </div>
@@ -313,7 +336,8 @@ export function testing_html(a) {
         <div><dt>Supply</dt><dd>${t.supply_v} V</dd></div>
         <div><dt>Motor temperature</dt><dd>${t.max_temperature_c} °C or less</dd></div>
         <div><dt>Winding, fitted</dt><dd>${t.resistance_ohm} Ω, ${t.inductance_mh} mH</dd></div>
-        <div><dt>Factory current gains</dt><dd>kp ${t.factory.kp}, ki ${t.factory.ki}, filter ${t.factory.filter}</dd></div>
+        <div><dt>Factory current gains</dt>
+          <dd>kp ${t.factory.kp}, ki ${t.factory.ki}, filter ${t.factory.filter}</dd></div>
         <div><dt>Tuned current gains</dt><dd>kp ${t.tuned.kp}, ki ${t.tuned.ki}, filter ${t.tuned.filter}</dd></div>
       </dl>
       <p class="chart-note">Limits: we did not test a second unit, a hot motor, long runs, or the tuned gains on a
@@ -327,6 +351,17 @@ export function testing_html(a) {
 
 export function render_testing(a, curves) {
   const t = a.test;
+  // The help text opens above the title to keep the chart visible, unless the sticky navigation would cover it.
+  for (const help of document.querySelectorAll("#testing .help")) {
+    const place = () => {
+      const nav_bottom = document.querySelector(".local-nav").getBoundingClientRect().bottom;
+      const room = help.getBoundingClientRect().top - nav_bottom;
+      help.classList.toggle("is-below", room < help.querySelector(".help-text").offsetHeight);
+    };
+    help.addEventListener("pointerenter", place);
+    help.addEventListener("focusin", place);
+  }
+
   const accent = "var(--cat-qdd)";
   const context = "var(--text-3)";
   const warning = "var(--cat-midgear)";
@@ -407,7 +442,8 @@ export function render_testing(a, curves) {
   });
 
   document.querySelector("#test-ladder").innerHTML = `<table class="spec-table"><thead><tr><th>Bandwidth (Hz)</th>
-    <th>kp</th><th>ki</th><th>Filter</th><th>90% rise (ms)</th><th>Overshoot</th><th>Noise against 50 Hz</th></tr></thead>
+    <th>kp</th><th>ki</th><th>Filter</th><th>90% rise (ms)</th><th>Overshoot</th>
+    <th>Noise against 50 Hz</th></tr></thead>
     <tbody>${curves.current_ladder.map((r) => `<tr><td>${r.bandwidth_hz}</td><td>${r.kp}</td><td>${r.ki}</td>
       <td>${r.filter}</td><td>${r.rise_ms.toFixed(1)}</td><td>${Math.round(r.overshoot * 100)}%</td>
       <td>${r.noise_ratio.toFixed(2)}×</td></tr>`).join("")}</tbody></table>`;
