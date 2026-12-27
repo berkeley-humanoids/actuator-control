@@ -809,7 +809,14 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 .chart .crosshair[hidden] { display: none; }
 .chart .limit { stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .chart .row-label { fill: var(--text); font-size: 12px; }
-.chart .bar-label { fill: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .bar-label {
+  fill: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 6px;
+}
 .key-line { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; }
 .key-box { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 .tooltip .key-line { width: 10px; margin-right: 6px; }

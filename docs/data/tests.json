@@ -53,5 +53,113 @@
       0.4,
       1.8
     ]
+  },
+  "rs00": {
+    "date": "2026-12-27",
+    "sample": "1 unit, new from the factory",
+    "firmware": "0.0.3.36",
+    "supply_v": 48,
+    "max_temperature_c": 35,
+    "resistance_ohm": 0.91,
+    "inductance_mh": 0.23,
+    "factory": {
+      "kp": 0.125,
+      "ki": 0.0158,
+      "filter": 0.1,
+      "rise_ms": 54
+    },
+    "tuned": {
+      "bandwidth_hz": 800,
+      "kp": 1.1716,
+      "ki": 0.1943,
+      "filter": 0.53,
+      "rise_ms": 0.2
+    },
+    "quiet_natural_frequency_hz": 50,
+    "ringing_natural_frequency_hz": 60,
+    "kd_limit": {
+      "tuned_quiet": 3,
+      "tuned_rings": 3.5,
+      "recommended": 2
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.001204,
+        "friction_nm": 0.108,
+        "damping_nms": 0.0048,
+        "torque_scale": 1.03,
+        "delay_ms": 1.2
+      },
+      "training": {
+        "armature_kgm2": 0.00196,
+        "friction_nm": 0.115,
+        "damping_nms": 0.0332,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 2.32,
+      "training": 3.22,
+      "datasheet": 3.73
+    },
+    "repeatability_mrad": [
+      0.3,
+      1.5
+    ]
+  },
+  "rs02": {
+    "date": "2026-12-27",
+    "sample": "1 unit, used on our bench before",
+    "firmware": "0.2.3.36",
+    "supply_v": 48,
+    "max_temperature_c": 31,
+    "resistance_ohm": 0.32,
+    "inductance_mh": 0.14,
+    "factory": {
+      "kp": 0.125,
+      "ki": 0.0158,
+      "filter": 0.1,
+      "rise_ms": 20
+    },
+    "tuned": {
+      "bandwidth_hz": 800,
+      "kp": 0.7224,
+      "ki": 0.1121,
+      "filter": 0.53,
+      "rise_ms": 0.3
+    },
+    "quiet_natural_frequency_hz": 30,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 5,
+      "empty_arm_quiet": 3.8,
+      "tuned_rings": null
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.00338,
+        "friction_nm": 0.117,
+        "damping_nms": 0.0097,
+        "torque_scale": 0.96,
+        "delay_ms": 1.0
+      },
+      "training": {
+        "armature_kgm2": 0.005488,
+        "friction_nm": 0.143,
+        "damping_nms": 0.0496,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 1.8,
+      "training": 2.65,
+      "datasheet": 3.64
+    },
+    "repeatability_mrad": [
+      0.2,
+      0.6
+    ]
   }
 }

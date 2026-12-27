@@ -51,6 +51,8 @@ export const TEST_METRICS = [
   {
     id: "test_current_rise", label: "Current rise time, tuned gains", unit: "ms",
     value: (a) => a.test?.tuned.rise_ms ?? null, better: "low",
+    // The oscilloscope samples too slowly to show the exact value.
+    bound: () => "≤",
   },
   {
     id: "test_current_rise_factory", label: "Current rise time, factory default gains", unit: "ms",
@@ -59,6 +61,8 @@ export const TEST_METRICS = [
   {
     id: "test_natural_frequency", label: "Highest quiet natural frequency", unit: "Hz",
     value: (a) => a.test?.quiet_natural_frequency_hz ?? null, better: "high",
+    // A motor that never rang may stay quiet at higher values.
+    bound: (a) => (a.test?.ringing_natural_frequency_hz === null ? "≥" : ""),
   },
   {
     id: "test_armature", label: "Armature", unit: "kg·cm²",

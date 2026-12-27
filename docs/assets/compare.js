@@ -68,7 +68,7 @@ function select_html(slot, selected_id) {
     <option value="">${selected_id ? "Remove" : "Choose an actuator"}</option>${groups.join("")}</select>`;
 }
 
-function cell_html(metric_id, a, row_values, column_class) {
+function cell_html(metric_id, a, row_values, column_class, can_rank) {
   if (!a) return `<div class="compare-cell ${column_class}"></div>`;
   if (TEXT_ROWS[metric_id]) {
     return `<div class="compare-cell ${column_class}"><span class="text">${TEXT_ROWS[metric_id].value(a)}</span></div>`;
@@ -81,10 +81,10 @@ function cell_html(metric_id, a, row_values, column_class) {
   }
   const known = row_values.filter((v) => v != null);
   const best = metric.better === "high" ? Math.max(...known) : metric.better === "low" ? Math.min(...known) : null;
-  const is_best = best != null && known.length > 1 && value === best && new Set(known).size > 1;
+  const is_best = can_rank && best != null && known.length > 1 && value === best && new Set(known).size > 1;
   const shown = metric.unit === ":1"
     ? `${format_number(value)}:1`
-    : `${format_number(value)}<small>${metric.unit}</small>`;
+    : `${metric.bound?.(a) ?? ""}${format_number(value)}<small>${metric.unit}</small>`;
   return `<div class="compare-cell ${column_class} cat-${a.category}">
     <div class="value">${shown}</div>
     <div class="compare-bar" aria-hidden="true">
@@ -115,8 +115,9 @@ function render() {
     ${rows.map((row) => {
       const label = TEXT_ROWS[row]?.label ?? METRIC[row].label;
       const values = TEXT_ROWS[row] ? [] : slots.map((a) => (a ? METRIC[row].value(a) : null));
+      const can_rank = !slots.some((a) => a && METRIC[row]?.bound?.(a));
       return `<div class="compare-row"><p class="compare-row-label">${label}</p>
-        ${grid(slots.map((a, i) => cell_html(row, a, values, extra(i))))}</div>`;
+        ${grid(slots.map((a, i) => cell_html(row, a, values, extra(i), can_rank)))}</div>`;
     }).join("")}</section>`);
 
   document.querySelector("#compare-body").innerHTML = `

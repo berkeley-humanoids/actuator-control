@@ -146,7 +146,8 @@ uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
 `docs/data/tests.json` holds our own bench results, keyed by actuator id. The compare
 page shows them next to the datasheet values. `docs/data/tests/<id>.json` holds the
 curves for the "In-house testing" section of the actuator page. To add a tested
-actuator, add an entry and a curve file.
+actuator, add an entry, a curve file, and a drawing of each load as
+`docs/assets/test-rig/<id>_<load>.png`.
 
 `docs/data/media.json` holds each actuator's product page and STEP model link, found
 on vendor sites and edited by hand. The thumbnails in `docs/assets/thumbnails/` are

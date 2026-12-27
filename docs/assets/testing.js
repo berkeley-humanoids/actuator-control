@@ -42,6 +42,13 @@ function linear_scale([min, max], from, to) {
   return (value) => from + ((value - min) / (max - min)) * (to - from);
 }
 
+/** Round tick values from 0 to `max`, at most six. */
+function round_ticks(max) {
+  const magnitude = 10 ** Math.floor(Math.log10(max / 5));
+  const step = [1, 2, 2.5, 5, 10].map((s) => s * magnitude).find((s) => max / s <= 5);
+  return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+}
+
 function axes_html({ width, height, sx, sy, x_ticks, y_ticks, x_title, y_title }) {
   const bottom = height - MARGIN.bottom;
   return `<g class="axis">
@@ -147,9 +154,11 @@ function bar_chart(container, { rows, max, limit, label }) {
 /** Tested kP and kD pairs. Circles stayed quiet, crosses made the motor ring. */
 function gain_map(container, points) {
   const height = 420;
+  const kd_max = 1.2 * Math.max(...points.map((p) => p.kd));
+  const kp_max = 1.12 * Math.max(...points.map((p) => p.kp));
   redraw_on_resize(container, (width) => {
-    const sx = linear_scale([0, 1.8], MARGIN.left, width - MARGIN.right);
-    const sy = linear_scale([-6, 110], height - MARGIN.bottom, MARGIN.top);
+    const sx = linear_scale([0, kd_max], MARGIN.left, width - MARGIN.right);
+    const sy = linear_scale([-0.055 * kp_max, kp_max], height - MARGIN.bottom, MARGIN.top);
     const marks = points.map((p, i) => {
       const x = sx(p.kd);
       const y = sy(p.kp);
@@ -163,16 +172,17 @@ function gain_map(container, points) {
     container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img"
         aria-label="Tested position gains, quiet or ringing">
         ${axes_html({
-          width, height, sx, sy, x_ticks: [0, 0.5, 1, 1.5], y_ticks: [0, 25, 50, 75, 100],
+          width, height, sx, sy, x_ticks: round_ticks(kd_max), y_ticks: round_ticks(kp_max),
           x_title: "kD (N·m·s/rad) →", y_title: "↑ kP (N·m/rad)",
         })}${marks.join("")}
-        <text class="tick-label" x="${sx(0.7)}" y="${sy(0) - 14}">kP 0, damping only</text></svg>
+        <text class="tick-label" x="${sx(0.39 * kd_max)}" y="${sy(0) - 14}">kP 0, damping only</text></svg>
       <div class="tooltip" hidden></div>`;
     const tooltip = container.querySelector(".tooltip");
     for (const group of container.querySelectorAll("[data-point]")) {
       const p = points[Number(group.dataset.point)];
       group.addEventListener("pointerenter", () => {
-        tooltip.innerHTML = `<strong>${p.rings ? "Rings" : "Quiet"}</strong>
+        const rings = p.ringing_runs < p.runs ? `Rang in ${p.ringing_runs} of ${p.runs} runs` : "Rings";
+        tooltip.innerHTML = `<strong>${p.rings ? rings : "Quiet"}</strong>
           ${p.natural_frequency_hz ? `${p.natural_frequency_hz} Hz natural frequency` : "Damping only"}
           <dl><dt>kP</dt><dd>${p.kp}</dd><dt>kD</dt><dd>${p.kd}</dd><dt>Runs</dt><dd>${p.runs}</dd>
           <dt>Loads</dt><dd>${p.loads.join(", ")}</dd></dl>`;
@@ -186,7 +196,7 @@ function gain_map(container, points) {
 // ── Section ───────────────────────────────────────────────────────────────────
 
 function load_html(id, { grams: [left, right], used }) {
-  return `<li><img class="art" src="assets/test-rig/${id}_${left}-${right}.png" width="694" height="263"
+  return `<li><img class="art" src="assets/test-rig/${id}_${left}-${right}.png"
       alt="Load arm with ${left} g and ${right} g at the tips">
     <strong>${left}-${right}</strong><span>${used}</span></li>`;
 }
@@ -201,11 +211,24 @@ function tile_html(label, value, unit, note) {
     <p class="note">${note}</p></li>`;
 }
 
+function kd_callout_html({ factory_quiet, tuned_quiet, empty_arm_quiet, tuned_rings, recommended }) {
+  if (tuned_rings == null) {
+    return `<div class="callout test-caution"><h3>This motor did not ring.</h3>
+      <p>With the tuned current gains and the 400-200 load, it stays quiet up to kD ${tuned_quiet}, the highest value
+        that it accepts. We tested the empty arm only up to kD ${empty_arm_quiet}.</p></div>`;
+  }
+  const factory = factory_quiet ? `With the factory default gains, the motor stays quiet at kD ${factory_quiet}. ` : "";
+  return `<div class="callout test-caution"><h3>Lower kD before you use the tuned current gains.</h3>
+    <p>${factory}With the tuned gains, the motor can ring at kD ${tuned_rings}, even at kP 0. Always keep kD at
+      ${recommended} or less, also in standby and at shutdown.</p></div>`;
+}
+
 export function testing_html(a) {
   const t = a.test;
   const { detailed, training } = t.model;
   const datasheet = a.reflected_inertia_kgcm2 * 1e-4;
   const change = Math.round((detailed.armature_kgm2 / datasheet - 1) * 100);
+  const ringing_hz = t.ringing_natural_frequency_hz;
   const model_rows = [
     ["Armature (kg·m²)", datasheet.toFixed(5), detailed.armature_kgm2.toFixed(5), training.armature_kgm2.toFixed(5)],
     ["Friction loss (N·m)", "—", detailed.friction_nm, training.friction_nm],
@@ -223,7 +246,9 @@ export function testing_html(a) {
         ${tile_html("Current rise time, tuned", `≤${t.tuned.rise_ms}`, "ms",
           `${t.factory.rise_ms} ms with the factory default gains. Time to 90% of a current step.`)}
         ${tile_html("Highest quiet natural frequency", t.quiet_natural_frequency_hz, "Hz",
-          `The motor rings at ${t.ringing_natural_frequency_hz} Hz, the next value we tried.`)}
+          ringing_hz
+            ? `The motor rings at ${ringing_hz} Hz, the next value we tried.`
+            : "The motor did not ring. A higher value needs more kD than it accepts.")}
         ${tile_html("Measured armature", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
           `${Math.abs(change)}% ${change > 0 ? "above" : "below"} the datasheet value of
           ${format_number(datasheet * 1e4)} kg·cm².`)}
@@ -253,7 +278,7 @@ export function testing_html(a) {
         <div class="panel">
           ${panel_title_html("Which gains stay quiet",
             `With the tuned current gains, the motor holds its position while we apply short torque pulses of up to 3
-              N·m. We raise kP and kD until it rings.`,
+              N·m. We raise kP and kD until it rings or kD reaches 5, the highest value that it accepts.`,
             `Use gains near the blue dots and stay away from the crosses. Labels show the natural frequency that the
               gains give.`)}
           <ul class="legend"><li><svg width="14" height="14"><circle class="mark-quiet" cx="7" cy="7" r="5.5"/></svg>
@@ -262,34 +287,35 @@ export function testing_html(a) {
           <div class="chart" id="test-gain-map"></div>
         </div>
         <div class="panel">
-          ${panel_title_html("Quiet against ringing",
-            `Both charts show the torque that the motor reports after the same 1.5 N·m pulse, which lasts 20 ms.`,
+          ${panel_title_html("Torque after a pulse",
+            `The torque that the motor reports after a torque pulse of <span id="test-pulse-size"></span> N·m, which
+              lasts 20 ms.`,
             `A quiet motor settles soon after the pulse. A ringing motor oscillates more and more, until the test stops
               it.`)}
-          <h4>${t.quiet_natural_frequency_hz} Hz natural frequency</h4><div class="chart" id="test-pulse-quiet"></div>
-          <h4>${t.ringing_natural_frequency_hz} Hz natural frequency</h4><div class="chart" id="test-pulse-rings"></div>
+          <h4>${t.quiet_natural_frequency_hz} Hz natural frequency, quiet</h4>
+          <div class="chart" id="test-pulse-quiet"></div>
+          ${ringing_hz ? `<h4>${ringing_hz} Hz natural frequency, rings</h4>
+            <div class="chart" id="test-pulse-rings"></div>` : ""}
         </div>
       </div>
-      <div class="callout test-caution"><h3>Lower kD before you use the tuned current gains.</h3>
-        <p>With the factory default gains, the motor stays quiet at kD ${t.kd_limit.factory_quiet}. With the tuned
-          gains, it rings at kD ${t.kd_limit.tuned_rings}, even at kP 0. Keep kD at ${t.kd_limit.recommended} or less
-          everywhere, including standby and shutdown.</p></div>
+      ${kd_callout_html(t.kd_limit)}
 
       <h3 class="test-title">System identification</h3>
       <div class="panel">
         ${panel_title_html("Load arm",
           `A 300 mm arm swings known weights. We fit the model on three loads and lock it. Then we mount the fourth
             load.`,
-          `Labels are grams on each tip. The fourth load shows if the model also works for a load that it never saw.`)}
+          `Labels are grams on each tip. The fourth load shows whether the model also works for a load that the fit did
+            not use.`)}
         <ul class="rig-loads">${LOADS.map((load) => load_html(a.id, load)).join("")}</ul>
       </div>
       <div class="insight-grid" style="margin-top: 24px">
         <div class="panel">
           ${panel_title_html("Prediction against the motor",
-            `The motor and the locked model follow the same target with the fourth load, 400-200. The model never saw
-              this load or signal.`,
-            `The dashed line must lie on the measured line. The distance to the target is normal: these gains are
-              soft.`)}
+            `The motor and the locked model follow the same target with the fourth load, 400-200. The fit did not
+              use this load or these signals.`,
+            `The dashed line must lie on the measured line. The distance to the target is normal, because these gains
+              are soft.`)}
           <div class="segmented test-signals" role="group" aria-label="Test signal"></div>
           ${legend_html([
             { name: "Target", color: "var(--text-3)", line: true },
@@ -327,9 +353,9 @@ export function testing_html(a) {
           <dd>kp ${t.factory.kp}, ki ${t.factory.ki}, filter ${t.factory.filter}</dd></div>
         <div><dt>Tuned current gains</dt><dd>kp ${t.tuned.kp}, ki ${t.tuned.ki}, filter ${t.tuned.filter}</dd></div>
       </dl>
-      <p class="chart-note">Limits: we did not test a second unit, a hot motor, long runs, or the tuned gains on a
-        robot. The current steps use the D axis, which makes no torque. The motor reports its current every 0.4 ms, so
-        a short peak can be higher than the chart shows.</p>
+      <p class="chart-note">We did not test a second unit, a hot motor, long runs, or the tuned gains on a robot.
+        The current steps use the D axis, which makes no torque. The motor reports its current every 0.4 ms, so a short
+        peak can be higher than the chart shows.</p>
       <details class="test-data"><summary>Current-loop values</summary>
         <div class="table-wrap" id="test-ladder"></div></details>
     </div>
@@ -369,8 +395,10 @@ export function render_testing(a, curves) {
 
   gain_map(document.querySelector("#test-gain-map"), curves.position_points);
 
-  for (const [i, id, color] of [[0, "#test-pulse-quiet", accent], [1, "#test-pulse-rings", warning]]) {
-    const trace = curves.pulse_traces[i];
+  document.querySelector("#test-pulse-size").textContent = curves.pulse_traces[0].pulse_nm;
+  const pulse_charts = [["#test-pulse-quiet", accent], ["#test-pulse-rings", warning]];
+  for (const [i, trace] of curves.pulse_traces.entries()) {
+    const [id, color] = pulse_charts[i];
     line_chart(document.querySelector(id), {
       series: [{ name: "Torque", x: trace.time_ms, y: trace.torque_nm, color, width: 1.5 }],
       x_domain: [-20, 120], y_domain: [-6, 6], x_ticks: [0, 40, 80, 120], y_ticks: [-5, 0, 5],
