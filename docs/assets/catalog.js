@@ -53,7 +53,7 @@ export const TEST_METRICS = [
     value: (a) => a.test?.tuned.rise_ms ?? null, better: "low",
   },
   {
-    id: "test_current_rise_factory", label: "Current rise time, factory gains", unit: "ms",
+    id: "test_current_rise_factory", label: "Current rise time, factory default gains", unit: "ms",
     value: (a) => a.test?.factory.rise_ms ?? null, better: "low",
   },
   {

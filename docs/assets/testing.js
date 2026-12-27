@@ -229,7 +229,7 @@ export function testing_html(a) {
 
       <ul class="stat-tiles">
         ${tile_html("Current rise time, tuned", `≤${t.tuned.rise_ms}`, "ms",
-          `${t.factory.rise_ms} ms with the factory gains. Time to 90% of a current step.`)}
+          `${t.factory.rise_ms} ms with the factory default gains. Time to 90% of a current step.`)}
         ${tile_html("Highest quiet natural frequency", t.quiet_natural_frequency_hz, "Hz",
           `The motor rings at ${t.ringing_natural_frequency_hz} Hz, the next value we tried.`)}
         ${tile_html("Measured armature", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
@@ -243,7 +243,7 @@ export function testing_html(a) {
           ${title_html("Step response",
             `The motor gets current steps on its D axis, which makes no torque. The line is the median of many steps.`,
             `A good loop reaches 1 quickly and stays there. ${t.tuned.bandwidth_hz} Hz gets there in ${t.tuned.rise_ms}
-              ms or less. The factory gains need ${t.factory.rise_ms} ms, so their torque arrives late.`)}
+              ms or less. The factory default gains need ${t.factory.rise_ms} ms, so their torque arrives late.`)}
           <div class="chart" id="test-current"></div>
         </div>
         <div class="panel">
@@ -279,9 +279,9 @@ export function testing_html(a) {
         </div>
       </div>
       <div class="callout test-caution"><h3>Lower kD before you use the tuned current gains.</h3>
-        <p>With the factory gains, the motor stays quiet at kD ${t.kd_limit.factory_quiet}. With the tuned gains, it
-          rings at kD ${t.kd_limit.tuned_rings}, even at kP 0. Keep kD at ${t.kd_limit.recommended} or less everywhere,
-          including standby and shutdown.</p></div>
+        <p>With the factory default gains, the motor stays quiet at kD ${t.kd_limit.factory_quiet}. With the tuned
+          gains, it rings at kD ${t.kd_limit.tuned_rings}, even at kP 0. Keep kD at ${t.kd_limit.recommended} or less
+          everywhere, including standby and shutdown.</p></div>
 
       <h3 class="test-title">System identification</h3>
       <div class="panel">
@@ -331,7 +331,7 @@ export function testing_html(a) {
         <div><dt>Supply</dt><dd>${t.supply_v} V</dd></div>
         <div><dt>Motor temperature</dt><dd>${t.max_temperature_c} °C or less</dd></div>
         <div><dt>Winding, fitted</dt><dd>${t.resistance_ohm} Ω, ${t.inductance_mh} mH</dd></div>
-        <div><dt>Factory current gains</dt>
+        <div><dt>Factory default current gains</dt>
           <dd>kp ${t.factory.kp}, ki ${t.factory.ki}, filter ${t.factory.filter}</dd></div>
         <div><dt>Tuned current gains</dt><dd>kp ${t.tuned.kp}, ki ${t.tuned.ki}, filter ${t.tuned.filter}</dd></div>
       </dl>
@@ -363,7 +363,7 @@ export function render_testing(a, curves) {
   const tuned = `${t.tuned.bandwidth_hz} Hz`;
 
   const step_style = {
-    Factory: { color: context, dash: "5 4", label_at: 3.9 },
+    "Factory default": { color: context, dash: "5 4", label_at: 3.4 },
     "200 Hz": { color: context, label_at: 0.8, label_dy: 26 },
     [tuned]: { color: accent, width: 2.5, label_at: 0.5, label_dy: -4 },
     "1000 Hz": { color: warning, label_at: 0.35, label_dy: -8 },
@@ -372,7 +372,7 @@ export function render_testing(a, curves) {
     series: curves.current_steps.map((s) => ({ name: s.name, x: s.time_ms, y: s.current, ...step_style[s.name] })),
     x_domain: [0, 5], y_domain: [0, 1.4], x_ticks: [0, 1, 2, 3, 4, 5], y_ticks: [0, 0.5, 1],
     x_title: "Time after the step (ms) →", y_title: "↑ Current / target", x_unit: "ms", y_unit: "", height: 320,
-    label: "Current step responses at factory gains, 200, 800 and 1000 Hz bandwidth",
+    label: "Current step responses at factory default gains, 200, 800 and 1000 Hz bandwidth",
   });
 
   bar_chart(document.querySelector("#test-overshoot"), {
