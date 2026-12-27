@@ -39,9 +39,8 @@ def load_run(path: Path) -> dict:
     valid = ~np.isnan(run["position"])
     run["receive_time"] = run["receive_time"][valid]
     run["position"] = run["position"][valid]
-    commands = [run["target"], run.get("target_torque", np.zeros(len(run["target"])))]
-    run["command"] = np.stack(commands, axis=1)
-    run["motor"] = str(run.get("motor", "rs-02"))
+    run["command"] = np.stack([run["target"], run["target_torque"]], axis=1)
+    run["motor"] = str(run["motor"])
     run["load"] = mounted_load(run["motor"], str(run["load"]))
     run["name"] = path.stem
     return run
@@ -88,8 +87,8 @@ def build_residual(run: dict, simulation: str, params: sysid.ParameterDict):
     initial_state = sysid.create_initial_state(model, np.zeros(1), np.zeros(1))
     sequence = sysid.ModelSequences(run["name"], spec, run["name"], initial_state, control, measured)
 
-    # Integral of the held commands. Its slope over a timestep is the mean command in that step,
-    # which keeps the response smooth in the delay.
+    # The slope of the integral over a timestep is the mean command in that step. The residual is then a
+    # smooth function of the delay.
     edges = np.append(run["send_time"], run["send_time"][-1] + 1 / COMMAND_FREQUENCY)
     integral = np.vstack([np.zeros(2), np.cumsum(run["command"] * np.diff(edges)[:, None], axis=0)])
 
@@ -150,7 +149,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("train", type=Path, nargs="+", help="recordings to fit")
     parser.add_argument("--test", type=Path, nargs="+", required=True, help="held-out recordings")
-    parser.add_argument("--output", type=Path, help="output path without suffix (default: fit, next to the first recording)")
+    parser.add_argument(
+        "--output", type=Path, help="output path without suffix (default: fit next to the first recording)"
+    )
     args = parser.parse_args()
     output = args.output or args.train[0].parent / "fit"
 
@@ -161,7 +162,7 @@ if __name__ == "__main__":
     if len(motors) > 1:
         parser.error(f"the recordings are from different motors: {', '.join(sorted(motors))}")
     if len({(float(run["motor_current_kp"]), float(run["motor_current_ki"])) for run in train + test}) > 1:
-        parser.error("the recordings use different current gains, fit each set on its own")
+        parser.error("the recordings use different current gains, so fit each set separately")
 
     initial = sysid.ParameterDict()
     for name, (start, low, high) in PARAMETERS.items():

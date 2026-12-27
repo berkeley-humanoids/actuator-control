@@ -1,6 +1,6 @@
-"""Find the fastest current-loop gains that stay quiet, then check the position loop with them.
+"""Find the current-loop gains that keep the position loop quiet up to the highest natural frequency.
 
-The motor keeps its gains: the new ones go to its temporary memory and the old ones are restored at the end.
+The script does not save the new gains in the motor. It restores the stored gains at the end.
 """
 
 import argparse
@@ -127,16 +127,18 @@ def current_targets(rated_current: float, hold: float, steps: int) -> list[tuple
 def average_step(
     record: dict[str, np.ndarray], gains: CurrentGains, resistance: float, inductance: float
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return (seconds since the step, median share of the step). Many steps together are finer than the scope rate."""
+    """Return (seconds since the step, median share of the step).
+
+    The scope samples each step at different times, so many steps together show more detail than one.
+    """
     model = simulate_step(gains, resistance, inductance, 700)
     responses = step_responses(record, 0.03)
     ticks = np.concatenate([t + align(t, current, model) for t, current in responses])
     current = np.concatenate([current for _, current in responses])
     bins = [ticks // 2 == i for i in range(ticks.max() // 2)]
     filled = [i for i, samples in enumerate(bins) if samples.sum() >= 5]
-    return np.array([(2 * i + 0.5) * LOOP_PERIOD for i in filled]), np.array(
-        [np.median(current[bins[i]]) for i in filled]
-    )
+    times = np.array([(2 * i + 0.5) * LOOP_PERIOD for i in filled])
+    return times, np.array([np.median(current[bins[i]]) for i in filled])
 
 
 def tune_current_loop(
@@ -163,7 +165,7 @@ def tune_current_loop(
             if abs(loop_period / LOOP_PERIOD - 1) > 0.02:
                 raise RuntimeError(f"the current loop runs every {loop_period * 1e6:.1f} us, not 50 us")
         if motion > MAX_SHAFT_MOTION:
-            raise RuntimeError(f"the shaft moved {motion:.3f} rad: the electrical angle of this motor may be wrong")
+            raise RuntimeError(f"the shaft moved {motion:.3f} rad, so the electrical angle of the motor may be wrong")
         return record
 
     # Slow stored gains show the resistance but not the inductance.
@@ -269,7 +271,7 @@ def pulse_test(bus: RobstrideBus, kp: float, kd: float, inertia: float) -> tuple
                 raise RuntimeError(f"the motor is at {state.temperature:.0f} deg C, let it cool down")
             if abs(position) > MAX_POSITION or abs(state.velocity) > MAX_VELOCITY:
                 quiet = False
-            # Clear ringing stops the test at once, weaker ringing when the pulse is judged.
+            # Strong ringing stops the test at once. Weak ringing shows after the pulse.
             if pulse >= 0 and must_stop(np.array([row[3] for row in rows[-2 * RIPPLE_SAMPLES :]]), phase):
                 quiet = False
             if pulse > judged:
@@ -345,12 +347,8 @@ def plot(folder: Path, winding: dict, results: list[dict], tested: list[dict], c
     for result in tested:
         color = "C0" if result is choice else "0.6"
         ladder.plot(result["bandwidth"], result["quiet"], "o", color=color)
-        ladder.annotate(
-            "chosen" if result is choice else "",
-            (result["bandwidth"], result["quiet"]),
-            (6, 6),
-            textcoords="offset points",
-        )
+        if result is choice:
+            ladder.annotate("chosen", (result["bandwidth"], result["quiet"]), (6, 6), textcoords="offset points")
         if result["rings"]:
             ladder.plot(result["bandwidth"], result["rings"], "x", color=color)
     ladder.axhline(max(REQUIRED_FREQUENCIES), color="0.8", zorder=0)

@@ -1,7 +1,7 @@
 """D-axis current steps on a RobStride motor, recorded with the oscilloscope in its firmware.
 
-RobStride does not document these messages. They were found in the firmware of the RS05 (0.5.0.17, tested on the
-motor) and the RS00 (0.0.3.36, read only).
+RobStride does not document these messages. They work with the firmware 0.0.3.36 of the RS00, 0.2.3.36 of the RS02
+and 0.5.0.17 of the RS05.
 """
 
 import socket
@@ -14,7 +14,7 @@ import numpy as np
 
 HOST_ID = 0xFD
 LOOP_PERIOD = 50e-6  # s, current loop of the motor and time unit of the scope
-SCOPE_TICKS = 8  # loop periods between samples, the bus cannot carry three signals much faster
+SCOPE_TICKS = 8  # loop periods between samples, close to the limit of the bus for three signals
 COMMAND_PERIOD = 0.01  # s, must stay below the CAN timeout
 
 PING, ENABLE, DISABLE, READ_TABLE, SCOPE, READ, WRITE, LIST_NAMES = 0, 3, 4, 9, 10, 17, 18, 19
@@ -99,7 +99,7 @@ class Scope:
     def record(self, targets: list[tuple[float, float]], current_limit: float) -> dict[str, np.ndarray | bool]:
         """Play (D-axis current, duration) steps in current mode. The motor must be disabled.
 
-        The firmware does not limit the D-axis target, so `current_limit` stops the motor here.
+        The firmware does not limit the D-axis target, so this method stops the motor above `current_limit`.
         """
         end_times = np.cumsum([duration for _, duration in targets])
         frames: list[tuple[int, bytes]] = []

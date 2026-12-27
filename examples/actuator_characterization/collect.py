@@ -14,15 +14,15 @@ from actuator_control import Actuator, RobstrideBus, RobstrideParameterType
 
 NAME = "motor"
 SIGNALS = ("multisine", "steps", "torque")
-REPEATS = 2  # The difference between repeats is the repeatability of the rig.
+REPEATS = 2  # the difference between repeats is the repeatability of the rig
 
-CAN_TIMEOUT = 2000  # 100 ms, in counts of 50 us. Old firmware ignores it, see README.md.
+CAN_TIMEOUT = 2000  # 100 ms in counts of 50 us, old firmware ignores it
 MAX_POSITION = 1.0  # rad, from the start pose
 POSITION_RANGE = 4 * math.pi  # rad, the motor counts turns, and commands beyond this are clipped
 MAX_VELOCITY = 10.0  # rad/s
 MAX_TEMPERATURE = 70.0  # deg C
 MAX_MISSED_REPLIES = 10
-REST_TIME = 2.0  # s, lets the arm swing out before each signal
+REST_TIME = 2.0  # s, the arm comes to rest before each signal
 
 SETTINGS = {
     "mode": RobstrideParameterType.MODE,

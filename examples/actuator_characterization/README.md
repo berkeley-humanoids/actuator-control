@@ -22,10 +22,10 @@ current gains makes every recording after step 2 invalid.
 | Step | Do | Load | Continue when |
 |---|---|---|---|
 | 1. Set up | Update the firmware, back up and write the settings, check the current-sensor zeros | none | The settings survive a power cycle |
-| 2. Tune | `tune.py`: current loop first, then the position loop with those gains | `0-0`, then `--check` on `200-200` | Quiet at 10, 20 and 30 Hz on both loads |
-| 3. Record | `collect.py` with the tuned gains, at two natural frequencies | `0-0`, `200-200`, `400-0`, and `400-200` held out | No missed replies, no faults |
-| 4. Fit | `fit.py`: one parameter set for all loads and both natural frequencies | - | The held-out error is far below the tracking error |
-| 5. Confirm | Repeat steps 2 to 4 on a second motor, then play a new signal on the robot | - | The same parameters predict both |
+| 2. Tune | Run `tune.py`. It tunes the current loop, then tests the position loop with those gains | `0-0`, then `--check` on `200-200` | Quiet at 10, 20 and 30 Hz on both loads |
+| 3. Record | Run `collect.py` with the tuned gains at two natural frequencies | `0-0`, `200-200`, `400-0`, and `400-200` held out | No missed replies, no faults |
+| 4. Fit | Run `fit.py`. It fits one parameter set for all loads and both natural frequencies | none | The held-out error is far below the tracking error |
+| 5. Confirm | Repeat steps 2 to 4 on a second motor, then play a new signal on the robot | all, then the robot | The same parameters predict both |
 
 **Natural frequency.** The training code sets `kp = I * w^2` and `kd = 2 * zeta * I * w` with `zeta = 2`.
 `I` is `gain_armature` in `rig.py`, and `w` is the natural frequency in rad/s. In step 3, use the natural
@@ -33,7 +33,7 @@ frequency of the robot and one other. A model that fits only one of them hides a
 the armature.
 
 **Two armatures.** `gain_armature` sets `kp` and `kd`. The fitted `armature` describes the simulated
-joint. Do not copy the fitted value into `gain_armature`: a lag in the motor looks like extra armature,
+joint. Do not copy the fitted value into `gain_armature`. A lag in the motor looks like extra armature,
 so the copy raises `kp` and `kd` on a motor that is already slow. For example, 0.010 instead of 0.002 on
 the RS00 multiplies both by five, and `kd` exceeds the motor limit at 20 Hz.
 
@@ -42,7 +42,8 @@ alone needs a new fit, not new recordings. Go back to step 2 if you change the c
 change `gain_armature` or the natural frequency, run `tune.py --check` and record again.
 
 **Load order.** Finish `tune.py` and `collect.py` on one load before you change the weights. The empty arm
-shows the armature best: its inertia is about 0.0005 kg*m^2, against 0.010 kg*m^2 for `200-200`.
+shows the armature best, because its inertia is only about 0.0005 kg*m^2. The inertia of `200-200` is
+0.010 kg*m^2.
 
 ## Install
 
@@ -70,8 +71,9 @@ uv sync --extra examples
    and its own `arm_mass`.
 3. Do not turn the arm on the motor flange, move the motor, or set a new motor zero between runs.
    All runs share one fitted gravity direction.
-4. Compare the current-sensor zeros again before each load. If the difference is above 2 counts, power cycle the motor
-   and keep the arm still. The zeros drift while the motor runs, and a wrong zero makes the fitted friction too high.
+4. Compare the current-sensor zeros again before each load. If the difference is above 2 counts, turn the
+   motor power off and on and keep the arm still. The zeros drift while the motor runs, and a wrong zero
+   makes the fitted friction too high.
 5. Start the CAN interface:
 
    ```bash
@@ -99,20 +101,21 @@ uv run python tune.py --id 1 --motor rs-05 --load 200-200 --check data/rs-05_tun
 4. It chooses the current loop that stays quiet to the highest natural frequency, and repeats the quiet
    values. If one of them rings, the lower result counts.
 
-Each climb in step 3 rings once, because this shows the limit. The script disables the motor about 40 ms to
-90 ms after the start of the pulse that causes clear ringing. `--check` only repeats the quiet values, so it does
-not ring unless the new load changes the limit.
+In step 3, the motor rings once with each current loop, because this shows the limit. If the ringing is
+strong, the script disables the motor 40 ms to 90 ms after the start of the pulse. `--check` only repeats
+the quiet values, so it does not ring unless the new load changes the limit.
 
 The results go to `data/MOTOR_tuning/LOAD/` as `tune.json` and `tune.png`. The script restores the stored
 gains at the end and never saves the new ones in the motor.
 
 > [!IMPORTANT]
-> The highest quiet natural frequency is a limit for `kd` too. Before you save the new gains on a robot
-> motor, compare every `kd` on the robot with it, also the damping used at start-up and shutdown.
+> A high `kd` can make the motor ring with the tuned gains, even with `kp` at 0. On our bench, the RS00 rang
+> at `kd` 3.5 and the RS05 at 1.5. Before you save the new gains on a robot motor, lower every `kd` on the
+> robot to a tested value. Include the damping at start-up and shutdown.
 
-The D-axis messages and the oscilloscope are not documented by RobStride. They work on the RS05 with
-firmware 0.5.0.17. The RS00 firmware 0.0.3.36 contains them, but they are not tested there. They are not
-checked for the RS02. `tune.py` stops with a message if the motor does not have them.
+RobStride does not document the D-axis messages and the oscilloscope. They work with the firmware
+0.0.3.36 of the RS00, 0.2.3.36 of the RS02 and 0.5.0.17 of the RS05. `tune.py` stops with a message if the
+motor does not have them.
 
 > [!WARNING]
 > The motor does not limit the D-axis current. `tune.py` stops the motor above 2.4 times the rated current.
@@ -129,9 +132,9 @@ checked for the RS02. `tune.py` stops with a message if the motor does not have 
 | `torque` | Torque pulses of 0.4 N*m with weak gains | How soon and how fast the motor reacts |
 
 Each signal takes 40 s: a 20 s signal, played twice. With two natural frequencies, one load takes about
-4 minutes. The files go to `data/MOTOR/`. The script skips
-signals that are already recorded, so run the same command again after an interruption. To record only
-some signals, add for example `--signal steps torque`.
+4 minutes. The files go to `data/MOTOR/`. The script skips signals that are already recorded, so run the
+same command again after an interruption. To record only some signals, add for example
+`--signal steps torque`.
 
 To check the setup before you mount the arm, run the bare motor with `--load none`. This load alone
 cannot separate `torque_scale` from `armature` and `frictionloss`.
@@ -154,7 +157,7 @@ The last load is held out from the fit. The new seed also gives it new signals.
 
 Position tracking alone cannot separate `delay` from `armature` well, because at these gains both look
 like extra inertia. Use the `torque` recordings to see how the motor reacts. Do not fit them with
-`fit.py`: small torque errors add up to position drift, which makes the held-out error worse.
+`fit.py`. Small torque errors add up to a position drift, which makes the held-out error worse.
 
 > [!WARNING]
 > The arm moves when you press Enter. Clear its full circle and keep the motor power switch in reach.
@@ -187,9 +190,9 @@ The script fits two simulations and writes `fit.json` and `fit.png` next to the 
 > another integrator or timestep, change `SIMULATIONS` and fit again. Use `armature` and `delay` from the same
 > fit.
 
-`armature` is an effective value at these gains, not the rotor inertia: a lag in the motor's torque looks
-like extra inertia. If your training code computes `kp`, `kd`, or the action scale from the armature, keep
-them at the deployed values.
+`armature` is an effective value at these gains, not the rotor inertia, because a lag in the motor torque
+looks like extra inertia. If your training code computes `kp`, `kd`, or the action scale from the armature,
+keep them at the deployed values.
 
 | Parameter | Use in training |
 |---|---|
@@ -205,11 +208,11 @@ robot, where more motors share the bus.
 
 The report gives the position error of each held-out run:
 
-- `repeatability`: difference between the two repeats. This is the noise floor of the rig.
-- `target tracking`: target minus measured position. This is the controller error, not the model error.
+- `repeatability`: difference between the two repeats. No model can be much better than this.
+- `target tracking`: target minus measured position. This is the error of the controller, not of the model.
 - `start values`: error of the model with the datasheet armature.
-- `fitted`: error of the identified model. A wrong model can come close at one set of gains, because a
-  longer delay hides a missing armature.
+- `fitted`: error of the fitted model. A wrong model can come close at one set of gains, because a longer
+  delay hides a missing armature.
 
 The confidence intervals cover noise only, not effects that the model lacks. Judge the model by the
 held-out error.
