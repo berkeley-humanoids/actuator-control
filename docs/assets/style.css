@@ -765,10 +765,10 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 /* ── In-house testing ──────────────────────────────────────────────────────── */
 
 .test-title { margin: 56px 0 20px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
-#testing :is(.stat-tile, .panel, .callout) {
+.outlined :is(.stat-tile, .panel, .callout) {
   background: none; border: 1px solid var(--hairline); border-radius: var(--radius-lg); box-shadow: none;
 }
-#testing .panel { --surface: var(--bg); }
+.outlined .panel { --surface: var(--bg); }
 .panel-title { position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .panel-title h3 { margin: 0; }
 .help { margin: -8px -8px -8px auto; }
@@ -795,9 +795,9 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 .help-text strong:not(:first-child) { margin-top: 10px; }
 .help:hover .help-text, .help button:focus + .help-text { opacity: 1; visibility: visible; transform: none; }
 @media (prefers-reduced-motion: reduce) { .help-text { transition: none; } }
-#testing .panel h4 { margin: 12px 0 8px; font-size: 14px; font-weight: 600; }
-#testing .legend { margin-bottom: 12px; }
-#testing .tooltip { background: var(--bg); }
+.outlined .panel h4 { margin: 12px 0 8px; font-size: 14px; font-weight: 600; }
+.outlined .legend { margin-bottom: 12px; }
+.outlined .tooltip { background: var(--bg); }
 .chart .series { fill: none; stroke-linejoin: round; }
 .chart .crosshair { stroke: var(--text-3); stroke-width: 1; }
 .chart .crosshair[hidden] { display: none; }
@@ -812,8 +812,8 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 .test-signals { flex-wrap: wrap; margin-bottom: 16px; }
 .test-signals button[aria-pressed="true"] { background: var(--bg); }
 .test-table { margin-top: 24px; }
-#testing .table-wrap { border-color: var(--hairline); }
-#testing .spec-table thead th { background: none; }
+.outlined .table-wrap { border-color: var(--hairline); }
+.outlined .spec-table thead th { background: none; }
 .test-caution { margin-top: 24px; padding: 24px 28px; }
 .test-caution p { margin: 0; }
 .rig-loads {

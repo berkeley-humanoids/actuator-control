@@ -54,6 +54,7 @@ function padded_domain(values) {
  *   options.x, options.y: metric ids from METRICS.
  *   options.trends: catalog trends, for the fitted line.
  *   options.highlight_id: actuator drawn large and labeled.
+ *   options.aspect: height over width.
  */
 export function render_scatter(container, options) {
   container._scatter_options = options;
@@ -70,12 +71,12 @@ export function render_scatter(container, options) {
   draw(container, options);
 }
 
-function draw(container, { actuators, x, y, trends, highlight_id = null }) {
+function draw(container, { actuators, x, y, trends, highlight_id = null, aspect = 0.58 }) {
   const x_metric = METRIC[x];
   const y_metric = METRIC[y];
   const points = actuators.filter((a) => x_metric.value(a) > 0 && y_metric.value(a) > 0);
   const width = Math.max(280, container.clientWidth);
-  const height = Math.round(Math.min(560, Math.max(300, width * 0.58)));
+  const height = Math.round(Math.min(560, Math.max(300, width * aspect)));
   if (points.length === 0) {
     container.innerHTML = `<p class="chart-note">No actuators in this selection publish both values.</p>`;
     return;

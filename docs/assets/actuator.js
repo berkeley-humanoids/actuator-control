@@ -5,6 +5,7 @@ import {
   format_metric, format_number, format_size, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,
   toggle_compare, trend_mass_kg, trend_speed_rad_s,
 } from "./catalog.js";
+import { bind_help_placement, panel_title_html } from "./panel.js";
 import { legend_html, render_scatter } from "./scatter.js";
 import { load_test_curves, render_testing, testing_html } from "./testing.js";
 
@@ -142,22 +143,26 @@ function comparison_html(a, catalog) {
     <p class="note">${format_number(a.torque_density)} N·m/kg. The category best is
     ${format_number(Math.max(...densities))} N·m/kg.</p></li>`);
 
-  return `<section class="section section-alt" id="comparison">
+  return `<section class="section outlined" id="comparison">
     <div class="container">
       <h2 class="section-title">How it compares.</h2>
-      <p class="section-lede">Measured against the ${peers.length} ${name} actuators in the catalog and the trends
+      <p class="section-lede">Compared with the ${peers.length} ${name} actuators in the catalog and the trends
         Draft fitted to its first 114 entries.</p>
       <ul class="stat-tiles">${tiles.join("")}</ul>
       <div class="insight-grid" style="margin-top: 24px">
         <div class="panel">
-          <h3>Peak torque against mass</h3>
-          <p>Every actuator in the catalog, log scales. ${escape_html(a.name)} is labeled.</p>
-          ${legend_html(catalog.actuators, true)}
+          ${panel_title_html("Peak torque against mass",
+            `Each dot is one actuator in the catalog, with its datasheet values. Both axes are logarithmic.`,
+            `Lower and further right is better: more torque for less mass. An actuator below the trend line is lighter
+              than usual for its torque.`)}
+          ${legend_html(catalog.actuators, false)}
           <div class="chart" id="pdp-chart" style="margin-top: 8px"></div>
         </div>
         <div class="panel cat-${a.category}">
-          <h3>Within its category</h3>
-          <p>Each gray dot is another ${name} actuator, on a log scale.</p>
+          ${panel_title_html("Within its category",
+            `Each gray dot is another ${name} actuator, with its datasheet value on a logarithmic scale.`,
+            `The large dot is the ${escape_html(a.name)}. Further right means a higher value. For reflected inertia, a
+              lower value is better.`)}
           <ul class="strip-list">${STRIP_METRICS.map((id) => strip_html(a, peers, id)).join("")}</ul>
         </div>
       </div>
@@ -287,9 +292,10 @@ function render(a, catalog) {
     </div></section>`;
 
   render_scatter(document.querySelector("#pdp-chart"), {
-    actuators: catalog.actuators, x: "peak_torque", y: "mass", trends: catalog.trends, highlight_id: a.id,
+    actuators: catalog.actuators, x: "peak_torque", y: "mass", trends: catalog.trends, highlight_id: a.id, aspect: 0.8,
   });
 
+  bind_help_placement();
   if (a.test) {
     document.querySelector("[data-testing-link]").hidden = false;
     load_test_curves(a.id).then((curves) => render_testing(a, curves));

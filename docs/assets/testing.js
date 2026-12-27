@@ -3,6 +3,7 @@
 // data/tests.json holds the headline values of each tested actuator. data/tests/<id>.json holds its curves.
 
 import { escape_html, format_number } from "./catalog.js";
+import { panel_title_html } from "./panel.js";
 
 const MARGIN = { top: 26, right: 16, bottom: 42, left: 50 };
 const LOADS = [
@@ -195,15 +196,6 @@ function legend_html(items) {
     <i class="${line ? "key-line" : "key-box"}" style="background: ${color}"></i>${name}</li>`).join("")}</ul>`;
 }
 
-/** Panel title with a help button that explains the test and how to read its result. */
-function title_html(title, test, reading) {
-  const id = `help-${title.toLowerCase().replaceAll(" ", "-")}`;
-  return `<div class="panel-title"><h3>${title}</h3>
-    <span class="help"><button type="button" aria-label="About this test" aria-describedby="${id}">?</button>
-      <span class="help-text" role="tooltip" id="${id}"><strong>How it works</strong>${test}
-        <strong>How to read it</strong>${reading}</span></span></div>`;
-}
-
 function tile_html(label, value, unit, note) {
   return `<li class="stat-tile"><p class="label">${label}</p><div class="value">${value}<small>${unit}</small></div>
     <p class="note">${note}</p></li>`;
@@ -221,7 +213,7 @@ export function testing_html(a) {
     ["Torque scale", "—", detailed.torque_scale, "1 (fixed)"],
     ["Delay (ms)", "—", detailed.delay_ms, "0 (fixed)"],
   ];
-  return `<section class="section" id="testing">
+  return `<section class="section outlined" id="testing">
     <div class="container">
       <h2 class="section-title">In-house testing.</h2>
       <p class="section-lede">Measured on our own bench, not taken from the datasheet. Every motor we test
@@ -240,14 +232,14 @@ export function testing_html(a) {
       <h3 class="test-title">Current loop</h3>
       <div class="insight-grid">
         <div class="panel">
-          ${title_html("Step response",
+          ${panel_title_html("Step response",
             `The motor gets current steps on its D axis, which makes no torque. The line is the median of many steps.`,
             `A good loop reaches 1 quickly and stays there. ${t.tuned.bandwidth_hz} Hz gets there in ${t.tuned.rise_ms}
               ms or less. The factory default gains need ${t.factory.rise_ms} ms, so their torque arrives late.`)}
           <div class="chart" id="test-current"></div>
         </div>
         <div class="panel">
-          ${title_html("Overshoot by bandwidth",
+          ${panel_title_html("Overshoot by bandwidth",
             `We raise the current-loop bandwidth step by step. The test ends when the overshoot passes 15% or the noise
               rises by half.`,
             `Shorter bars are better. Blue is the bandwidth we chose for the position-loop tests and the recordings.
@@ -259,7 +251,7 @@ export function testing_html(a) {
       <h3 class="test-title">Position loop</h3>
       <div class="insight-grid">
         <div class="panel">
-          ${title_html("Which gains stay quiet",
+          ${panel_title_html("Which gains stay quiet",
             `With the tuned current gains, the motor holds its position while we apply short torque pulses of up to 3
               N·m. We raise kP and kD until it rings.`,
             `Use gains near the blue dots and stay away from the crosses. Labels show the natural frequency that the
@@ -270,7 +262,7 @@ export function testing_html(a) {
           <div class="chart" id="test-gain-map"></div>
         </div>
         <div class="panel">
-          ${title_html("Quiet against ringing",
+          ${panel_title_html("Quiet against ringing",
             `Both charts show the torque that the motor reports after the same 1.5 N·m pulse, which lasts 20 ms.`,
             `A quiet motor settles soon after the pulse. A ringing motor oscillates more and more, until the test stops
               it.`)}
@@ -285,7 +277,7 @@ export function testing_html(a) {
 
       <h3 class="test-title">System identification</h3>
       <div class="panel">
-        ${title_html("Load arm",
+        ${panel_title_html("Load arm",
           `A 300 mm arm swings known weights. We fit the model on three loads and lock it. Then we mount the fourth
             load.`,
           `Labels are grams on each tip. The fourth load shows if the model also works for a load that it never saw.`)}
@@ -293,7 +285,7 @@ export function testing_html(a) {
       </div>
       <div class="insight-grid" style="margin-top: 24px">
         <div class="panel">
-          ${title_html("Prediction against the motor",
+          ${panel_title_html("Prediction against the motor",
             `The motor and the locked model follow the same target with the fourth load, 400-200. The model never saw
               this load or signal.`,
             `The dashed line must lie on the measured line. The distance to the target is normal: these gains are
@@ -307,7 +299,7 @@ export function testing_html(a) {
           <div class="chart" id="test-held-out"></div>
         </div>
         <div class="panel">
-          ${title_html("Prediction error",
+          ${panel_title_html("Prediction error",
             `RMS difference between the predicted and the measured position on the fourth load, in mrad.`,
             `Shorter bars are better. The motor itself repeats within ${t.repeatability_mrad.join(" to ")} mrad, so no
               model can be much better than that.`)}
@@ -346,17 +338,6 @@ export function testing_html(a) {
 
 export function render_testing(a, curves) {
   const t = a.test;
-  // The help text opens above the title to keep the chart visible, unless the sticky navigation would cover it.
-  for (const help of document.querySelectorAll("#testing .help")) {
-    const place = () => {
-      const nav_bottom = document.querySelector(".local-nav").getBoundingClientRect().bottom;
-      const room = help.getBoundingClientRect().top - nav_bottom;
-      help.classList.toggle("is-below", room < help.querySelector(".help-text").offsetHeight + 10);
-    };
-    help.addEventListener("pointerenter", place);
-    help.addEventListener("focusin", place);
-  }
-
   const accent = "var(--cat-qdd)";
   const context = "var(--text-3)";
   const warning = "var(--cat-midgear)";
