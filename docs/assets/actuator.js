@@ -5,7 +5,7 @@ import {
   format_metric, format_number, format_size, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,
   toggle_compare, trend_mass_kg, trend_speed_rad_s,
 } from "./catalog.js";
-import { bind_help_placement, panel_title_html } from "./panel.js";
+import { bind_help_placement, help_html, panel_title_html } from "./panel.js";
 import { legend_html, render_scatter } from "./scatter.js";
 import { load_test_curves, render_testing, testing_html } from "./testing.js";
 
@@ -30,7 +30,9 @@ function media_html(a) {
   const source = a.media.step_page_url ?? a.media.step_url;
   const credit = `Rendered from the <a href="${escape_html(source)}" rel="noopener">STEP model</a> on ` +
     escape_html(host_name(source));
-  const sibling = a.media.step_match === "family" ? " The model is of a sibling part." : "";
+  const sibling = a.media.step_match === "family"
+    ? `<p class="pdp-media-note">The model is of a sibling part.</p>`
+    : "";
   return `<div class="pdp-media" data-media-view="model">
     <img class="art" src="${escape_html(a.media.thumbnail)}" alt="${escape_html(a.name)}" style="--fit: 0.9">
     ${drawing}
@@ -38,7 +40,8 @@ function media_html(a) {
       <button type="button" data-media="model" aria-pressed="true">Model</button>
       <button type="button" data-media="drawing" aria-pressed="false">Dimensions</button>
     </div>
-    <p class="pdp-media-credit">${credit}.${sibling}</p>
+    ${help_html("help-image", "About this image", `<strong>About this image</strong>${credit}.`)}
+    ${sibling}
   </div>`;
 }
 
@@ -70,7 +73,7 @@ bus.write_mit_control("joint", position=0.0, kp=10.0, kd=1.0)</code></pre>
         <p>${escape_html(a.status_note ?? "")}. Its values are datasheet numbers like every other row, but the fitted
         trends on this site do not include it.</p></div>`;
 
-  return `<section class="container" id="overview">
+  return `<section class="container outlined" id="overview">
     <ol class="breadcrumb" style="padding-top: 22px">
       <li><a href="./">Actuators</a></li>
       <li><a href="./?category=${a.category}">${CATEGORIES[a.category].name}</a></li>

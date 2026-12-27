@@ -1,15 +1,19 @@
-// Card titles with a help button, shared by the sections of the actuator page.
+// Help buttons and card titles, shared by the sections of the actuator page.
+
+/** Round button that shows `content` on hover or focus. */
+export function help_html(id, label, content) {
+  return `<span class="help"><button type="button" aria-label="${label}" aria-describedby="${id}">?</button>
+    <span class="help-text" role="tooltip" id="${id}">${content}</span></span>`;
+}
 
 /** Card title. The help button shows how the chart is made and how to read it. */
 export function panel_title_html(title, method, reading) {
   const id = `help-${title.toLowerCase().replaceAll(" ", "-")}`;
-  return `<div class="panel-title"><h3>${title}</h3>
-    <span class="help"><button type="button" aria-label="About this chart" aria-describedby="${id}">?</button>
-      <span class="help-text" role="tooltip" id="${id}"><strong>How it works</strong>${method}
-        <strong>How to read it</strong>${reading}</span></span></div>`;
+  const content = `<strong>How it works</strong>${method}<strong>How to read it</strong>${reading}`;
+  return `<div class="panel-title"><h3>${title}</h3>${help_html(id, "About this chart", content)}</div>`;
 }
 
-/** Open each help text above its title to keep the chart visible, unless the sticky navigation would cover it. */
+/** Open each help text above its button to keep the card visible, unless the sticky navigation would cover it. */
 export function bind_help_placement() {
   for (const help of document.querySelectorAll(".help")) {
     const place = () => {

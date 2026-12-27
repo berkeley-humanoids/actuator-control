@@ -656,11 +656,13 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 @media (max-width: 900px) { .pdp-media { position: relative; top: 0; } }
 .pdp-media[data-media-view="model"] svg.art, .pdp-media[data-media-view="drawing"] img.art { display: none; }
 .pdp-media-toggle { position: absolute; top: 16px; left: 50%; translate: -50% 0; }
-.pdp-media-credit {
+.pdp-media .help { position: absolute; top: 18px; right: 18px; margin: 0; }
+.pdp-media .help-text { right: 0; width: 240px; }
+.pdp-media-note {
   position: absolute; bottom: 14px; inset-inline: 20px; margin: 0; text-align: center; font-size: 12px;
   color: var(--text-3);
 }
-.pdp-media[data-media-view="drawing"] .pdp-media-credit { visibility: hidden; }
+.pdp-media[data-media-view="drawing"] :is(.pdp-media-note, .help) { visibility: hidden; }
 .pdp-summary h1 {
   font-size: clamp(36px, 5vw, 48px);
   line-height: 1.08;
@@ -765,10 +767,12 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 /* ── In-house testing ──────────────────────────────────────────────────────── */
 
 .test-title { margin: 56px 0 20px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
-.outlined :is(.stat-tile, .panel, .callout) {
+.outlined :is(.stat-tile, .panel, .callout, .pdp-media) {
   background: none; border: 1px solid var(--hairline); border-radius: var(--radius-lg); box-shadow: none;
 }
 .outlined .panel { --surface: var(--bg); }
+.outlined .callout { padding: 24px 28px; }
+.outlined .callout pre { background: var(--bg-alt); }
 .panel-title { position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .panel-title h3 { margin: 0; }
 .help { margin: -8px -8px -8px auto; }
@@ -777,7 +781,7 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
   background: var(--hairline-soft); color: var(--text-2); font-size: 15px; font-weight: 600; line-height: 1;
   transition: background 0.2s, color 0.2s;
 }
-.help:hover button, .help button:focus { background: var(--accent); color: var(--accent-text); }
+.help:hover button, .help:focus-within button { background: var(--accent); color: var(--accent-text); }
 .help button:focus-visible { border-radius: 50%; }
 .help-text {
   position: absolute; z-index: 6; right: -8px; bottom: calc(100% + 10px); width: min(320px, 100%); padding: 16px 18px;
@@ -793,7 +797,7 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 .help.is-below .help-text { top: calc(100% + 10px); bottom: auto; transform-origin: top right; }
 .help-text strong { display: block; color: var(--text); font-weight: 600; }
 .help-text strong:not(:first-child) { margin-top: 10px; }
-.help:hover .help-text, .help button:focus + .help-text { opacity: 1; visibility: visible; transform: none; }
+.help:hover .help-text, .help:focus-within .help-text { opacity: 1; visibility: visible; transform: none; }
 @media (prefers-reduced-motion: reduce) { .help-text { transition: none; } }
 .outlined .panel h4 { margin: 12px 0 8px; font-size: 14px; font-weight: 600; }
 .outlined .legend { margin-bottom: 12px; }
@@ -814,7 +818,7 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 .test-table { margin-top: 24px; }
 .outlined .table-wrap { border-color: var(--hairline); }
 .outlined .spec-table thead th { background: none; }
-.test-caution { margin-top: 24px; padding: 24px 28px; }
+.test-caution { margin-top: 24px; }
 .test-caution p { margin: 0; }
 .rig-loads {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none;
