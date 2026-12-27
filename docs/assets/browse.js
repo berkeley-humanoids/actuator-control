@@ -5,6 +5,7 @@ import {
   escape_html, format_number, has_cad, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,
   thumbnail_html, typical_actuator,
 } from "./catalog.js";
+import { bind_help_placement, help_html } from "./panel.js";
 import { legend_html, render_scatter, trend_for } from "./scatter.js";
 
 const PAGE_SIZE = 24;
@@ -479,24 +480,29 @@ function render_chart(items) {
       .map((m) => `<option value="${m.id}" ${m.id === selected ? "selected" : ""}>${escape_html(m.label)}</option>`)
       .join("");
     body.innerHTML = `<div class="chart-panel">
-      <div class="chart-controls">
-        <label>Horizontal <select class="field-select" data-axis="x">${options(state.x)}</select></label>
-        <label>Vertical <select class="field-select" data-axis="y">${options(state.y)}</select></label>
-        <button class="text-button" type="button" data-swap style="font-size: 13px">Swap axes</button>
+      <div class="panel-title">
+        <div class="chart-controls">
+          <label>Horizontal <select class="field-select" data-axis="x">${options(state.x)}</select></label>
+          <label>Vertical <select class="field-select" data-axis="y">${options(state.y)}</select></label>
+          <button class="text-button" type="button" data-swap style="font-size: 13px">Swap axes</button>
+        </div>
+        ${help_html("help-chart", "About this chart", "")}
       </div>
       <div id="chart-legend"></div>
       <div class="chart" id="chart"></div>
-      <p class="chart-note" id="chart-note"></p>
     </div>`;
+    bind_help_placement();
   }
   const has_trend = Boolean(trend_for(state.x, state.y, catalog.trends));
   const plotted = items.filter((a) => METRIC[state.x].value(a) > 0 && METRIC[state.y].value(a) > 0);
   $("#chart-legend").innerHTML = legend_html(plotted, has_trend);
   render_scatter($("#chart"), { actuators: items, x: state.x, y: state.y, trends: catalog.trends });
   const missing = items.length - plotted.length;
-  $("#chart-note").textContent = `Log scales. Hover a point for details and click it to open the actuator.` +
-    (missing ? ` ${missing} of ${items.length} actuators do not publish both values and are not shown.` : "") +
-    (has_trend ? " The line is the trend Draft fitted to the 103 geared actuators of the paper." : "");
+  $("#help-chart").innerHTML = `<strong>How it works</strong>Each point is one actuator at its published values, on
+    log scales.${missing ? ` ${missing} of ${items.length} actuators do not publish both values and are not shown.` : ""}
+    <strong>How to read it</strong>Hover a point for details. Click it to open the actuator.
+    ${has_trend ? "The line is the trend Draft fitted to the 103 geared actuators of the paper." : ""}`;
+  if (missing) $("#result-count").innerHTML = `<strong>${plotted.length}</strong> of ${items.length} items plotted`;
   $("#pager").hidden = true;
 }
 

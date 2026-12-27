@@ -288,7 +288,7 @@ function render(a, catalog) {
 
   const main = document.querySelector("#product");
   main.innerHTML = hero_html(a) + comparison_html(a, catalog) + (a.test ? testing_html(a) : "") + specs_html(a) +
-    `<section class="section section-alt" id="similar"><div class="container">
+    `<section class="section" id="similar"><div class="container">
       <h2 class="section-title">Similar actuators.</h2>
       <p class="section-lede">Closest in peak torque and speed within the same category.</p>
       <ul class="product-grid">${similar(a, catalog).map(card_html).join("")}</ul>
