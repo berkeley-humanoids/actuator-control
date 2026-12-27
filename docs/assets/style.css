@@ -131,6 +131,8 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
   background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; text-align: center;
 }
 .nav-count[hidden] { display: none; }
+.nav-short { display: none; }
+@media (max-width: 600px) { .nav-long { display: none; } .nav-short { display: inline; } }
 .nav-search { margin-left: auto; position: relative; }
 .nav-search input {
   width: 220px; height: 30px; padding: 0 12px 0 32px;
@@ -911,7 +913,7 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 .compare-bar span { display: block; height: 100%; border-radius: 2px; background: var(--cat); }
 .compare-best { display: block; margin-top: 4px; font-size: 12px; color: var(--good); }
 
-/* ── Home and Sys ID pages ─────────────────────────────────────────────────── */
+/* ── Home and System Identification pages ──────────────────────────────────── */
 
 .fit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 @media (max-width: 900px) { .fit-grid { grid-template-columns: minmax(0, 1fr); } }

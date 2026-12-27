@@ -1,4 +1,4 @@
-// Sys ID page: the tested actuators, their results side by side, and the test procedure.
+// System Identification page: the tested actuators, their results side by side, and the test procedure.
 
 import {
   actuator_url, escape_html, format_number, load_catalog, mount_compare_badge, show_load_error, thumbnail_html,

@@ -1,4 +1,4 @@
-// In-house test results: the "In-house testing" section of an actuator page. The home and Sys ID pages reuse parts.
+// In-house test results: the "In-house testing" section of an actuator page. Other pages reuse parts of it.
 //
 // data/tests.json holds the headline values of each tested actuator. data/tests/<id>.json holds its curves.
 
