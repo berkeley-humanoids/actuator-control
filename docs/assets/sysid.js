@@ -28,7 +28,7 @@ const CHARTS = [
     ],
   },
   {
-    id: "armature", title: "Armature", legend: [MEASURED, DATASHEET],
+    id: "armature", title: "Reflected inertia (armature)", legend: [MEASURED, DATASHEET],
     method: `Rotor inertia as the output sees it through the gearbox, in kg·cm². Measured is the 1 ms model that we fitted
       on three loads.`,
     reading: "A large difference between the bars means that a simulation with the datasheet value is wrong.",
@@ -62,7 +62,7 @@ function card(a) {
   const stats = [
     ["Current rise time, tuned", `≤${test.tuned.rise_ms} ms`],
     ["Highest quiet natural frequency", quiet_text(test)],
-    ["Armature", `${format_number(armature_kgcm2(a))} kg·cm²`],
+    ["Reflected inertia (armature)", `${format_number(armature_kgcm2(a))} kg·cm²`],
     ["Friction loss", `${format_number(detailed.friction_nm)} N·m`],
     ["Model error", `${format_number(test.held_out_error_mrad.detailed)} mrad`],
   ];

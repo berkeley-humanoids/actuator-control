@@ -65,7 +65,7 @@ export const TEST_METRICS = [
     bound: (a) => (a.test?.ringing_natural_frequency_hz === null ? "≥" : ""),
   },
   {
-    id: "test_armature", label: "Armature", unit: "kg·cm²",
+    id: "test_armature", label: "Reflected inertia (armature)", unit: "kg·cm²",
     value: (a) => (a.test ? a.test.model.detailed.armature_kgm2 * 1e4 : null), better: "low",
   },
   {

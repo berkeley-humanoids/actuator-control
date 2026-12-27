@@ -241,7 +241,7 @@ export function headline_tiles_html(a) {
       ringing_hz
         ? `The motor rings at ${ringing_hz} Hz, the next value we tried.`
         : "The motor did not ring. A higher value needs more kD than it accepts.")}
-    ${tile_html("Measured armature", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
+    ${tile_html("Reflected inertia (armature)", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
       `${Math.abs(change)}% ${change > 0 ? "above" : "below"} the datasheet value of
       ${format_number(datasheet * 1e4)} kg·cm².`)}
   </ul>`;
