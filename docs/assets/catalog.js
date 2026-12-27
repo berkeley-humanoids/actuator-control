@@ -78,7 +78,12 @@ export const TEST_METRICS = [
   },
 ];
 
-export const METRIC = Object.fromEntries([...METRICS, ...TEST_METRICS].map((metric) => [metric.id, metric]));
+// Only for the figure of the volume trend, which depends on both torque and gear ratio.
+const FITTED_VOLUME = {
+  id: "fitted_volume", label: "Volume from the trend", unit: "cm³", value: (a) => a.fitted_volume_cm3, better: null,
+};
+
+export const METRIC = Object.fromEntries([...METRICS, ...TEST_METRICS, FITTED_VOLUME].map((metric) => [metric.id, metric]));
 
 const RPM_TO_RAD_S = (2 * Math.PI) / 60;
 
@@ -97,6 +102,9 @@ export async function load_catalog() {
     add_derived(actuator);
     actuator.media = media.actuators[actuator.id] ?? {};
     actuator.test = tests[actuator.id] ?? null;
+    actuator.fitted_volume_cm3 = actuator.gear_ratio
+      ? trend_volume_cm3(catalog.trends, actuator.peak_torque_nm, actuator.gear_ratio)
+      : null;
   }
   catalog.by_id = new Map(catalog.actuators.map((actuator) => [actuator.id, actuator]));
   return catalog;
@@ -128,19 +136,28 @@ export function trend_gear_ratio(trends, speed_rad_s) {
   return (speed_rad_s / trends.speed.coef) ** (1 / trends.speed.gear_exp);
 }
 
+export function trend_volume_cm3(trends, torque_nm, gear_ratio) {
+  const { coef_m3, torque_exp, gear_exp } = trends.volume;
+  return coef_m3 * torque_nm ** torque_exp * gear_ratio ** gear_exp * 1e6;
+}
+
+export function trend_rotor_inertia_kgcm2(trends, outer_diameter_mm) {
+  return trends.rotor_inertia.k_areal_kgm2 * (outer_diameter_mm / 2000) ** 4 * 1e4;
+}
+
 /** Envelope and rotor inertia the trends predict for a (torque, gear ratio) pair; lengths in mm. */
 export function trend_envelope(trends, torque_nm, gear_ratio) {
-  const { volume } = trends;
-  const volume_m3 = volume.coef_m3 * torque_nm ** volume.torque_exp * gear_ratio ** volume.gear_exp;
+  const volume_cm3 = trend_volume_cm3(trends, torque_nm, gear_ratio);
   const aspect = trends.aspect.coef * torque_nm ** trends.aspect.torque_exp * gear_ratio ** trends.aspect.gear_exp;
   // V = pi r^2 L and L = 2 r q, so r = (V / (2 pi q))^(1/3).
-  const radius_m = (volume_m3 / (2 * Math.PI * aspect)) ** (1 / 3);
-  const rotor_inertia_kgm2 = trends.rotor_inertia.k_areal_kgm2 * radius_m ** 4;
+  const radius_mm = 10 * (volume_cm3 / (2 * Math.PI * aspect)) ** (1 / 3);
+  const rotor_inertia_kgcm2 = trend_rotor_inertia_kgcm2(trends, 2 * radius_mm);
   return {
-    outer_diameter_mm: 2000 * radius_m,
-    length_mm: 2000 * radius_m * aspect,
-    rotor_inertia_kgcm2: rotor_inertia_kgm2 * 1e4,
-    reflected_inertia_kgcm2: gear_ratio ** 2 * rotor_inertia_kgm2 * 1e4,
+    volume_cm3,
+    outer_diameter_mm: 2 * radius_mm,
+    length_mm: 2 * radius_mm * aspect,
+    rotor_inertia_kgcm2,
+    reflected_inertia_kgcm2: gear_ratio ** 2 * rotor_inertia_kgcm2,
   };
 }
 
@@ -200,6 +217,29 @@ export function typical_actuator(members) {
   const rendered = members.filter((a) => a.media.thumbnail);
   const distance = (a) => Math.abs(Math.log(a.peak_torque_nm / middle));
   return (rendered.length ? rendered : members).reduce((best, a) => (distance(a) < distance(best) ? a : best));
+}
+
+// ── Actuator types ────────────────────────────────────────────────────────────
+
+// Tiles of the type selection. `query` opens the catalog with the same selection.
+export const TILES = [
+  { id: "all", label: "All actuators", filter: () => true, query: "" },
+  ...CATEGORY_ORDER.map((category) => ({
+    id: category, label: CATEGORIES[category].name, filter: (a) => a.category === category,
+    query: `?category=${category}`,
+  })),
+  { id: "driver", label: "actuator-control", filter: (a) => a.driver, query: "?driver=1" },
+  { id: "new", label: "New in the catalog", filter: (a) => !a.fitted, query: "?status=new" },
+];
+
+export function tiles_html(actuators) {
+  return TILES.map((tile) => {
+    const members = actuators.filter(tile.filter);
+    return `<li><button class="category-tile" type="button" data-tile="${tile.id}">
+      <span class="tile-media">${thumbnail_html(typical_actuator(members), { scale_cue: false })}</span>
+      ${escape_html(tile.label)}<span class="tile-count">${members.length} items</span>
+    </button></li>`;
+  }).join("");
 }
 
 // ── Illustration ──────────────────────────────────────────────────────────────
@@ -399,6 +439,7 @@ export function mount_compare_tray(catalog) {
 
 export function card_html(a) {
   const badges = [
+    a.test ? `<span class="badge badge-tested">Tested in-house</span>` : "",
     a.driver ? `<span class="badge badge-driver">actuator-control</span>` : "",
     a.fitted ? "" : `<span class="badge badge-new">New</span>`,
   ].join("");

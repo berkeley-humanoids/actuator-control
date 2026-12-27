@@ -126,7 +126,7 @@ function render() {
       <div style="padding: 24px 0 40px">${heads}</div>
       ${ids.length ? sections.join("") : `<div class="empty-state"><h2>Nothing to compare yet.</h2>
         <p>Choose actuators above, or tick Compare on any card in the catalog.</p>
-        <a class="button" href="./">Browse the catalog</a></div>`}
+        <a class="button" href="catalog.html">Browse the catalog</a></div>`}
     </div>`;
 }
 

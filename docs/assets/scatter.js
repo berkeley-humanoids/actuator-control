@@ -2,7 +2,7 @@
 
 import {
   CATEGORIES, CATEGORY_ORDER, METRIC, actuator_url, escape_html, format_metric, format_number,
-  trend_gear_ratio, trend_mass_kg, trend_speed_rad_s,
+  trend_gear_ratio, trend_mass_kg, trend_rotor_inertia_kgcm2, trend_speed_rad_s,
 } from "./catalog.js";
 
 const MARGIN = { top: 16, right: 20, bottom: 44, left: 56 };
@@ -15,6 +15,8 @@ export function trend_for(x_id, y_id, trends) {
   if (key === "mass|peak_torque") return (mass) => (mass / trends.mass.coef) ** (1 / trends.mass.torque_exp);
   if (key === "gear_ratio|no_load_speed") return (gear) => trend_speed_rad_s(trends, gear) / RPM_TO_RAD_S;
   if (key === "no_load_speed|gear_ratio") return (rpm) => trend_gear_ratio(trends, rpm * RPM_TO_RAD_S);
+  if (key === "outer_diameter|rotor_inertia") return (diameter) => trend_rotor_inertia_kgcm2(trends, diameter);
+  if (key === "fitted_volume|volume") return (volume) => volume;
   return null;
 }
 
@@ -54,6 +56,8 @@ function padded_domain(values) {
  *   options.x, options.y: metric ids from METRICS.
  *   options.trends: catalog trends, for the fitted line.
  *   options.highlight_id: actuator drawn large and labeled.
+ *   options.marker: `{x, y, label}`, a point that is not an actuator. Not drawn outside the axes.
+ *   options.trend_label: write the name of the trend on its line.
  *   options.aspect: height over width.
  */
 export function render_scatter(container, options) {
@@ -71,7 +75,7 @@ export function render_scatter(container, options) {
   draw(container, options);
 }
 
-function draw(container, { actuators, x, y, trends, highlight_id = null, aspect = 0.58 }) {
+function draw(container, { actuators, x, y, trends, highlight_id = null, marker = null, trend_label = true, aspect = 0.58 }) {
   const x_metric = METRIC[x];
   const y_metric = METRIC[y];
   const points = actuators.filter((a) => x_metric.value(a) > 0 && y_metric.value(a) > 0);
@@ -110,9 +114,11 @@ function draw(container, { actuators, x, y, trends, highlight_id = null, aspect 
     }
     if (samples.length > 1) {
       const [end_x, end_y] = samples[samples.length - 1];
-      trend_path = `<path class="trend" d="M${samples.map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L")}"/>
-        <text class="trend-label" x="${Math.min(end_x, width - MARGIN.right) - 4}" y="${end_y - 8}"
+      trend_path = `<path class="trend" d="M${samples.map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L")}"/>`;
+      if (trend_label) {
+        trend_path += `<text class="trend-label" x="${Math.min(end_x, width - MARGIN.right) - 4}" y="${end_y - 8}"
           text-anchor="end">Catalog trend</text>`;
+      }
     }
   }
 
@@ -134,6 +140,15 @@ function draw(container, { actuators, x, y, trends, highlight_id = null, aspect 
         text-anchor="${anchor}">${escape_html(a.name)}</text>`;
   }
 
+  let marker_html = "";
+  if (marker && marker.x > x_min && marker.x < x_max && marker.y > y_min && marker.y < y_max) {
+    const [px, py] = [sx(marker.x), sy(marker.y)];
+    const left = px > width * 0.7;
+    marker_html = `<circle class="marker" cx="${px}" cy="${py}" r="7"/>
+      <text class="highlight-label" x="${px + (left ? -12 : 12)}" y="${py + 18}"
+        text-anchor="${left ? "end" : "start"}">${escape_html(marker.label)}</text>`;
+  }
+
   const label = `${y_metric.label} against ${x_metric.label}, log scales, ${points.length} actuators`;
   container.innerHTML = `
     <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img"
@@ -145,7 +160,7 @@ function draw(container, { actuators, x, y, trends, highlight_id = null, aspect 
         ↑ ${escape_html(y_metric.label)} (${escape_html(y_metric.unit)})</text>
       ${trend_path}
       <g class="points">${dots}</g>
-      ${highlight_mark}
+      ${highlight_mark}${marker_html}
     </svg>
     <div class="tooltip" hidden></div>`;
 

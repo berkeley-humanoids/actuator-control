@@ -1,4 +1,4 @@
-// In-house test results: the "In-house testing" section of an actuator page.
+// In-house test results: the "In-house testing" section of an actuator page. The home and Sys ID pages reuse parts.
 //
 // data/tests.json holds the headline values of each tested actuator. data/tests/<id>.json holds its curves.
 
@@ -6,13 +6,16 @@ import { escape_html, format_number } from "./catalog.js";
 import { panel_title_html } from "./panel.js";
 
 const MARGIN = { top: 26, right: 16, bottom: 42, left: 50 };
-const LOADS = [
+export const LOADS = [
   { grams: [0, 0], used: "Fit" },
   { grams: [200, 200], used: "Fit" },
   { grams: [400, 0], used: "Fit" },
   { grams: [400, 200], used: "Check only" },
 ];
-const MODELS = [
+const ACCENT = "var(--cat-qdd)";
+const CONTEXT = "var(--text-3)";
+const WARNING = "var(--cat-midgear)";
+export const MODELS = [
   { id: "detailed", name: "Fitted, 1 ms model", color: "var(--cat-harmonic)" },
   { id: "training", name: "Fitted, 5 ms training model", color: "var(--cat-qdd)" },
   { id: "datasheet", name: "Datasheet armature, 0.10 N·m friction", color: "var(--cat-midgear)" },
@@ -121,7 +124,7 @@ function line_chart(container, options) {
 }
 
 /** Horizontal bars, one group for each row. A row is `{label, bars: [{value, text, color, name}]}`. */
-function bar_chart(container, { rows, max, limit, label }) {
+export function bar_chart(container, { rows, max, limit, label }) {
   const bar = 14;
   const gap = 3;
   const row_height = rows[0].bars.length * (bar + gap) + 14;
@@ -137,8 +140,10 @@ function bar_chart(container, { rows, max, limit, label }) {
       return `<text class="row-label" x="${left - 12}" y="${middle}" text-anchor="end">${row.label}</text>
         ${row.bars.map((b, j) => {
           const by = y + j * (bar + gap);
-          const end = sx(b.value);
-          return `<path style="fill: ${b.color}" d="M${left},${by}H${end - 3}q3,0 3,3v${bar - 6}q0,3 -3,3H${left}z">
+          const end = Math.max(left + 2, sx(b.value));
+          const r = Math.min(3, end - left);
+          return `<path style="fill: ${b.color}"
+              d="M${left},${by}H${end - r}q${r},0 ${r},${r}v${bar - 2 * r}q0,${r} ${-r},${r}H${left}z">
               <title>${row.label}, ${b.name}: ${b.text}</title></path>
             <text class="bar-label" x="${end + 6}" y="${by + bar - 3}">${b.text}</text>`;
         }).join("")}`;
@@ -195,13 +200,13 @@ function gain_map(container, points) {
 
 // ── Section ───────────────────────────────────────────────────────────────────
 
-function load_html(id, { grams: [left, right], used }) {
+export function load_html(id, { grams: [left, right], used }) {
   return `<li><img class="art" src="assets/test-rig/${id}_${left}-${right}.png"
       alt="Load arm with ${left} g and ${right} g at the tips">
     <strong>${left}-${right}</strong><span>${used}</span></li>`;
 }
 
-function legend_html(items) {
+export function legend_html(items) {
   return `<ul class="legend">${items.map(({ name, color, line }) => `<li>
     <i class="${line ? "key-line" : "key-box"}" style="background: ${color}"></i>${name}</li>`).join("")}</ul>`;
 }
@@ -223,11 +228,101 @@ function kd_callout_html({ factory_quiet, tuned_quiet, empty_arm_quiet, tuned_ri
       ${recommended} or less, also in standby and at shutdown.</p></div>`;
 }
 
+export function headline_tiles_html(a) {
+  const t = a.test;
+  const { detailed } = t.model;
+  const datasheet = a.reflected_inertia_kgcm2 * 1e-4;
+  const change = Math.round((detailed.armature_kgm2 / datasheet - 1) * 100);
+  const ringing_hz = t.ringing_natural_frequency_hz;
+  return `<ul class="stat-tiles">
+    ${tile_html("Current rise time, tuned", `≤${t.tuned.rise_ms}`, "ms",
+      `${t.factory.rise_ms} ms with the factory default gains. Time to 90% of a current step.`)}
+    ${tile_html("Highest quiet natural frequency", `${ringing_hz ? "" : "≥"}${t.quiet_natural_frequency_hz}`, "Hz",
+      ringing_hz
+        ? `The motor rings at ${ringing_hz} Hz, the next value we tried.`
+        : "The motor did not ring. A higher value needs more kD than it accepts.")}
+    ${tile_html("Measured armature", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
+      `${Math.abs(change)}% ${change > 0 ? "above" : "below"} the datasheet value of
+      ${format_number(datasheet * 1e4)} kg·cm².`)}
+  </ul>`;
+}
+
+export function step_panel_html(t) {
+  return `<div class="panel">
+    ${panel_title_html("Step response",
+      `The motor gets current steps on its D axis, which makes no torque. The line is the median of many steps.`,
+      `A good loop reaches 1 quickly and stays there. ${t.tuned.bandwidth_hz} Hz gets there in ${t.tuned.rise_ms}
+        ms or less. The factory default gains need ${t.factory.rise_ms} ms, so their torque arrives late.`)}
+    <div class="chart" id="test-current"></div>
+  </div>`;
+}
+
+export function render_step_response(t, curves) {
+  const step_style = {
+    "Factory default": { color: CONTEXT, dash: "5 4", label_at: 3.4 },
+    "200 Hz": { color: CONTEXT, label_at: 0.8, label_dy: 26 },
+    [`${t.tuned.bandwidth_hz} Hz`]: { color: ACCENT, width: 2.5, label_at: 0.5, label_dy: -4 },
+    "1000 Hz": { color: WARNING, label_at: 0.35, label_dy: -8 },
+  };
+  line_chart(document.querySelector("#test-current"), {
+    series: curves.current_steps.map((s) => ({ name: s.name, x: s.time_ms, y: s.current, ...step_style[s.name] })),
+    x_domain: [0, 5], y_domain: [0, 1.4], x_ticks: [0, 1, 2, 3, 4, 5], y_ticks: [0, 0.5, 1],
+    x_title: "Time after the step (ms) →", y_title: "↑ Current / target", x_unit: "ms", y_unit: "", height: 320,
+    label: "Current step responses at factory default gains, 200, 800 and 1000 Hz bandwidth",
+  });
+}
+
+export function held_out_panel_html() {
+  return `<div class="panel">
+    ${panel_title_html("Prediction against the motor",
+      `The motor and the locked model follow the same target with the fourth load, 400-200. The fit did not
+        use this load or these signals.`,
+      `The dashed line must lie on the measured line. The distance to the target is normal, because these gains
+        are soft.`)}
+    <div class="segmented test-signals" role="group" aria-label="Test signal"></div>
+    ${legend_html([
+      { name: "Target", color: "var(--text-3)", line: true },
+      { name: "Measured", color: "var(--text)", line: true },
+      { name: "Predicted, 5 ms training model", color: "var(--cat-qdd)", line: true },
+    ])}
+    <div class="chart" id="test-held-out"></div>
+  </div>`;
+}
+
+export function render_held_out(curves) {
+  const signals = document.querySelector(".test-signals");
+  signals.innerHTML = curves.held_out.map((run, i) =>
+    `<button type="button" data-signal="${i}">${run.signal}</button>`).join("");
+  const show_signal = (index) => {
+    const run = curves.held_out[index];
+    for (const button of signals.children) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.signal) === index));
+    }
+    const limit = Math.max(...run.target_rad.map(Math.abs)) > 0.3 ? 0.6 : 0.2;
+    const chart = document.querySelector("#test-held-out");
+    chart.replaceWith(Object.assign(document.createElement("div"), { className: "chart", id: "test-held-out" }));
+    line_chart(document.querySelector("#test-held-out"), {
+      series: [
+        { name: "Target", x: run.time_s, y: run.target_rad, color: CONTEXT, width: 1.25 },
+        { name: "Measured", x: run.time_s, y: run.measured_rad, color: "var(--text)", width: 2.5 },
+        { name: "Predicted", x: run.time_s, y: run.predicted_rad, color: ACCENT, dash: "5 3" },
+      ],
+      x_domain: [0, 3], y_domain: [-1.1 * limit, 1.1 * limit], x_ticks: [0, 1, 2, 3], y_ticks: [-limit, 0, limit],
+      x_title: "Time (s) →", y_title: "↑ Position (rad)", x_unit: "s", y_unit: "rad", height: 320,
+      label: `Measured and predicted position, ${run.signal}`,
+    });
+  };
+  signals.addEventListener("click", (event) => {
+    const index = event.target.closest("[data-signal]")?.dataset.signal;
+    if (index != null) show_signal(Number(index));
+  });
+  show_signal(0);
+}
+
 export function testing_html(a) {
   const t = a.test;
   const { detailed, training } = t.model;
   const datasheet = a.reflected_inertia_kgcm2 * 1e-4;
-  const change = Math.round((detailed.armature_kgm2 / datasheet - 1) * 100);
   const ringing_hz = t.ringing_natural_frequency_hz;
   const model_rows = [
     ["Armature (kg·m²)", datasheet.toFixed(5), detailed.armature_kgm2.toFixed(5), training.armature_kgm2.toFixed(5)],
@@ -242,27 +337,11 @@ export function testing_html(a) {
       <p class="section-lede">Measured on our own bench, not taken from the datasheet. Every motor we test
         gets the same procedure, so you can compare the results.</p>
 
-      <ul class="stat-tiles">
-        ${tile_html("Current rise time, tuned", `≤${t.tuned.rise_ms}`, "ms",
-          `${t.factory.rise_ms} ms with the factory default gains. Time to 90% of a current step.`)}
-        ${tile_html("Highest quiet natural frequency", t.quiet_natural_frequency_hz, "Hz",
-          ringing_hz
-            ? `The motor rings at ${ringing_hz} Hz, the next value we tried.`
-            : "The motor did not ring. A higher value needs more kD than it accepts.")}
-        ${tile_html("Measured armature", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
-          `${Math.abs(change)}% ${change > 0 ? "above" : "below"} the datasheet value of
-          ${format_number(datasheet * 1e4)} kg·cm².`)}
-      </ul>
+      ${headline_tiles_html(a)}
 
       <h3 class="test-title">Current loop</h3>
       <div class="insight-grid">
-        <div class="panel">
-          ${panel_title_html("Step response",
-            `The motor gets current steps on its D axis, which makes no torque. The line is the median of many steps.`,
-            `A good loop reaches 1 quickly and stays there. ${t.tuned.bandwidth_hz} Hz gets there in ${t.tuned.rise_ms}
-              ms or less. The factory default gains need ${t.factory.rise_ms} ms, so their torque arrives late.`)}
-          <div class="chart" id="test-current"></div>
-        </div>
+        ${step_panel_html(t)}
         <div class="panel">
           ${panel_title_html("Overshoot by bandwidth",
             `We raise the current-loop bandwidth step by step. The test ends when the overshoot passes 15% or the noise
@@ -310,20 +389,7 @@ export function testing_html(a) {
         <ul class="rig-loads">${LOADS.map((load) => load_html(a.id, load)).join("")}</ul>
       </div>
       <div class="insight-grid" style="margin-top: 24px">
-        <div class="panel">
-          ${panel_title_html("Prediction against the motor",
-            `The motor and the locked model follow the same target with the fourth load, 400-200. The fit did not
-              use this load or these signals.`,
-            `The dashed line must lie on the measured line. The distance to the target is normal, because these gains
-              are soft.`)}
-          <div class="segmented test-signals" role="group" aria-label="Test signal"></div>
-          ${legend_html([
-            { name: "Target", color: "var(--text-3)", line: true },
-            { name: "Measured", color: "var(--text)", line: true },
-            { name: "Predicted, 5 ms training model", color: "var(--cat-qdd)", line: true },
-          ])}
-          <div class="chart" id="test-held-out"></div>
-        </div>
+        ${held_out_panel_html()}
         <div class="panel">
           ${panel_title_html("Prediction error",
             `RMS difference between the predicted and the measured position on the fourth load, in mrad.`,
@@ -364,30 +430,14 @@ export function testing_html(a) {
 
 export function render_testing(a, curves) {
   const t = a.test;
-  const accent = "var(--cat-qdd)";
-  const context = "var(--text-3)";
-  const warning = "var(--cat-midgear)";
-  const tuned = `${t.tuned.bandwidth_hz} Hz`;
-
-  const step_style = {
-    "Factory default": { color: context, dash: "5 4", label_at: 3.4 },
-    "200 Hz": { color: context, label_at: 0.8, label_dy: 26 },
-    [tuned]: { color: accent, width: 2.5, label_at: 0.5, label_dy: -4 },
-    "1000 Hz": { color: warning, label_at: 0.35, label_dy: -8 },
-  };
-  line_chart(document.querySelector("#test-current"), {
-    series: curves.current_steps.map((s) => ({ name: s.name, x: s.time_ms, y: s.current, ...step_style[s.name] })),
-    x_domain: [0, 5], y_domain: [0, 1.4], x_ticks: [0, 1, 2, 3, 4, 5], y_ticks: [0, 0.5, 1],
-    x_title: "Time after the step (ms) →", y_title: "↑ Current / target", x_unit: "ms", y_unit: "", height: 320,
-    label: "Current step responses at factory default gains, 200, 800 and 1000 Hz bandwidth",
-  });
+  render_step_response(t, curves);
 
   bar_chart(document.querySelector("#test-overshoot"), {
     rows: curves.current_ladder.map((r) => ({
       label: `${r.bandwidth_hz} Hz`,
       bars: [{
         name: "overshoot", value: r.overshoot * 100, text: `${Math.round(r.overshoot * 100)}%`,
-        color: r.overshoot > 0.15 ? warning : r.bandwidth_hz === t.tuned.bandwidth_hz ? accent : context,
+        color: r.overshoot > 0.15 ? WARNING : r.bandwidth_hz === t.tuned.bandwidth_hz ? ACCENT : CONTEXT,
       }],
     })),
     max: 30, limit: { value: 15, text: "Limit 15%" }, label: "Current overshoot for each bandwidth",
@@ -396,7 +446,7 @@ export function render_testing(a, curves) {
   gain_map(document.querySelector("#test-gain-map"), curves.position_points);
 
   document.querySelector("#test-pulse-size").textContent = curves.pulse_traces[0].pulse_nm;
-  const pulse_charts = [["#test-pulse-quiet", accent], ["#test-pulse-rings", warning]];
+  const pulse_charts = [["#test-pulse-quiet", ACCENT], ["#test-pulse-rings", WARNING]];
   for (const [i, trace] of curves.pulse_traces.entries()) {
     const [id, color] = pulse_charts[i];
     line_chart(document.querySelector(id), {
@@ -407,33 +457,7 @@ export function render_testing(a, curves) {
     });
   }
 
-  const signals = document.querySelector(".test-signals");
-  signals.innerHTML = curves.held_out.map((run, i) =>
-    `<button type="button" data-signal="${i}">${run.signal}</button>`).join("");
-  const show_signal = (index) => {
-    const run = curves.held_out[index];
-    for (const button of signals.children) {
-      button.setAttribute("aria-pressed", String(Number(button.dataset.signal) === index));
-    }
-    const limit = Math.max(...run.target_rad.map(Math.abs)) > 0.3 ? 0.6 : 0.2;
-    const chart = document.querySelector("#test-held-out");
-    chart.replaceWith(Object.assign(document.createElement("div"), { className: "chart", id: "test-held-out" }));
-    line_chart(document.querySelector("#test-held-out"), {
-      series: [
-        { name: "Target", x: run.time_s, y: run.target_rad, color: context, width: 1.25 },
-        { name: "Measured", x: run.time_s, y: run.measured_rad, color: "var(--text)", width: 2.5 },
-        { name: "Predicted", x: run.time_s, y: run.predicted_rad, color: accent, dash: "5 3" },
-      ],
-      x_domain: [0, 3], y_domain: [-1.1 * limit, 1.1 * limit], x_ticks: [0, 1, 2, 3], y_ticks: [-limit, 0, limit],
-      x_title: "Time (s) →", y_title: "↑ Position (rad)", x_unit: "s", y_unit: "rad", height: 320,
-      label: `Measured and predicted position, ${run.signal}`,
-    });
-  };
-  signals.addEventListener("click", (event) => {
-    const index = event.target.closest("[data-signal]")?.dataset.signal;
-    if (index != null) show_signal(Number(index));
-  });
-  show_signal(0);
+  render_held_out(curves);
 
   bar_chart(document.querySelector("#test-error"), {
     rows: curves.held_out.map((run) => ({

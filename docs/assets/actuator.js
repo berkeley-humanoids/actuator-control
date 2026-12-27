@@ -75,8 +75,8 @@ bus.write_mit_control("joint", position=0.0, kp=10.0, kd=1.0)</code></pre>
 
   return `<section class="container outlined" id="overview">
     <ol class="breadcrumb" style="padding-top: 22px">
-      <li><a href="./">Actuators</a></li>
-      <li><a href="./?category=${a.category}">${CATEGORIES[a.category].name}</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="catalog.html?category=${a.category}">${CATEGORIES[a.category].name}</a></li>
       <li aria-current="page">${escape_html(a.name)}</li>
     </ol>
     <div class="pdp-hero cat-${a.category}">
@@ -280,7 +280,7 @@ function similar(a, catalog) {
 }
 
 function render(a, catalog) {
-  document.title = `${a.name} · Actuator Control`;
+  document.title = `${a.name} · Actuator DB`;
   document.querySelector('meta[name="description"]').content = `${a.name} by ${a.vendor}: ` +
     `${format_number(a.peak_torque_nm)} N·m peak, ${format_number(a.no_load_speed_rpm)} rpm, ` +
     `${format_number(a.mass_kg)} kg.`;
@@ -333,12 +333,15 @@ try {
   const actuator = catalog.by_id.get(id);
   mount_compare_badge();
   mount_compare_tray(catalog);
-  if (actuator) render(actuator, catalog);
-  else {
+  if (actuator) {
+    render(actuator, catalog);
+    // The browser looked for the target before the page had content.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  } else {
     document.querySelector(".local-nav").hidden = true;
     document.querySelector("#product").innerHTML = `<div class="container empty-state"><h2>Actuator not found.</h2>
       <p>No actuator has the id “${escape_html(id ?? "")}”.</p>
-      <a class="button" href="./">Browse the catalog</a></div>`;
+      <a class="button" href="catalog.html">Browse the catalog</a></div>`;
   }
 } catch (error) {
   show_load_error(error);

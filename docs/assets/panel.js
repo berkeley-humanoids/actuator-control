@@ -1,4 +1,4 @@
-// Help buttons and card titles, shared by the catalog and actuator pages.
+// Help buttons and card titles, shared by all pages.
 
 /** Round button that shows `content` on hover or focus. */
 export function help_html(id, label, content) {
@@ -17,7 +17,8 @@ export function panel_title_html(title, method, reading) {
 export function bind_help_placement() {
   for (const help of document.querySelectorAll(".help")) {
     const place = () => {
-      const nav_bottom = document.querySelector(".local-nav, .filter-bar").getBoundingClientRect().bottom;
+      const nav = document.querySelector(".local-nav, .filter-bar") ?? document.querySelector(".global-nav");
+      const nav_bottom = nav.getBoundingClientRect().bottom;
       const room = help.getBoundingClientRect().top - nav_bottom;
       help.classList.toggle("is-below", room < help.querySelector(".help-text").offsetHeight + 10);
     };

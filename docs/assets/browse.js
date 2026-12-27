@@ -1,9 +1,9 @@
-// Browse page: category strip, filter bar, and grid / table / chart views of the catalog.
+// Catalog page: category strip, filter bar, and grid / table / chart views of the catalog.
 
 import {
-  CATEGORIES, CATEGORY_ORDER, METRIC, METRICS, actuator_url, bind_compare_checkboxes, card_html, compare_ids,
+  CATEGORIES, CATEGORY_ORDER, METRIC, METRICS, TILES, actuator_url, bind_compare_checkboxes, card_html, compare_ids,
   escape_html, format_number, has_cad, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,
-  thumbnail_html, typical_actuator,
+  tiles_html,
 } from "./catalog.js";
 import { bind_help_placement, help_html } from "./panel.js";
 import { legend_html, render_scatter, trend_for } from "./scatter.js";
@@ -28,7 +28,6 @@ const SORTS = [
   { id: "name-asc", label: "Name: A to Z" },
 ];
 const DEFAULT_SORT = SORTS[0].id;
-const REPO_URL = "https://github.com/berkeley-humanoids/actuator-control";
 
 const state = {
   q: "",
@@ -150,45 +149,27 @@ function range_label(id, { min, max }) {
 
 // ── Category strip ────────────────────────────────────────────────────────────
 
-function tiles() {
-  return [
-    {
-      id: "all", label: "All actuators", filter: () => true,
-      active: () => !state.category && !state.driver && !state.status,
-      apply: () => Object.assign(state, { category: null, driver: false, status: null }),
-    },
-    ...CATEGORY_ORDER.map((category) => ({
-      id: category, label: CATEGORIES[category].name, filter: (a) => a.category === category,
-      active: () => state.category === category,
-      apply: () => { state.category = state.category === category ? null : category; },
-    })),
-    {
-      id: "driver", label: "actuator-control", filter: (a) => a.driver,
-      active: () => state.driver, apply: () => { state.driver = !state.driver; },
-    },
-    {
-      id: "new", label: "New in the catalog", filter: (a) => !a.fitted,
-      active: () => state.status === "new", apply: () => { state.status = state.status === "new" ? null : "new"; },
-    },
-  ];
+function tile_active(id) {
+  if (id === "all") return !state.category && !state.driver && !state.status;
+  if (id === "driver") return state.driver;
+  if (id === "new") return state.status === "new";
+  return state.category === id;
+}
+
+function apply_tile(id) {
+  if (id === "all") Object.assign(state, { category: null, driver: false, status: null });
+  else if (id === "driver") state.driver = !state.driver;
+  else if (id === "new") state.status = state.status === "new" ? null : "new";
+  else state.category = state.category === id ? null : id;
 }
 
 function build_strip() {
   const strip = $("#category-strip");
-  const list = tiles();
-  strip.innerHTML = list
-    .map((tile) => {
-      const members = catalog.actuators.filter(tile.filter);
-      return `<li><button class="category-tile" type="button" data-tile="${tile.id}">
-        <span class="tile-media">${thumbnail_html(typical_actuator(members), { scale_cue: false })}</span>
-        ${escape_html(tile.label)}<span class="tile-count">${members.length} items</span>
-      </button></li>`;
-    })
-    .join("");
+  strip.innerHTML = tiles_html(catalog.actuators);
   strip.addEventListener("click", (event) => {
     const button = event.target.closest("[data-tile]");
     if (!button) return;
-    list.find((tile) => tile.id === button.dataset.tile).apply();
+    apply_tile(button.dataset.tile);
     state.shown = PAGE_SIZE;
     render();
   });
@@ -510,8 +491,8 @@ function render_chart(items) {
 
 function render_head(count) {
   const vendors = new Set(catalog.actuators.map((a) => a.vendor)).size;
-  let title = "Actuators.";
-  let subtitle = `Compare ${catalog.actuators.length} joint modules from ${vendors} vendors.`;
+  let title = "Catalog.";
+  let subtitle = `${catalog.actuators.length} joint modules from ${vendors} vendors.`;
   if (state.category) {
     title = `${CATEGORIES[state.category].name}.`;
     subtitle = `${CATEGORIES[state.category].reduction} reduction. ${CATEGORIES[state.category].tagline}`;
@@ -523,21 +504,21 @@ function render_head(count) {
     subtitle = "Added after the Draft paper, so not part of its fitted trends.";
   }
   $("#page-title").innerHTML = `${escape_html(title)} <span class="muted">${escape_html(subtitle)}</span>`;
-  document.title = `${title.replace(/\.$/, "")} · Actuator Control`;
+  document.title = `${title.replace(/\.$/, "")} · Actuator DB`;
 
-  const crumbs = [`<li><a href="${REPO_URL}">actuator-control</a></li>`];
+  const crumbs = [`<li><a href="./">Home</a></li>`];
   if (state.category) {
-    crumbs.push(`<li><a href="./">Actuators</a></li>`,
+    crumbs.push(`<li><a href="catalog.html">Catalog</a></li>`,
       `<li aria-current="page">${CATEGORIES[state.category].name}</li>`);
   } else {
-    crumbs.push(`<li aria-current="page">Actuators</li>`);
+    crumbs.push(`<li aria-current="page">Catalog</li>`);
   }
   $("#breadcrumb").innerHTML = crumbs.join("");
 
   $("#result-count").innerHTML = `<strong>${count}</strong> ${count === 1 ? "item" : "items"}`;
   $("#drawer-apply").textContent = `View ${count} ${count === 1 ? "result" : "results"}`;
-  for (const tile of tiles()) {
-    document.querySelector(`[data-tile="${tile.id}"]`).setAttribute("aria-pressed", String(tile.active()));
+  for (const { id } of TILES) {
+    document.querySelector(`[data-tile="${id}"]`).setAttribute("aria-pressed", String(tile_active(id)));
   }
   for (const button of document.querySelectorAll("[data-view]")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === state.view));

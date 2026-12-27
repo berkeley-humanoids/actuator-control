@@ -118,12 +118,19 @@ calibration = {
 - `with_control_frequency()` sets the requested feedback intervals for the
   feedback-1 and feedback-2 streams.
 
-## Actuator catalog site
+## Actuator Database site
 
-`docs/` is a static site for GitHub Pages that helps you choose an actuator. You can
-filter and sort the catalog, plot any two properties against each other, compare up
-to four actuators, and estimate a joint's gear ratio, mass, and size from its torque
-and speed. The data is the actuator catalog of
+`docs/` is a static site for GitHub Pages that helps you choose an actuator:
+
+- `index.html`: actuator types, a selector that estimates gear ratio, mass, and size
+  from torque and speed, and an example of our bench results.
+- `catalog.html`: filter, sort, and plot all actuators.
+- `sysid.html`: the actuators that we tested on our own bench, side by side.
+- `compare.html`: up to four actuators next to each other.
+- `actuator.html`: all values of one actuator.
+- `guide.html`: definitions, trends, and limits of the data.
+
+The data is the actuator catalog of
 [Draft](https://arxiv.org/abs/2609.38405) (MIT license): 183 integrated actuators from
 datasheets. Its license is kept in `docs/data/LICENSE`. Actuators that this library
 can drive (eRob and RobStride) carry a badge.
@@ -144,7 +151,7 @@ uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
 ```
 
 `docs/data/tests.json` holds our own bench results, keyed by actuator id. The compare
-page shows them next to the datasheet values. `docs/data/tests/<id>.json` holds the
+and Sys ID pages show them next to the datasheet values. `docs/data/tests/<id>.json` holds the
 curves for the "In-house testing" section of the actuator page. To add a tested
 actuator, add an entry, a curve file, and a drawing of each load as
 `docs/assets/test-rig/<id>_<load>.png`.
