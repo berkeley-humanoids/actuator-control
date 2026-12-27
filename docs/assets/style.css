@@ -807,11 +807,8 @@ code, pre { font-family: var(--font-mono); font-size: 0.88em; letter-spacing: 0;
 }
 @media (max-width: 734px) { .rig-loads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rig-loads li { display: grid; justify-items: center; font-size: 14px; }
-.rig-loads svg { width: 100%; max-width: 240px; margin-bottom: 8px; }
+.rig-loads img { width: 100%; max-width: 280px; height: auto; margin-bottom: 8px; }
 .rig-loads span { font-size: 13px; color: var(--text-2); }
-.rig-motor { fill: var(--art-mid); }
-.rig-arm { fill: var(--text-2); }
-.rig-weight { fill: var(--cat-qdd); }
 .test-conditions {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px 32px; margin: 0 0 16px;
 }

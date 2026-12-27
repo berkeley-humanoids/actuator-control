@@ -184,14 +184,9 @@ function gain_map(container, points) {
 
 // ── Section ───────────────────────────────────────────────────────────────────
 
-/** Side view of the load arm. The arm and the weights are to scale. */
-function load_diagram_html({ grams: [left, right], used }) {
-  const stack = (x, mass) => Array.from({ length: mass / 200 }, (_, i) =>
-    `<rect class="rig-weight" x="${x - 19}" y="${56 - 24 * (i + 1)}" width="38" height="23" rx="2"/>`).join("");
-  return `<li><svg viewBox="0 0 340 112" role="img" aria-label="Arm with ${left} g and ${right} g at the tips">
-      <rect class="rig-motor" x="147" y="66" width="46" height="44" rx="4"/>
-      <rect class="rig-arm" x="1" y="57" width="338" height="8" rx="4"/>
-      ${stack(20, left)}${stack(320, right)}</svg>
+function load_html(id, { grams: [left, right], used }) {
+  return `<li><img class="art" src="assets/test-rig/${id}_${left}-${right}.png" width="694" height="263"
+      alt="Load arm with ${left} g and ${right} g at the tips">
     <strong>${left}-${right}</strong><span>${used}</span></li>`;
 }
 
@@ -294,7 +289,7 @@ export function testing_html(a) {
           `A 300 mm arm swings known weights. We fit the model on three loads and lock it. Then we mount the fourth
             load.`,
           `Labels are grams on each tip. The fourth load shows if the model also works for a load that it never saw.`)}
-        <ul class="rig-loads">${LOADS.map(load_diagram_html).join("")}</ul>
+        <ul class="rig-loads">${LOADS.map((load) => load_html(a.id, load)).join("")}</ul>
       </div>
       <div class="insight-grid" style="margin-top: 24px">
         <div class="panel">
