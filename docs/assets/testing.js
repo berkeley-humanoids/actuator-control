@@ -351,7 +351,7 @@ export function render_testing(a, curves) {
     const place = () => {
       const nav_bottom = document.querySelector(".local-nav").getBoundingClientRect().bottom;
       const room = help.getBoundingClientRect().top - nav_bottom;
-      help.classList.toggle("is-below", room < help.querySelector(".help-text").offsetHeight);
+      help.classList.toggle("is-below", room < help.querySelector(".help-text").offsetHeight + 10);
     };
     help.addEventListener("pointerenter", place);
     help.addEventListener("focusin", place);
