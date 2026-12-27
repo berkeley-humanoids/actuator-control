@@ -41,7 +41,6 @@ MAX_SHAFT_MOTION = 0.02  # rad, D-axis current makes no torque
 # Position loop
 REQUIRED_FREQUENCIES = (10, 20, 30)  # Hz, natural frequencies that must stay quiet
 MARGIN_FREQUENCIES = (40, 50, 60, 70, 80)  # Hz, show how far away the ringing is
-MAX_KP, MAX_KD = 500.0, 5.0  # MIT command range of the RS00, RS02 and RS05
 CANDIDATES = 4  # fastest current gains to try with the position loop
 PULSES = (0.5, -0.5, 1.5, -1.5, 3.0, -3.0)  # N*m, small pulses alone do not trigger the ringing
 PULSE_TIME = 0.02  # s
@@ -296,7 +295,7 @@ def position_ladder(
     result = {"quiet": 0, "rings": None}
     for frequency in (*REQUIRED_FREQUENCIES, *MARGIN_FREQUENCIES):
         kp, kd = position_gains(motor, frequency)
-        if frequency > highest or kp > MAX_KP or kd > MAX_KD:
+        if frequency > highest or kp > MOTORS[motor].max_kp or kd > MOTORS[motor].max_kd:
             break
         quiet, record = pulse_test(bus, kp, kd, inertia)
         np.savez(folder / f"position_{name}_{frequency}hz.npz", **record, kp=kp, kd=kd, current_gains=asdict(gains))

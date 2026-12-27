@@ -25,7 +25,7 @@ TRAINING_DELAY_STEPS = (0, 1, 2)
 
 # Start value, lower bound, upper bound. The armature starts at the datasheet value.
 PARAMETERS = {
-    "armature": (None, 0.0001, 0.02),  # kg*m^2
+    "armature": (None, 0.0001, 0.04),  # kg*m^2
     "frictionloss": (0.1, 0.0, 1.0),  # N*m
     "damping": (0.01, 0.0, 0.3),  # N*m*s/rad
     "torque_scale": (1.0, 0.5, 1.5),  # delivered / commanded torque

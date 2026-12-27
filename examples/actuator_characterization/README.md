@@ -1,6 +1,6 @@
 # Actuator characterization
 
-Identify the parameters of a RobStride RS00, RS02 or RS05 on a load rig, and check the resulting MuJoCo
+Identify the parameters of a RobStride RS00, RS02, RS05 or RS06 on a load rig, and check the resulting MuJoCo
 model on motion that the fit did not use.
 
 The motor runs its own PD loop, as on the robot. The scripts send position targets at 200 Hz and hold
@@ -62,7 +62,8 @@ uv sync --extra examples
    because the motor measures its current-sensor zeros.
 5. Read the settings back.
 6. Compare the zeros in use with the idle sensor values. A difference above 2 counts causes a torque error
-   that turns with the rotor.
+   that turns with the rotor. The error is about 0.12 N*m per count on the RS06, five times as much as on the
+   RS00.
 
 ## Prepare the rig
 
@@ -110,12 +111,12 @@ gains at the end and never saves the new ones in the motor.
 
 > [!IMPORTANT]
 > A high `kd` can make the motor ring with the tuned gains, even with `kp` at 0. On our bench, the RS00 rang
-> at `kd` 3.5 and the RS05 at 1.5. Before you save the new gains on a robot motor, lower every `kd` on the
-> robot to a tested value. Include the damping at start-up and shutdown.
+> at `kd` 3.5, the RS05 at 1.5 and the RS06 at 20. Before you save the new gains on a robot motor, lower every
+> `kd` on the robot to a tested value. Include the damping at start-up and shutdown.
 
 RobStride does not document the D-axis messages and the oscilloscope. They work with the firmware
-0.0.3.36 of the RS00, 0.2.3.36 of the RS02 and 0.5.0.17 of the RS05. `tune.py` stops with a message if the
-motor does not have them.
+0.0.3.36 of the RS00, 0.2.3.36 of the RS02, 0.5.0.17 of the RS05 and 0.6.0.18 of the RS06. `tune.py` stops
+with a message if the motor does not have them.
 
 > [!WARNING]
 > The motor does not limit the D-axis current. `tune.py` stops the motor above 2.4 times the rated current.

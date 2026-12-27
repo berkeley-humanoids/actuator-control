@@ -26,12 +26,24 @@ class Motor:
     armature: float  # kg*m^2, datasheet
     gain_armature: float  # kg*m^2, turns a natural frequency into kp and kd, as in the training code
     arm_mass: float  # kg, weigh each printed arm
+    max_kp: float = 500.0  # N*m/rad, MIT command range
+    max_kd: float = 5.0  # N*m*s/rad, MIT command range
 
 
 MOTORS = {
     "rs-00": Motor(kp=7.9, kd=0.503, torque_limit=14.0, armature=0.001, gain_armature=0.002, arm_mass=0.0659),
     "rs-02": Motor(kp=16.6, kd=1.06, torque_limit=17.0, armature=0.0042, gain_armature=0.005, arm_mass=0.0753),
     "rs-05": Motor(kp=15.8, kd=0.503, torque_limit=5.5, armature=0.0007, gain_armature=0.001, arm_mass=0.0622),
+    "rs-06": Motor(
+        kp=31.6,
+        kd=2.01,
+        torque_limit=36.0,
+        armature=0.012,
+        gain_armature=0.008,
+        arm_mass=0.0753,  # the RS02 arm
+        max_kp=5000.0,
+        max_kd=100.0,
+    ),
 }
 
 
