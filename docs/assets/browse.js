@@ -209,7 +209,7 @@ function section_html(section) {
   if (section === "status") {
     const count = (filter) => catalog.actuators.filter(filter).length;
     return `<div class="filter-section"><h3>Software and data</h3><ul class="option-list">
-      ${option("checkbox", "tested", "1", "In-house tested", state.tested, count((a) => a.test))}
+      ${option("checkbox", "tested", "1", "Tested in-house", state.tested, count((a) => a.test))}
       ${option("checkbox", "driver", "1", "Works with actuator-control", state.driver, count((a) => a.driver))}
       ${option("checkbox", "cad", "1", "Has a 3D model (STEP)", state.cad, count(has_cad))}
       </ul><ul class="option-list" style="margin-top: 8px">
@@ -397,7 +397,7 @@ function active_chips() {
   }
   if (state.category) chips.push({ label: CATEGORIES[state.category].name, clear: () => { state.category = null; } });
   for (const vendor of state.vendors) chips.push({ label: vendor, clear: () => state.vendors.delete(vendor) });
-  if (state.tested) chips.push({ label: "In-house tested", clear: () => { state.tested = false; } });
+  if (state.tested) chips.push({ label: "Tested in-house", clear: () => { state.tested = false; } });
   if (state.driver) chips.push({ label: "Works with actuator-control", clear: () => { state.driver = false; } });
   if (state.cad) chips.push({ label: "Has a 3D model", clear: () => { state.cad = false; } });
   if (state.status) {
@@ -503,7 +503,7 @@ function render_head(count) {
     title = `${CATEGORIES[state.category].name}.`;
     subtitle = `${CATEGORIES[state.category].reduction} reduction. ${CATEGORIES[state.category].tagline}`;
   } else if (state.tested) {
-    title = "In-house tested.";
+    title = "Tested in-house.";
     subtitle = "Open one to see its bench results.";
   } else if (state.driver) {
     title = "Works with actuator-control.";

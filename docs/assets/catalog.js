@@ -228,7 +228,7 @@ export const TILES = [
     id: category, label: CATEGORIES[category].name, filter: (a) => a.category === category,
     query: `?category=${category}`,
   })),
-  { id: "tested", label: "In-house tested", filter: (a) => a.test, query: "?tested=1" },
+  { id: "tested", label: "Tested in-house", filter: (a) => a.test, query: "?tested=1" },
 ];
 
 export function tiles_html(actuators) {
@@ -438,7 +438,7 @@ export function mount_compare_tray(catalog) {
 
 export function card_html(a) {
   const badges = [
-    a.test ? `<span class="badge badge-tested">In-house tested</span>` : "",
+    a.test ? `<span class="badge badge-tested">Tested in-house</span>` : "",
     a.driver ? `<span class="badge badge-driver">actuator-control</span>` : "",
     a.fitted ? "" : `<span class="badge badge-new">New</span>`,
   ].join("");
