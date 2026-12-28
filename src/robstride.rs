@@ -193,10 +193,19 @@ pub(crate) fn receive(shared: &Shared, frame: &CanFrame) {
     };
     let mut faults = flags(u64::from(extra >> 8), &STATUS_FAULTS);
     match raw_id >> 24 {
-        READ_PARAMETER => joint.reply(
-            Some(u16::from_le_bytes([data[0], data[1]])),
-            Ok(data.to_vec()),
-        ),
+        READ_PARAMETER => {
+            let parameter = u16::from_le_bytes([data[0], data[1]]);
+            // The high byte of the extra field is 0 when the read succeeds.
+            let reply = if extra >> 8 == 0 {
+                Ok(data.to_vec())
+            } else {
+                Err(Error::InvalidValue(format!(
+                    "Robstride actuator {:?} cannot read parameter 0x{parameter:04X}",
+                    joint.name
+                )))
+            };
+            joint.reply(Some(parameter), reply);
+        }
         OPERATION_STATUS => {
             let Ok(limits) = limits(&joint.model) else {
                 return;
@@ -355,6 +364,26 @@ mod tests {
         );
         let faults = bus.get_state("a").unwrap().unwrap().faults;
         assert_eq!(faults, ["uncalibrated", "undervoltage"]);
+    }
+
+    #[test]
+    fn parameter_read_checks_reply_status() {
+        let (bus, device) = connect();
+        let joint = bus.joint("a").unwrap();
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                for status in [0x0000, 0x0100] {
+                    let request = device.read_frame().unwrap();
+                    let id = can_id(READ_PARAMETER, status | 0x0B, HOST_ID);
+                    device.write_frame(&frame(id, request.data())).unwrap();
+                }
+            });
+            let data = 0x1630_0000_0000_0000u64.to_be_bytes();
+            let id = can_id(READ_PARAMETER, HOST_ID.into(), joint.id);
+            let read = || bus.request(joint, Some(0x3016), id, &data);
+            assert_eq!(read().unwrap(), data);
+            assert!(matches!(read(), Err(Error::InvalidValue(_))));
+        });
     }
 
     #[test]

@@ -62,9 +62,9 @@ Vendor-specific members:
 - `SitoBus(channel, actuators, calibration=None, control_frequency=50.0)` sets the period of the
   feedback streams from `control_frequency`.
 
-An unknown actuator name raises `KeyError`. An invalid value or a fault that the actuator reports
-raises `ValueError`. A missing reply raises `TimeoutError`, and a command on a closed bus raises
-`RuntimeError`.
+An unknown actuator name raises `KeyError`. An invalid value, a parameter that a Robstride actuator
+cannot read, or a fault that the actuator reports raises `ValueError`. A missing reply raises
+`TimeoutError`, and a command on a closed bus raises `RuntimeError`.
 
 ## MIT control
 
