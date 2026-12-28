@@ -1,7 +1,8 @@
 # Actuator characterization
 
-Identify the parameters of a RobStride RS00, RS02, RS05 or RS06 on a load rig, and check the resulting MuJoCo
-model on motion that the fit did not use.
+Identify the parameters of a motor on a load rig, and check the resulting MuJoCo model on motion that the fit
+did not use. The scripts support the RobStride RS00, RS02, RS05 and RS06, and the Damiao J4340P and J6248P. The
+text describes the RobStride motors. For the differences, see [Damiao motors](#damiao-motors).
 
 The motor runs its own PD loop, as on the robot. The scripts send position targets at 200 Hz and hold
 each one for a 50 Hz policy step.
@@ -9,6 +10,7 @@ each one for a 50 Hz policy step.
 | File | Purpose |
 |---|---|
 | `rig.py` | Motors, gains, rates, and the mass and inertia of each load |
+| `drives.py` | Settings and current-loop gains of each motor vendor |
 | `tune.py` | Finds the current-loop gains, and the position gains that stay quiet with them |
 | `scope.py` | Records the current loop with the oscilloscope in the motor firmware |
 | `collect.py` | Plays all test signals on one load and records the response |
@@ -169,8 +171,9 @@ stops replying, or if the motion exceeds 1 rad, 10 rad/s, or 70 deg C. It also s
 timeout to 100 ms. Old firmware, such as RS02 0.2.3.9 and RS00 0.0.3.22, accepts this setting without
 acting on it. With such firmware, turn off the motor power if the script or the computer fails.
 
-The printed command period must stay close to 5 ms. If it does not, close other programs and repeat the
-run.
+The printed command period must stay close to 5 ms, and the script must report no more than a few missed
+replies. If not, close other programs and repeat the run. In a simulated J4340P with 5 % missed replies, the
+fitted armature was 13 % too high.
 
 Compare the printed motor settings with those of a motor on the robot. Torque and current limits stay
 in the motor after a power cycle.
@@ -218,3 +221,51 @@ The report gives the position error of each held-out run:
 
 The confidence intervals cover noise only, not effects that the model lacks. Judge the model by the
 held-out error.
+
+## Damiao motors
+
+Use `--motor dm-j4340p` or `--motor dm-j6248p`. These motors have more armature and friction than the RobStride
+motors, so `rig.py` gives them stronger test signals and heavier loads.
+
+> [!IMPORTANT]
+> The motor limits `kd` to 5 N*m*s/rad. At 5 Hz, the training code computes 5.03 for the J4340P and 18.8 for the
+> J6248P. The J6248P therefore runs with about a quarter of the damping that the training code assumes.
+> `rig.py` applies the same limit.
+
+### Set up the motor
+
+1. Set a CAN ID from 1 to 15. The reply holds only the lower four bits of the ID.
+2. Set the CAN bitrate to 1 Mbit/s.
+3. Find the motor from the `examples` folder: `uv run python discover_actuators.py --vendor damiao`.
+4. Turn the shaft slowly with the script `move_damiao.py`, before you mount the arm.
+
+`collect.py` and `tune.py` set MIT mode and a CAN timeout of 100 ms. The motor forgets both at power-off. The
+motor reports its ranges of position, speed and torque, and the driver reads them at the start.
+
+### Tune
+
+Damiao motors measure their own winding and have one setting for the current loop, its bandwidth. `tune.py` does
+not change this setting. It only checks that the position loop stays quiet at 3 Hz and 5 Hz:
+
+```bash
+uv run python tune.py --id 1 --motor dm-j4340p --load 0-0
+uv run python tune.py --id 1 --motor dm-j4340p --load 400-400 --check data/dm-j4340p_tuning/0-0/tune.json
+```
+
+### Collect and fit
+
+```bash
+RUN="--id 1 --motor dm-j4340p --natural-frequency 3 5"
+uv run python collect.py $RUN --load 0-0
+uv run python collect.py $RUN --load 400-400
+uv run python collect.py $RUN --load 600-0
+uv run python collect.py $RUN --load 600-400 --seed 1
+uv run python fit.py data/dm-j4340p/{0-0,400-400,600-0}_multisine_{3,5}hz_0.npz --test data/dm-j4340p/600-400_{multisine,steps}_{3,5}hz_1.npz
+```
+
+The torque pulses are 0.8 N*m on the J4340P and 1.6 N*m on the J6248P. The J6248P plays position targets of half
+the size, which limits the torque on the mount. Both motors stop at 9 rad/s.
+
+The loads separate `torque_scale` from `armature` because their inertia and gravity torque are known. Five 200 g
+weights are enough for the J4340P. The J6248P has four times the armature, so its `torque_scale` is less
+certain. Compare its confidence interval with the one of the J4340P.

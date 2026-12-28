@@ -28,6 +28,11 @@ class Motor:
     arm_mass: float  # kg, weigh each printed arm
     max_kp: float = 500.0  # N*m/rad, MIT command range
     max_kd: float = 5.0  # N*m*s/rad, MIT command range
+    required_frequencies: tuple[int, ...] = (10, 20, 30)  # Hz, natural frequencies that must stay quiet
+    max_speed: float = 10.0  # rad/s, stops the test, must be below the speed range of the feedback
+    amplitude: float = 1.0  # scales the position targets, limits the torque on the mount
+    strength: float = 1.0  # scales the test torques
+    max_friction: float = 1.0  # N*m, bound of the fit
 
 
 MOTORS = {
@@ -44,14 +49,43 @@ MOTORS = {
         max_kp=5000.0,
         max_kd=100.0,
     ),
+    # The training code uses 5 Hz. Its kd is 5.03 for the J4340P and 18.8 for the J6248P, above the motor limit.
+    "dm-j4340p": Motor(
+        kp=39.5,
+        kd=5.0,
+        torque_limit=40.0,
+        armature=0.0315,
+        gain_armature=0.04,
+        arm_mass=0.0633,
+        required_frequencies=(3, 5),
+        max_speed=9.0,
+        strength=2.0,
+        max_friction=5.0,
+    ),
+    "dm-j6248p": Motor(
+        kp=148.0,
+        kd=5.0,
+        torque_limit=97.0,
+        armature=0.124,
+        gain_armature=0.15,
+        arm_mass=0.0638,  # slicer estimate
+        required_frequencies=(3, 5),
+        max_speed=9.0,
+        amplitude=0.5,
+        strength=4.0,
+        max_friction=5.0,
+    ),
 }
 
 
 def position_gains(motor: str, natural_frequency: float) -> tuple[float, float]:
-    """Return kp and kd for a natural frequency in Hz, as the training code computes them."""
+    """Return kp and kd for a natural frequency in Hz, as the training code computes them.
+
+    The motor clamps kd to its limit.
+    """
     omega = 2 * math.pi * natural_frequency
     inertia = MOTORS[motor].gain_armature
-    return inertia * omega**2, 2 * DAMPING_RATIO * inertia * omega
+    return inertia * omega**2, min(2 * DAMPING_RATIO * inertia * omega, MOTORS[motor].max_kd)
 
 
 @dataclass(frozen=True)
@@ -93,6 +127,9 @@ LOADS = {
     "400-0": Load(2, 0, 6.0),
     "200-200": Load(1, 1, 9.0),
     "400-200": Load(2, 1, 6.0),
+    "400-400": Load(2, 2, 6.0),
+    "600-0": Load(3, 0, 5.0),
+    "600-400": Load(3, 2, 5.0),
 }
 
 

@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import mujoco
 import numpy as np
 from mujoco import sysid
-from rig import COMMAND_FREQUENCY, GRAVITY, MOTORS, mounted_load
+from rig import COMMAND_FREQUENCY, GRAVITY, MOTORS, Motor, mounted_load
 
 # The fitted armature depends on the integrator, timestep and delay. "physical" approximates the
 # continuous motor loop. "training" matches MuJoCo's position actuator as mjlab steps it.
@@ -23,14 +23,18 @@ SIMULATIONS = {
 }
 TRAINING_DELAY_STEPS = (0, 1, 2)
 
-# Start value, lower bound, upper bound. The armature starts at the datasheet value.
-PARAMETERS = {
-    "armature": (None, 0.0001, 0.04),  # kg*m^2
-    "frictionloss": (0.1, 0.0, 1.0),  # N*m
-    "damping": (0.01, 0.0, 0.3),  # N*m*s/rad
-    "torque_scale": (1.0, 0.5, 1.5),  # delivered / commanded torque
-    "delay": (0.005, 0.0, 0.012),  # s, command sent to response received
-}
+PARAMETERS = ("armature", "frictionloss", "damping", "torque_scale", "delay")
+
+
+def parameter_bounds(motor: Motor) -> dict[str, tuple[float, float, float]]:
+    """Return the start value, lower bound and upper bound of each parameter."""
+    return {
+        "armature": (motor.armature, 0.0001, max(0.04, 3 * motor.armature)),  # kg*m^2
+        "frictionloss": (0.1, 0.0, motor.max_friction),  # N*m
+        "damping": (0.01, 0.0, 0.3 * motor.max_friction),  # N*m*s/rad
+        "torque_scale": (1.0, 0.5, 1.5),  # delivered / commanded torque
+        "delay": (0.005, 0.0, 0.012),  # s, command sent to response received
+    }
 
 
 def load_run(path: Path) -> dict:
@@ -161,12 +165,13 @@ if __name__ == "__main__":
     motors = {run["motor"] for run in train + test}
     if len(motors) > 1:
         parser.error(f"the recordings are from different motors: {', '.join(sorted(motors))}")
-    if len({(float(run["motor_current_kp"]), float(run["motor_current_ki"])) for run in train + test}) > 1:
+    gains = ("motor_current_kp", "motor_current_ki", "motor_current_bandwidth")
+    if len({tuple(float(run[name]) for name in gains if name in run) for run in train + test}) > 1:
         parser.error("the recordings use different current gains, so fit each set separately")
 
     initial = sysid.ParameterDict()
-    for name, (start, low, high) in PARAMETERS.items():
-        initial.add(sysid.Parameter(name, MOTORS[train[0]["motor"]].armature if start is None else start, low, high))
+    for name, (start, low, high) in parameter_bounds(MOTORS[train[0]["motor"]]).items():
+        initial.add(sysid.Parameter(name, start, low, high))
     # Motor position at which the arm hangs straight down. Friction lets the arm rest off-center.
     hanging = [float(run["start_position"]) for run in train if run["load"].center_of_mass]
     angle = hanging[0] if hanging else 0.0
