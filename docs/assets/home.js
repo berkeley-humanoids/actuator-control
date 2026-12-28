@@ -180,7 +180,7 @@ async function render_example(catalog) {
         <a class="link-arrow" href="${actuator_url(a)}#testing">See all results of this motor</a></div>
     </div>
     ${headline_tiles_html(a)}
-    <div class="insight-grid" style="margin-top: 24px">${held_out_panel_html()}${step_panel_html(a.test)}</div>
+    <div class="insight-grid" style="margin-top: 24px">${held_out_panel_html(a.test)}${step_panel_html(a.test)}</div>
     <p class="view-all"><a class="button button-large" href="sysid.html">View All Tests</a></p>`;
   render_held_out(curves);
   render_step_response(a.test, curves);

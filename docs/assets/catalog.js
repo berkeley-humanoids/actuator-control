@@ -50,13 +50,13 @@ export const METRICS = [
 export const TEST_METRICS = [
   {
     id: "test_current_rise", label: "Current rise time, tuned gains", unit: "ms",
-    value: (a) => a.test?.tuned.rise_ms ?? null, better: "low",
+    value: (a) => a.test?.tuned?.rise_ms ?? null, better: "low",
     // The oscilloscope samples too slowly to show the exact value.
     bound: () => "≤",
   },
   {
     id: "test_current_rise_factory", label: "Current rise time, factory default gains", unit: "ms",
-    value: (a) => a.test?.factory.rise_ms ?? null, better: "low",
+    value: (a) => a.test?.factory?.rise_ms ?? null, better: "low",
   },
   {
     id: "test_natural_frequency", label: "Highest quiet natural frequency", unit: "Hz",

@@ -44,7 +44,7 @@
         <h2 class="section-title">Results side by side.</h2>
         <p class="section-lede">The current loop, the position loop, and the fitted model of each tested actuator.</p>
         <div class="fit-grid" id="result-grid"></div>
-        <p class="view-all"><a class="button button-secondary button-large" id="compare-tested">Compare all values</a></p>
+        <p class="view-all"><a class="button button-secondary button-large" id="compare-tested">Compare four side by side</a></p>
       </div>
     </section>
 
@@ -55,7 +55,7 @@
         <ol class="term-grid steps">
           <li class="term"><h3>Mount</h3><p>The motor swings a 300 mm arm with known weights on its tips.</p></li>
           <li class="term"><h3>Tune the current loop</h3><p>On the D axis, which makes no torque, we raise the bandwidth
-            until the overshoot passes 15% or the noise rises by half.</p></li>
+            until the overshoot passes 15% or the noise rises by half. Damiao motors keep their stored bandwidth.</p></li>
           <li class="term"><h3>Tune the position loop</h3><p>We raise kP and kD under short torque pulses until the motor
             rings, reaches its highest gain, or reaches 80 Hz.</p></li>
           <li class="term"><h3>Record</h3><p>The motor follows steps and multisines at two natural frequencies, on three

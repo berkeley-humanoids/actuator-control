@@ -20,6 +20,13 @@
       "filter": 0.53,
       "rise_ms": 0.4
     },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
     "quiet_natural_frequency_hz": 40,
     "quiet_torque_noise_nm": 0.06,
     "ringing_natural_frequency_hz": 50,
@@ -76,6 +83,13 @@
       "filter": 0.53,
       "rise_ms": 0.2
     },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
     "quiet_natural_frequency_hz": 50,
     "quiet_torque_noise_nm": 0.1,
     "ringing_natural_frequency_hz": 60,
@@ -131,6 +145,13 @@
       "filter": 0.53,
       "rise_ms": 0.3
     },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
     "quiet_natural_frequency_hz": 30,
     "quiet_torque_noise_nm": 0.4,
     "ringing_natural_frequency_hz": null,
@@ -186,6 +207,13 @@
       "filter": 0.314,
       "rise_ms": 0.4
     },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
     "quiet_natural_frequency_hz": 80,
     "quiet_torque_noise_nm": 1.0,
     "ringing_natural_frequency_hz": null,
@@ -218,6 +246,56 @@
     "repeatability_mrad": [
       0.2,
       0.5
+    ]
+  },
+  "dm-j4340p-2ec-v1-1": {
+    "date": "2026-12-27",
+    "sample": "1 unit",
+    "firmware": "8117, hardware V004",
+    "supply_v": 47.5,
+    "max_temperature_c": 30,
+    "resistance_ohm": 0.64,
+    "inductance_mh": 0.23,
+    "current_bandwidth_hz": 1000,
+    "loads": [
+      "0-0",
+      "400-400",
+      "600-0",
+      "600-400"
+    ],
+    "max_pulse_nm": 6,
+    "quiet_natural_frequency_hz": 5,
+    "quiet_torque_noise_nm": 0.07,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 5,
+      "tuned_rings": null
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.057266,
+        "friction_nm": 0.354,
+        "damping_nms": 0.1487,
+        "torque_scale": 0.91,
+        "delay_ms": 1.8
+      },
+      "training": {
+        "armature_kgm2": 0.065816,
+        "friction_nm": 0.377,
+        "damping_nms": 0.2452,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "model_note": "The armature of this motor is less certain than its friction. Fits with other delays or torque scales give 0.041 to 0.066 kg·m² with similar errors.",
+    "held_out_error_mrad": {
+      "detailed": 1.31,
+      "training": 1.66,
+      "datasheet": 13.0
+    },
+    "repeatability_mrad": [
+      0.2,
+      0.7
     ]
   }
 }

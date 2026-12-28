@@ -6,12 +6,6 @@ import { escape_html, format_number } from "./catalog.js";
 import { panel_title_html } from "./panel.js";
 
 const MARGIN = { top: 26, right: 16, bottom: 42, left: 50 };
-export const LOADS = [
-  { grams: [0, 0], used: "Fit" },
-  { grams: [200, 200], used: "Fit" },
-  { grams: [400, 0], used: "Fit" },
-  { grams: [400, 200], used: "Check only" },
-];
 const MAX_NATURAL_FREQUENCY_HZ = 80; // the last value that the tuning script tries
 const ACCENT = "var(--cat-qdd)";
 const CONTEXT = "var(--text-3)";
@@ -129,7 +123,7 @@ export function bar_chart(container, { rows, max, limit, label }) {
   const bar = 14;
   const gap = 3;
   const row_height = rows[0].bars.length * (bar + gap) + 14;
-  const left = 104;
+  const left = Math.max(104, 12 + 7 * Math.max(...rows.map((row) => row.label.length)));
   const right = 48;
   const height = rows.length * row_height + (limit ? 22 : 0);
   redraw_on_resize(container, (width) => {
@@ -201,10 +195,15 @@ function gain_map(container, points) {
 
 // ── Section ───────────────────────────────────────────────────────────────────
 
-export function load_html(id, { grams: [left, right], used }) {
-  return `<li><img class="art" src="assets/test-rig/${id}_${left}-${right}.png"
-      alt="Load arm with ${left} g and ${right} g at the tips">
-    <strong>${left}-${right}</strong><span>${used}</span></li>`;
+/** Drawings of the loads. The last load is the one that the fit did not use. */
+export function loads_html(a) {
+  const { loads } = a.test;
+  return `<ul class="rig-loads">${loads.map((load, i) => {
+    const [left, right] = load.split("-");
+    return `<li><img class="art" src="assets/test-rig/${a.id}_${load}.png"
+        alt="Load arm with ${left} g and ${right} g at the tips">
+      <strong>${load}</strong><span>${i < loads.length - 1 ? "Fit" : "Check only"}</span></li>`;
+  }).join("")}</ul>`;
 }
 
 export function legend_html(items) {
@@ -217,11 +216,13 @@ function tile_html(label, value, unit, note) {
     <p class="note">${note}</p></li>`;
 }
 
-function kd_callout_html({ factory_quiet, tuned_quiet, empty_arm_quiet, tuned_rings, recommended }) {
+function kd_callout_html(t) {
+  const { factory_quiet, tuned_quiet, empty_arm_quiet, tuned_rings, recommended } = t.kd_limit;
   if (tuned_rings == null) {
+    const empty_arm = empty_arm_quiet ? ` We tested the empty arm only up to kD ${empty_arm_quiet}.` : "";
     return `<div class="callout test-caution"><h3>This motor did not ring.</h3>
-      <p>With the tuned current gains and the 400-200 load, it stays quiet up to kD ${tuned_quiet}, the highest value
-        that it accepts. We tested the empty arm only up to kD ${empty_arm_quiet}.</p></div>`;
+      <p>With ${t.tuned ? "the tuned current gains and " : ""}the ${t.loads.at(-1)} load, it stays quiet up to
+        kD ${tuned_quiet}, the highest value that it accepts.${empty_arm}</p></div>`;
   }
   const factory = factory_quiet ? `With the factory default gains, the motor stays quiet at kD ${factory_quiet}. ` : "";
   return `<div class="callout test-caution"><h3>Lower kD before you use the tuned current gains.</h3>
@@ -247,8 +248,11 @@ export function headline_tiles_html(a) {
   const change = Math.round((detailed.armature_kgm2 / datasheet - 1) * 100);
   const ringing_hz = t.ringing_natural_frequency_hz;
   return `<ul class="stat-tiles">
-    ${tile_html("Current rise time, tuned", `≤${t.tuned.rise_ms}`, "ms",
-      `${t.factory.rise_ms} ms with the factory default gains. Time to 90% of a current step.`)}
+    ${t.tuned
+      ? tile_html("Current rise time, tuned", `≤${t.tuned.rise_ms}`, "ms",
+        `${t.factory.rise_ms} ms with the factory default gains. Time to 90% of a current step.`)
+      : tile_html("Friction loss", format_number(detailed.friction_nm), "N·m",
+        "Friction of the motor and its gearbox at the output, from the 1 ms model.")}
     ${tile_html("Highest quiet natural frequency", `${ringing_hz ? "" : "≥"}${t.quiet_natural_frequency_hz}`, "Hz",
       quiet_note(t))}
     ${tile_html("Reflected inertia (armature)", format_number(detailed.armature_kgm2 * 1e4), "kg·cm²",
@@ -282,11 +286,11 @@ export function render_step_response(t, curves) {
   });
 }
 
-export function held_out_panel_html() {
+export function held_out_panel_html(t) {
   return `<div class="panel">
     ${panel_title_html("Prediction against the motor",
-      `The motor and the locked model follow the same target with the fourth load, 400-200. The fit did not
-        use this load or these signals.`,
+      `The motor and the locked model follow the same target with the fourth load, ${t.loads.at(-1)}. The
+        fit did not use this load or these signals.`,
       `The dashed line must lie on the measured line. The distance to the target is normal, because these gains
         are soft.`)}
     <div class="segmented test-signals" role="group" aria-label="Test signal"></div>
@@ -334,6 +338,18 @@ export function testing_html(a) {
   const { detailed, training } = t.model;
   const datasheet = a.reflected_inertia_kgcm2 * 1e-4;
   const ringing_hz = t.ringing_natural_frequency_hz;
+  const conditions = [
+    ["Sample", t.sample],
+    ["Date", t.date],
+    ["Firmware", t.firmware],
+    ["Supply", `${t.supply_v} V`],
+    ["Motor temperature", `${t.max_temperature_c} °C or less`],
+    [`Winding, ${t.tuned ? "fitted" : "measured by the motor"}`, `${t.resistance_ohm} Ω, ${t.inductance_mh} mH`],
+    ...(t.tuned ? [
+      ["Factory default current gains", `kp ${t.factory.kp}, ki ${t.factory.ki}, filter ${t.factory.filter}`],
+      ["Tuned current gains", `kp ${t.tuned.kp}, ki ${t.tuned.ki}, filter ${t.tuned.filter}`],
+    ] : [["Current-loop bandwidth", `${t.current_bandwidth_hz} Hz, as stored in the motor`]]),
+  ];
   const model_rows = [
     ["Armature (kg·m²)", datasheet.toFixed(5), detailed.armature_kgm2.toFixed(5), training.armature_kgm2.toFixed(5)],
     ["Friction loss (N·m)", "—", detailed.friction_nm, training.friction_nm],
@@ -349,7 +365,7 @@ export function testing_html(a) {
 
       ${headline_tiles_html(a)}
 
-      <h3 class="test-title">Current loop</h3>
+      ${t.tuned ? `<h3 class="test-title">Current loop</h3>
       <div class="insight-grid">
         ${step_panel_html(t)}
         <div class="panel">
@@ -360,15 +376,15 @@ export function testing_html(a) {
               Orange is too fast.`)}
           <div class="chart" id="test-overshoot"></div>
         </div>
-      </div>
+      </div>` : ""}
 
       <h3 class="test-title">Position loop</h3>
       <div class="insight-grid">
         <div class="panel">
           ${panel_title_html("Which gains stay quiet",
-            `With the tuned current gains, the motor holds its position while we apply short torque pulses of up to 3
-              N·m. We raise kP and kD until it rings, kD reaches the highest value that it accepts, or the natural
-              frequency reaches ${MAX_NATURAL_FREQUENCY_HZ} Hz.`,
+            `${t.tuned ? "With the tuned current gains, the" : "The"} motor holds its position while we apply short
+              torque pulses of up to ${t.max_pulse_nm} N·m. We raise kP and kD until it rings, kD reaches the highest
+              value that it accepts, or the natural frequency reaches ${MAX_NATURAL_FREQUENCY_HZ} Hz.`,
             `Use gains near the blue dots and stay away from the crosses. Labels show the natural frequency that the
               gains give.`)}
           <ul class="legend"><li><svg width="14" height="14"><circle class="mark-quiet" cx="7" cy="7" r="5.5"/></svg>
@@ -388,7 +404,7 @@ export function testing_html(a) {
             <div class="chart" id="test-pulse-rings"></div>` : ""}
         </div>
       </div>
-      ${kd_callout_html(t.kd_limit)}
+      ${kd_callout_html(t)}
 
       <h3 class="test-title">System identification</h3>
       <div class="panel">
@@ -397,10 +413,10 @@ export function testing_html(a) {
             load.`,
           `Labels are grams on each tip. The fourth load shows whether the model also works for a load that the fit did
             not use.`)}
-        <ul class="rig-loads">${LOADS.map((load) => load_html(a.id, load)).join("")}</ul>
+        ${loads_html(a)}
       </div>
       <div class="insight-grid" style="margin-top: 24px">
-        ${held_out_panel_html()}
+        ${held_out_panel_html(t)}
         <div class="panel">
           ${panel_title_html("Prediction error",
             `RMS difference between the predicted and the measured position on the fourth load, in mrad.`,
@@ -416,31 +432,24 @@ export function testing_html(a) {
         <tbody>${model_rows.map((row) => `<tr>${row.map((v) => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
       <p class="chart-note">Use the 1 ms values to describe the motor. The 5 ms values also absorb the error of the
-        longer time step, so use them only in a simulation with that step.</p>
+        longer time step, so use them only in a simulation with that step.${t.model_note ? ` ${t.model_note}` : ""}</p>
 
       <h3 class="test-title">How we tested</h3>
       <dl class="test-conditions">
-        <div><dt>Sample</dt><dd>${t.sample}</dd></div>
-        <div><dt>Date</dt><dd>${t.date}</dd></div>
-        <div><dt>Firmware</dt><dd>${t.firmware}</dd></div>
-        <div><dt>Supply</dt><dd>${t.supply_v} V</dd></div>
-        <div><dt>Motor temperature</dt><dd>${t.max_temperature_c} °C or less</dd></div>
-        <div><dt>Winding, fitted</dt><dd>${t.resistance_ohm} Ω, ${t.inductance_mh} mH</dd></div>
-        <div><dt>Factory default current gains</dt>
-          <dd>kp ${t.factory.kp}, ki ${t.factory.ki}, filter ${t.factory.filter}</dd></div>
-        <div><dt>Tuned current gains</dt><dd>kp ${t.tuned.kp}, ki ${t.tuned.ki}, filter ${t.tuned.filter}</dd></div>
+        ${conditions.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}
       </dl>
-      <p class="chart-note">We did not test a second unit, a hot motor, long runs, or the tuned gains on a robot.
-        The current steps use the D axis, which makes no torque. The motor reports its current every 0.4 ms, so a short
-        peak can be higher than the chart shows.</p>
+      ${t.tuned ? `<p class="chart-note">We did not test a second unit, a hot motor, long runs, or the tuned gains on a
+        robot. The current steps use the D axis, which makes no torque. The motor reports its current every 0.4 ms, so a
+        short peak can be higher than the chart shows.</p>
       <details class="test-data"><summary>Current-loop values</summary>
-        <div class="table-wrap" id="test-ladder"></div></details>
+        <div class="table-wrap" id="test-ladder"></div></details>`
+      : `<p class="chart-note">We did not test a second unit, a hot motor, long runs, or the motor on a robot. We did
+        not measure or tune its current loop.</p>`}
     </div>
   </section>`;
 }
 
-export function render_testing(a, curves) {
-  const t = a.test;
+function render_current_loop(t, curves) {
   render_step_response(t, curves);
 
   bar_chart(document.querySelector("#test-overshoot"), {
@@ -453,6 +462,17 @@ export function render_testing(a, curves) {
     })),
     max: 30, limit: { value: 15, text: "Limit 15%" }, label: "Current overshoot for each bandwidth",
   });
+
+  document.querySelector("#test-ladder").innerHTML = `<table class="spec-table"><thead><tr><th>Bandwidth (Hz)</th>
+    <th>kp</th><th>ki</th><th>Filter</th><th>90% rise (ms)</th><th>Overshoot</th>
+    <th>Noise against 50 Hz</th></tr></thead>
+    <tbody>${curves.current_ladder.map((r) => `<tr><td>${r.bandwidth_hz}</td><td>${r.kp}</td><td>${r.ki}</td>
+      <td>${r.filter}</td><td>${r.rise_ms.toFixed(1)}</td><td>${Math.round(r.overshoot * 100)}%</td>
+      <td>${r.noise_ratio.toFixed(2)}×</td></tr>`).join("")}</tbody></table>`;
+}
+
+export function render_testing(a, curves) {
+  if (a.test.tuned) render_current_loop(a.test, curves);
 
   gain_map(document.querySelector("#test-gain-map"), curves.position_points);
 
@@ -477,13 +497,7 @@ export function render_testing(a, curves) {
         name: m.name, value: run.error_mrad[m.id], text: run.error_mrad[m.id].toFixed(1), color: m.color,
       })),
     })),
-    max: 14, label: "Prediction error for each test signal and model",
+    max: Math.max(14, ...curves.held_out.flatMap((run) => Object.values(run.error_mrad))),
+    label: "Prediction error for each test signal and model",
   });
-
-  document.querySelector("#test-ladder").innerHTML = `<table class="spec-table"><thead><tr><th>Bandwidth (Hz)</th>
-    <th>kp</th><th>ki</th><th>Filter</th><th>90% rise (ms)</th><th>Overshoot</th>
-    <th>Noise against 50 Hz</th></tr></thead>
-    <tbody>${curves.current_ladder.map((r) => `<tr><td>${r.bandwidth_hz}</td><td>${r.kp}</td><td>${r.ki}</td>
-      <td>${r.filter}</td><td>${r.rise_ms.toFixed(1)}</td><td>${Math.round(r.overshoot * 100)}%</td>
-      <td>${r.noise_ratio.toFixed(2)}×</td></tr>`).join("")}</tbody></table>`;
 }

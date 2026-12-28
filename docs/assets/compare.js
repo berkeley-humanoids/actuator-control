@@ -76,7 +76,8 @@ function cell_html(metric_id, a, row_values, column_class, can_rank) {
   const metric = METRIC[metric_id];
   const value = metric.value(a);
   if (value == null) {
-    const reason = TEST_METRICS.includes(metric) ? "Not tested yet" : "Not published";
+    const untested = a.test ? "Not measured" : "Not tested yet";
+    const reason = TEST_METRICS.includes(metric) ? untested : "Not published";
     return `<div class="compare-cell ${column_class}"><span class="empty">${reason}</span></div>`;
   }
   const known = row_values.filter((v) => v != null);

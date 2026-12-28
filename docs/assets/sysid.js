@@ -1,10 +1,10 @@
 // System Identification page: the tested actuators, their results side by side, and the test procedure.
 
 import {
-  actuator_url, escape_html, format_number, load_catalog, mount_compare_badge, show_load_error, thumbnail_html,
+  COMPARE_LIMIT, actuator_url, escape_html, format_number, load_catalog, mount_compare_badge, show_load_error, thumbnail_html,
 } from "./catalog.js";
 import { bind_help_placement, panel_title_html } from "./panel.js";
-import { LOADS, MODELS, bar_chart, legend_html, load_html } from "./testing.js";
+import { MODELS, bar_chart, legend_html, loads_html } from "./testing.js";
 
 const TUNED = { name: "Tuned", color: "var(--cat-qdd)" };
 const FACTORY = { name: "Factory default", color: "var(--text-3)" };
@@ -18,10 +18,11 @@ const quiet_text = ({ ringing_natural_frequency_hz: ringing, quiet_natural_frequ
 
 const CHARTS = [
   {
-    id: "rise", title: "Current rise time", legend: [TUNED, FACTORY],
+    id: "rise", title: "Current rise time", legend: [TUNED, FACTORY], includes: ({ test }) => test.tuned,
     method: "Time to 90% of a current step on the D axis, with our tuned gains and with the factory default gains.",
     reading: `Shorter bars are better. With the factory default gains, the torque arrives 10 to 80 ms late. The
-      tuned values are upper limits, because the motor reports its current too slowly to show the exact time.`,
+      tuned values are upper limits, because the motor reports its current too slowly to show the exact time. We
+      did not measure the current loop of the Damiao motors.`,
     bars: ({ test }) => [
       { ...TUNED, value: test.tuned.rise_ms, text: `≤${test.tuned.rise_ms} ms` },
       { ...FACTORY, value: test.factory.rise_ms, text: `${test.factory.rise_ms} ms` },
@@ -39,9 +40,10 @@ const CHARTS = [
   },
   {
     id: "quiet", title: "Highest quiet natural frequency",
-    method: "With the tuned current gains, we raise kP and kD under short torque pulses until the motor rings.",
-    reading: `Longer bars are better: the joint can be stiffer without ringing. A value with ≥ belongs to a motor that
-      did not ring, so its real limit can be higher.`,
+    method: `We raise kP and kD under short torque pulses until the motor rings, reaches its highest gain, or reaches
+      80 Hz. RobStride motors use the tuned current gains.`,
+    reading: `Longer bars are better, because the joint can be stiffer without ringing. A value with ≥ belongs to a
+      motor that did not ring. The Damiao motors accept only kD 5 or less, which ends the test early.`,
     bars: ({ test }) => [{ ...TUNED, value: test.quiet_natural_frequency_hz, text: quiet_text(test) }],
   },
   {
@@ -60,7 +62,7 @@ function card(a) {
   const { test } = a;
   const { detailed } = test.model;
   const stats = [
-    ["Current rise time, tuned", `≤${test.tuned.rise_ms} ms`],
+    ...(test.tuned ? [["Current rise time, tuned", `≤${test.tuned.rise_ms} ms`]] : []),
     ["Highest quiet natural frequency", quiet_text(test)],
     ["Reflected inertia (armature)", `${format_number(armature_kgcm2(a))} kg·cm²`],
     ["Friction loss", `${format_number(detailed.friction_nm)} N·m`],
@@ -80,14 +82,15 @@ function card(a) {
 function render(catalog) {
   const tested = catalog.actuators.filter((a) => a.test).sort((a, b) => a.peak_torque_nm - b.peak_torque_nm);
   document.querySelector("#tested-grid").innerHTML = tested.map(card).join("");
-  document.querySelector("#compare-tested").href = `compare.html?ids=${tested.map((a) => a.id).join(",")}`;
+  const compared = tested.slice(0, COMPARE_LIMIT).map((a) => a.id);
+  document.querySelector("#compare-tested").href = `compare.html?ids=${compared.join(",")}`;
 
   document.querySelector("#result-grid").innerHTML = CHARTS.map((chart) => `<div class="panel">
     ${panel_title_html(chart.title, chart.method, chart.reading)}
     ${chart.legend ? legend_html(chart.legend) : ""}
     <div class="chart" id="result-${chart.id}"></div></div>`).join("");
-  for (const { id, title, bars } of CHARTS) {
-    const rows = tested.map((a) => ({ label: escape_html(a.name), bars: bars(a) }));
+  for (const { id, title, bars, includes = () => true } of CHARTS) {
+    const rows = tested.filter(includes).map((a) => ({ label: escape_html(a.name), bars: bars(a) }));
     const max = Math.max(...rows.flatMap((row) => row.bars.map((bar) => bar.value)));
     bar_chart(document.querySelector(`#result-${id}`), { rows, max, label: `${title} of each tested actuator` });
   }
@@ -96,8 +99,8 @@ function render(catalog) {
   document.querySelector("#load-panel").innerHTML = `${panel_title_html("Load arm",
     "A 300 mm arm swings known weights. We fit the model on three loads and lock it. Then we mount the fourth load.",
     `Labels are grams on each tip. The fourth load shows whether the model also works for a load that the fit did not
-      use.`)}
-    <ul class="rig-loads">${LOADS.map((load) => load_html(example.id, load)).join("")}</ul>`;
+      use. Motors with more reflected inertia get heavier loads.`)}
+    ${loads_html(example)}`;
 }
 
 try {
