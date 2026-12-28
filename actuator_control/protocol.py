@@ -30,12 +30,14 @@ class _ProtocolRegistry(dict[str, ActuatorProtocol]):
         if self._loaded:
             return
 
+        from .damiao.protocol import DAMIAO_PROTOCOL
         from .erob.protocol import EROB_PROTOCOL
         from .robstride.protocol import ROBSTRIDE_PROTOCOL
         from .sito.protocol import SITO_PROTOCOL
 
         self.update(
             {
+                DAMIAO_PROTOCOL.name: DAMIAO_PROTOCOL,
                 EROB_PROTOCOL.name: EROB_PROTOCOL,
                 ROBSTRIDE_PROTOCOL.name: ROBSTRIDE_PROTOCOL,
                 SITO_PROTOCOL.name: SITO_PROTOCOL,

@@ -1,4 +1,4 @@
-//! Rust CAN actuator control for eRob, Robstride, and Sito actuators.
+//! Rust CAN actuator control for eRob, Robstride, Damiao, and Sito actuators.
 //!
 //! The crate follows the same broad shape as `rustypot`: explicit low-level
 //! protocol modules plus high-level controller types that own the bus-facing
@@ -7,6 +7,7 @@
 pub mod core;
 pub mod protocol;
 
+mod damiao;
 mod erob;
 mod python;
 mod robstride;
@@ -18,6 +19,7 @@ pub use core::{
     Actuator, ActuatorError, ActuatorState, CachedActuatorState, Calibration, ParameterValue,
     Result,
 };
+pub use damiao::DamiaoBus;
 pub use erob::ErobBus;
 pub use protocol::robstride::{
     CommunicationType as RobstrideCommunicationType, ParameterType as RobstrideParameterType,

@@ -7,8 +7,8 @@ use pyo3::types::{PyModule, PyType};
 
 use crate::protocol::robstride;
 use crate::{
-    Actuator, ActuatorError, ActuatorState, Calibration, ErobBus, ParameterValue, Result,
-    RobstrideBus, SitoBus,
+    Actuator, ActuatorError, ActuatorState, Calibration, DamiaoBus, ErobBus, ParameterValue,
+    Result, RobstrideBus, SitoBus,
 };
 
 #[derive(FromPyObject)]
@@ -37,6 +37,12 @@ pub struct PyErobBus {
 #[pyclass(unsendable, module = "actuator_control._rust", name = "_RobstrideBus")]
 pub struct PyRobstrideBus {
     inner: RobstrideBus,
+}
+
+/// Python binding for the Damiao CAN backend.
+#[pyclass(unsendable, module = "actuator_control._rust", name = "_DamiaoBus")]
+pub struct PyDamiaoBus {
+    inner: DamiaoBus,
 }
 
 /// Python binding for the Sito CAN backend.
@@ -311,6 +317,143 @@ impl PyRobstrideBus {
 }
 
 #[pymethods]
+impl PyDamiaoBus {
+    #[new]
+    #[pyo3(signature = (channel, actuators, calibration=None, bitrate=1_000_000))]
+    /// Create a Damiao backend instance.
+    ///
+    /// Args:
+    ///     channel: CAN interface name.
+    ///     actuators: Actuator metadata keyed by actuator name.
+    ///     calibration: Optional per-actuator calibration mapping.
+    ///     bitrate: CAN bitrate in bits per second.
+    fn new(
+        channel: String,
+        actuators: HashMap<String, PyActuatorInput>,
+        calibration: Option<HashMap<String, PyCalibrationInput>>,
+        bitrate: u32,
+    ) -> PyResult<Self> {
+        let mut inner = DamiaoBus::new(channel, convert_actuators(actuators)).map_err(map_error)?;
+        inner = inner.with_bitrate(bitrate);
+        inner = inner.with_calibrations(convert_calibrations(calibration)?);
+        Ok(Self { inner })
+    }
+
+    /// Open the CAN backend and start receiving frames.
+    fn connect(&mut self) -> PyResult<()> {
+        self.inner.connect().map_err(map_error)
+    }
+
+    #[pyo3(signature = (disable_torque=true))]
+    /// Disconnect the backend.
+    ///
+    /// Args:
+    ///     disable_torque: Whether to disable actuators before closing.
+    fn disconnect(&mut self, disable_torque: bool) -> PyResult<()> {
+        self.inner.disconnect(disable_torque).map_err(map_error)
+    }
+
+    /// Enable one actuator by logical name.
+    fn enable(&self, actuator: &str) -> PyResult<()> {
+        self.inner.enable(actuator).map_err(map_error)
+    }
+
+    /// Disable one actuator by logical name.
+    fn disable(&self, actuator: &str) -> PyResult<()> {
+        self.inner.disable(actuator).map_err(map_error)
+    }
+
+    /// Read one Damiao register.
+    fn read(&self, py: Python<'_>, actuator: &str, register: u8) -> PyResult<PyObject> {
+        match self.inner.read(actuator, register).map_err(map_error)? {
+            ParameterValue::Integer(value) => Ok(value.into_py(py)),
+            ParameterValue::Float(value) => Ok(value.into_py(py)),
+        }
+    }
+
+    /// Write one integer Damiao register.
+    fn write_integer(&self, actuator: &str, register: u8, value: i64) -> PyResult<()> {
+        self.inner
+            .write(actuator, register, ParameterValue::Integer(value))
+            .map_err(map_error)
+    }
+
+    /// Write one floating-point Damiao register.
+    fn write_float(&self, actuator: &str, register: u8, value: f32) -> PyResult<()> {
+        self.inner
+            .write(actuator, register, ParameterValue::Float(value))
+            .map_err(map_error)
+    }
+
+    #[pyo3(signature = (actuator, position, kp, kd, velocity=0.0, torque=0.0))]
+    /// Send one MIT control command.
+    ///
+    /// Args:
+    ///     actuator: Logical actuator name.
+    ///     position: Target output position in radians.
+    ///     kp: Proportional gain in MIT units.
+    ///     kd: Derivative gain in MIT units.
+    ///     velocity: Target output velocity in radians per second.
+    ///     torque: Feedforward output torque in newton-meters.
+    fn write_mit_control(
+        &self,
+        actuator: &str,
+        position: f64,
+        kp: f64,
+        kd: f64,
+        velocity: f64,
+        torque: f64,
+    ) -> PyResult<()> {
+        self.inner
+            .write_mit_control(actuator, position, kp, kd, velocity, torque)
+            .map_err(map_error)
+    }
+
+    /// Return the last cached actuator state tuple.
+    fn read_state(&self, actuator: &str) -> PyResult<Option<(f64, f64, f64, f64, Vec<String>)>> {
+        state_to_tuple(self.inner.read_state(actuator))
+    }
+
+    /// Return the number of transmitted CAN frames.
+    fn read_tx_counter(&self) -> u64 {
+        self.inner.tx_counter()
+    }
+
+    /// Return the number of received CAN frames.
+    fn read_rx_counter(&self) -> u64 {
+        self.inner.rx_counter()
+    }
+
+    /// Clear the fault of one actuator.
+    fn clear_fault(&self, actuator: &str) -> PyResult<()> {
+        self.inner.clear_fault(actuator).map_err(map_error)
+    }
+
+    #[classmethod]
+    #[pyo3(signature = (channel, device_id, timeout=0.1))]
+    /// Probe one Damiao device ID.
+    ///
+    /// Args:
+    ///     channel: CAN interface name.
+    ///     device_id: Device ID to probe.
+    ///     timeout: Receive timeout in seconds.
+    fn ping_by_id(
+        _cls: &Bound<'_, PyType>,
+        channel: &str,
+        device_id: u8,
+        timeout: f64,
+    ) -> PyResult<Option<(u16, Vec<u8>)>> {
+        let timeout = duration_from_seconds(timeout)?;
+        DamiaoBus::ping_by_id(channel, device_id, timeout).map_err(map_error)
+    }
+
+    /// Return the configured CAN bitrate.
+    fn bitrate(&self) -> u32 {
+        self.inner.bitrate()
+    }
+}
+
+#[pymethods]
 impl PySitoBus {
     #[new]
     #[pyo3(signature = (channel, actuators, calibration=None, bitrate=1_000_000, control_frequency=50.0))]
@@ -410,6 +553,7 @@ impl PySitoBus {
 pub fn register_python_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyErobBus>()?;
     module.add_class::<PyRobstrideBus>()?;
+    module.add_class::<PyDamiaoBus>()?;
     module.add_class::<PySitoBus>()?;
     Ok(())
 }

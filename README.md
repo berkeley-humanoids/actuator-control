@@ -1,7 +1,7 @@
 # Actuator Control
 
-Actuator Control is a communication library to interface with eRob, Robstride, and Sito actuators over
-SocketCAN. The implementation is in Rust, with Python bindings.
+Actuator Control is a communication library to interface with Damiao, eRob, Robstride, and Sito actuators
+over SocketCAN. The implementation is in Rust, with Python bindings.
 
 The main control model exposed by the library is MIT control. At the API level,
 an MIT command is one control frame with five fields:
@@ -46,7 +46,7 @@ tau = kp * (position_target - position) +
       torque_feedforward
 ```
 
-All three backends now use the same receive architecture:
+All backends use the same receive architecture:
 
 1. Python API calls send command frames on the calling thread
 2. a dedicated receive thread continuously reads the bus
@@ -95,6 +95,18 @@ calibration = {
 ```
 
 ## Backend notes
+
+### Damiao
+
+- `connect()` reads the reply ID and the position, velocity, and torque ranges from each
+  motor. It fails if a configured motor does not reply.
+- The motor limits `kp` to 500 and `kd` to 5. `write_mit_control()` clamps larger values.
+- `enable()` selects MIT mode. The motor replies to every command with its state.
+- Changes made with `write()` last until the next power cycle.
+- The reported torque of the DM-J4340P is low-pass filtered. It lags the delivered torque by
+  about 7 ms.
+- The CAN timeout is off by default. Register `0x09` sets it in steps of 50 us.
+- The library supports classic CAN at up to 1 Mbit/s, not CAN FD.
 
 ### eRob
 

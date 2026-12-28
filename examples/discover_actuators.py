@@ -7,16 +7,19 @@ Scan for actuators present on a CAN bus.
 import argparse
 
 from tqdm import tqdm
-from actuator_control import RobstrideBus
+from actuator_control import DamiaoBus, RobstrideBus
+
+BUSES = {"robstride": RobstrideBus, "damiao": DamiaoBus}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--channel", "-c", type=str, default="can0", help="CAN channel")
+parser.add_argument("--vendor", choices=BUSES, default="robstride")
 args = parser.parse_args()
 
 device_ids: dict[int, tuple[int, bytes]] = {}
 
 for device_id in tqdm(range(1, 51), desc="Scanning channel"):
-    response = RobstrideBus.ping_by_id(args.channel, device_id, timeout=0.1)
+    response = BUSES[args.vendor].ping_by_id(args.channel, device_id, timeout=0.1)
     if response is None:
         continue
 
