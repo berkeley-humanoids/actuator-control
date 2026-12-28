@@ -1,0 +1,351 @@
+{
+  "rs05": {
+    "date": "2026-12-27",
+    "sample": "1 unit, new from the factory",
+    "firmware": "0.5.0.17",
+    "supply_v": 48,
+    "max_temperature_c": 38,
+    "resistance_ohm": 1.6,
+    "inductance_mh": 0.43,
+    "factory": {
+      "kp": 0.125,
+      "ki": 0.0158,
+      "filter": 0.1,
+      "rise_ms": 80
+    },
+    "tuned": {
+      "bandwidth_hz": 800,
+      "kp": 2.1449,
+      "ki": 0.1871,
+      "filter": 0.53,
+      "rise_ms": 0.4
+    },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
+    "quiet_natural_frequency_hz": 40,
+    "quiet_torque_noise_nm": 0.06,
+    "ringing_natural_frequency_hz": 50,
+    "kd_limit": {
+      "factory_quiet": 5,
+      "tuned_quiet": 1.25,
+      "tuned_rings": 1.5,
+      "recommended": 1
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.000786,
+        "friction_nm": 0.038,
+        "damping_nms": 0.0013,
+        "torque_scale": 1.03,
+        "delay_ms": 0.8
+      },
+      "mjlab": {
+        "armature_kgm2": 0.000527,
+        "friction_nm": 0.032,
+        "damping_nms": 0.0185,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 3.99,
+      "mjlab": 4.35,
+      "datasheet": 9.67
+    },
+    "repeatability_mrad": [
+      0.4,
+      1.8
+    ]
+  },
+  "rs00": {
+    "date": "2026-12-27",
+    "sample": "1 unit, new from the factory",
+    "firmware": "0.0.3.36",
+    "supply_v": 48,
+    "max_temperature_c": 35,
+    "resistance_ohm": 0.91,
+    "inductance_mh": 0.23,
+    "factory": {
+      "kp": 0.125,
+      "ki": 0.0158,
+      "filter": 0.1,
+      "rise_ms": 54
+    },
+    "tuned": {
+      "bandwidth_hz": 800,
+      "kp": 1.1716,
+      "ki": 0.1943,
+      "filter": 0.53,
+      "rise_ms": 0.2
+    },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
+    "quiet_natural_frequency_hz": 50,
+    "quiet_torque_noise_nm": 0.1,
+    "ringing_natural_frequency_hz": 60,
+    "kd_limit": {
+      "tuned_quiet": 3,
+      "tuned_rings": 3.5,
+      "recommended": 2
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.001204,
+        "friction_nm": 0.108,
+        "damping_nms": 0.0048,
+        "torque_scale": 1.03,
+        "delay_ms": 1.2
+      },
+      "mjlab": {
+        "armature_kgm2": 0.00196,
+        "friction_nm": 0.115,
+        "damping_nms": 0.0332,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 2.32,
+      "mjlab": 3.22,
+      "datasheet": 3.73
+    },
+    "repeatability_mrad": [
+      0.3,
+      1.5
+    ]
+  },
+  "rs02": {
+    "date": "2026-12-27",
+    "sample": "1 unit, used on our bench before",
+    "firmware": "0.2.3.36",
+    "supply_v": 48,
+    "max_temperature_c": 31,
+    "resistance_ohm": 0.32,
+    "inductance_mh": 0.14,
+    "factory": {
+      "kp": 0.125,
+      "ki": 0.0158,
+      "filter": 0.1,
+      "rise_ms": 20
+    },
+    "tuned": {
+      "bandwidth_hz": 800,
+      "kp": 0.7224,
+      "ki": 0.1121,
+      "filter": 0.53,
+      "rise_ms": 0.3
+    },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
+    "quiet_natural_frequency_hz": 30,
+    "quiet_torque_noise_nm": 0.4,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 5,
+      "empty_arm_quiet": 3.8,
+      "tuned_rings": null
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.00338,
+        "friction_nm": 0.117,
+        "damping_nms": 0.0097,
+        "torque_scale": 0.96,
+        "delay_ms": 1.0
+      },
+      "mjlab": {
+        "armature_kgm2": 0.005488,
+        "friction_nm": 0.143,
+        "damping_nms": 0.0496,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 1.8,
+      "mjlab": 2.65,
+      "datasheet": 3.64
+    },
+    "repeatability_mrad": [
+      0.2,
+      0.6
+    ]
+  },
+  "rs06": {
+    "date": "2026-12-27",
+    "sample": "1 unit, with factory default settings",
+    "firmware": "0.6.0.18",
+    "supply_v": 48,
+    "max_temperature_c": 36,
+    "resistance_ohm": 0.15,
+    "inductance_mh": 0.08,
+    "factory": {
+      "kp": 0.17,
+      "ki": 0.012,
+      "filter": 0.1,
+      "rise_ms": 10
+    },
+    "tuned": {
+      "bandwidth_hz": 400,
+      "kp": 0.2027,
+      "ki": 0.0956,
+      "filter": 0.314,
+      "rise_ms": 0.4
+    },
+    "loads": [
+      "0-0",
+      "200-200",
+      "400-0",
+      "400-200"
+    ],
+    "max_pulse_nm": 3,
+    "quiet_natural_frequency_hz": 80,
+    "quiet_torque_noise_nm": 1.0,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 18,
+      "tuned_rings": 20,
+      "recommended": 14
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.009701,
+        "friction_nm": 0.145,
+        "damping_nms": 0.0229,
+        "torque_scale": 1.0,
+        "delay_ms": 1.1
+      },
+      "mjlab": {
+        "armature_kgm2": 0.009351,
+        "friction_nm": 0.091,
+        "damping_nms": 0.1958,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "held_out_error_mrad": {
+      "detailed": 2.25,
+      "mjlab": 3.0,
+      "datasheet": 4.07
+    },
+    "repeatability_mrad": [
+      0.2,
+      0.5
+    ]
+  },
+  "dm-j4340p-2ec-v1-1": {
+    "date": "2026-12-27",
+    "sample": "1 unit",
+    "firmware": "7118, hardware V004",
+    "supply_v": 47.5,
+    "max_temperature_c": 30,
+    "resistance_ohm": 0.64,
+    "inductance_mh": 0.23,
+    "current_bandwidth_hz": 1000,
+    "loads": [
+      "0-0",
+      "400-400",
+      "600-0",
+      "600-400"
+    ],
+    "max_pulse_nm": 6,
+    "quiet_natural_frequency_hz": 5,
+    "quiet_torque_noise_nm": 0.07,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 5,
+      "tuned_rings": null
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.057266,
+        "friction_nm": 0.354,
+        "damping_nms": 0.1487,
+        "torque_scale": 0.91,
+        "delay_ms": 1.8
+      },
+      "mjlab": {
+        "armature_kgm2": 0.065816,
+        "friction_nm": 0.377,
+        "damping_nms": 0.2452,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "model_note": "The armature of this motor is less certain than its friction. Fits with other delays or torque scales give 0.041 to 0.066 kg·m² with similar errors. In a slow swing with a known weight, the motor delivered 93% of the commanded torque.",
+    "held_out_error_mrad": {
+      "detailed": 1.31,
+      "mjlab": 1.66,
+      "datasheet": 13.0
+    },
+    "repeatability_mrad": [
+      0.2,
+      0.7
+    ]
+  },
+  "dm-j6248p-2ec": {
+    "date": "2026-12-27",
+    "sample": "1 unit",
+    "firmware": "7218, hardware V004",
+    "supply_v": 47.9,
+    "max_temperature_c": 30,
+    "resistance_ohm": 0.14,
+    "inductance_mh": 0.08,
+    "current_bandwidth_hz": 1000,
+    "loads": [
+      "0-0",
+      "400-400",
+      "600-0",
+      "600-400"
+    ],
+    "max_pulse_nm": 12,
+    "quiet_natural_frequency_hz": 5,
+    "quiet_torque_noise_nm": 0.3,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 5,
+      "tuned_rings": null
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.215896,
+        "friction_nm": 0.682,
+        "damping_nms": 0.0,
+        "torque_scale": 0.86,
+        "delay_ms": 4.8
+      },
+      "mjlab": {
+        "armature_kgm2": 0.27242,
+        "friction_nm": 0.789,
+        "damping_nms": 0.3195,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "model_note": "The torque scale of the 1 ms model comes from a slow swing with a known weight, because the other recordings cannot separate it from the armature. Without that value, fits give an armature of 0.163 to 0.272 kg·m² with similar errors. At 3 Hz and 5 Hz, our gain rule asks for kD 11.3 and 18.8, but the motor accepts only 5.",
+    "held_out_error_mrad": {
+      "detailed": 1.71,
+      "mjlab": 2.26,
+      "datasheet": 12.98
+    },
+    "repeatability_mrad": [
+      0.4,
+      0.8
+    ]
+  }
+}

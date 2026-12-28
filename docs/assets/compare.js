@@ -1,6 +1,6 @@
 import {
   CATEGORIES, CATEGORY_ORDER, COMPARE_LIMIT, METRIC, actuator_url, cad_link, compare_ids, escape_html,
-  format_number, load_catalog, mount_compare_badge, set_compare_ids, show_load_error, thumbnail_html,
+  TEST_METRICS, format_number, load_catalog, mount_compare_badge, set_compare_ids, show_load_error, thumbnail_html,
 } from "./catalog.js";
 
 const SECTIONS = [
@@ -66,20 +66,24 @@ function select_html(slot, selected_id) {
     <option value="">${selected_id ? "Remove" : "Choose an actuator"}</option>${groups.join("")}</select>`;
 }
 
-function cell_html(metric_id, a, row_values, column_class) {
+function cell_html(metric_id, a, row_values, column_class, can_rank) {
   if (!a) return `<div class="compare-cell ${column_class}"></div>`;
   if (TEXT_ROWS[metric_id]) {
     return `<div class="compare-cell ${column_class}"><span class="text">${TEXT_ROWS[metric_id].value(a)}</span></div>`;
   }
   const metric = METRIC[metric_id];
   const value = metric.value(a);
-  if (value == null) return `<div class="compare-cell ${column_class}"><span class="empty">Not published</span></div>`;
+  if (value == null) {
+    const untested = a.test ? "Not measured" : "Not tested yet";
+    const reason = TEST_METRICS.includes(metric) ? untested : "Not published";
+    return `<div class="compare-cell ${column_class}"><span class="empty">${reason}</span></div>`;
+  }
   const known = row_values.filter((v) => v != null);
   const best = metric.better === "high" ? Math.max(...known) : metric.better === "low" ? Math.min(...known) : null;
-  const is_best = best != null && known.length > 1 && value === best && new Set(known).size > 1;
+  const is_best = can_rank && best != null && known.length > 1 && value === best && new Set(known).size > 1;
   const shown = metric.unit === ":1"
     ? `${format_number(value)}:1`
-    : `${format_number(value)}<small>${metric.unit}</small>`;
+    : `${metric.bound?.(a) ?? ""}${format_number(value)}<small>${metric.unit}</small>`;
   return `<div class="compare-cell ${column_class} cat-${a.category}">
     <div class="value">${shown}</div>
     <div class="compare-bar" aria-hidden="true">
@@ -102,12 +106,17 @@ function render() {
        <a class="link-arrow" href="${actuator_url(a)}" style="font-size: 14px">Details</a>`
     : `<div class="compare-media" style="color: var(--text-3); font-size: 14px">Empty</div>`}</div>`));
 
-  const sections = SECTIONS.map(([title, rows]) => `<section class="compare-section"><h3>${title}</h3>
+  const tested = slots.some((a) => a?.test);
+  const shown_sections = tested
+    ? [["In-house testing", TEST_METRICS.map((metric) => metric.id)], ...SECTIONS]
+    : SECTIONS;
+  const sections = shown_sections.map(([title, rows]) => `<section class="compare-section"><h3>${title}</h3>
     ${rows.map((row) => {
       const label = TEXT_ROWS[row]?.label ?? METRIC[row].label;
       const values = TEXT_ROWS[row] ? [] : slots.map((a) => (a ? METRIC[row].value(a) : null));
+      const can_rank = !slots.some((a) => a && METRIC[row]?.bound?.(a));
       return `<div class="compare-row"><p class="compare-row-label">${label}</p>
-        ${grid(slots.map((a, i) => cell_html(row, a, values, extra(i))))}</div>`;
+        ${grid(slots.map((a, i) => cell_html(row, a, values, extra(i), can_rank)))}</div>`;
     }).join("")}</section>`);
 
   document.querySelector("#compare-body").innerHTML = `
@@ -116,7 +125,7 @@ function render() {
       <div style="padding: 24px 0 40px">${heads}</div>
       ${ids.length ? sections.join("") : `<div class="empty-state"><h2>Nothing to compare yet.</h2>
         <p>Choose actuators above, or tick Compare on any card in the catalog.</p>
-        <a class="button" href="./">Browse the catalog</a></div>`}
+        <a class="button" href="catalog.html">Browse the catalog</a></div>`}
     </div>`;
 }
 

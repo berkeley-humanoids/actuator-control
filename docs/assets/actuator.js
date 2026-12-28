@@ -3,7 +3,9 @@ import {
   format_metric, format_number, format_size, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,
   toggle_compare, trend_mass_kg, trend_speed_rad_s,
 } from "./catalog.js";
+import { bind_help_placement, help_html, panel_title_html } from "./panel.js";
 import { legend_html, render_scatter } from "./scatter.js";
+import { load_test_curves, render_testing, testing_html } from "./testing.js";
 
 const STRIP_METRICS = ["peak_torque", "no_load_speed", "torque_density", "power_density", "reflected_inertia"];
 const RPM_TO_RAD_S = (2 * Math.PI) / 60;
@@ -25,7 +27,9 @@ function media_html(a) {
   const source = a.media.step_page_url ?? a.media.step_url;
   const credit = `Rendered from the <a href="${escape_html(source)}" rel="noopener">STEP model</a> on ` +
     escape_html(host_name(source));
-  const sibling = a.media.step_match === "family" ? " The model is of a sibling part." : "";
+  const sibling = a.media.step_match === "family"
+    ? `<p class="pdp-media-note">The model is of a sibling part.</p>`
+    : "";
   return `<div class="pdp-media" data-media-view="model">
     <img class="art" src="${escape_html(a.media.thumbnail)}" alt="${escape_html(a.name)}" style="--fit: 0.9">
     ${drawing}
@@ -33,7 +37,8 @@ function media_html(a) {
       <button type="button" data-media="model" aria-pressed="true">Model</button>
       <button type="button" data-media="drawing" aria-pressed="false">Dimensions</button>
     </div>
-    <p class="pdp-media-credit">${credit}.${sibling}</p>
+    ${help_html("help-image", "About this image", `<strong>About this image</strong>${credit}.`)}
+    ${sibling}
   </div>`;
 }
 
@@ -43,6 +48,7 @@ function hero_html(a) {
       <span class="cat-dot"></span> ${CATEGORIES[a.category].name}</span>`,
     a.fitted ? "" : `<span class="badge badge-new">New</span>`,
     a.driver ? `<span class="badge badge-driver">Works with actuator-control</span>` : "",
+    a.test ? `<a class="badge badge-driver" href="#testing">Tested in-house</a>` : "",
   ].join("");
   const power_rule = a.peak_power_published ? "published" : "τ·ω/4";
   const driver = a.driver
@@ -64,10 +70,10 @@ bus.write_mit_control("joint", position=0.0, kp=10.0, kd=1.0)</code></pre>
         <p>${escape_html(a.status_note ?? "")}. Its values are datasheet numbers like every other row, but the fitted
         trends on this site do not include it.</p></div>`;
 
-  return `<section class="container" id="overview">
+  return `<section class="container outlined" id="overview">
     <ol class="breadcrumb" style="padding-top: 22px">
-      <li><a href="./">Actuators</a></li>
-      <li><a href="./?category=${a.category}">${CATEGORIES[a.category].name}</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="catalog.html?category=${a.category}">${CATEGORIES[a.category].name}</a></li>
       <li aria-current="page">${escape_html(a.name)}</li>
     </ol>
     <div class="pdp-hero cat-${a.category}">
@@ -137,22 +143,26 @@ function comparison_html(a, catalog) {
     <p class="note">${format_number(a.torque_density)} N·m/kg. The category best is
     ${format_number(Math.max(...densities))} N·m/kg.</p></li>`);
 
-  return `<section class="section section-alt" id="comparison">
+  return `<section class="section outlined" id="comparison">
     <div class="container">
       <h2 class="section-title">How it compares.</h2>
-      <p class="section-lede">Measured against the ${peers.length} ${name} actuators in the catalog and the trends
+      <p class="section-lede">Compared with the ${peers.length} ${name} actuators in the catalog and the trends
         Draft fitted to its first 114 entries.</p>
       <ul class="stat-tiles">${tiles.join("")}</ul>
       <div class="insight-grid" style="margin-top: 24px">
         <div class="panel">
-          <h3>Peak torque against mass</h3>
-          <p>Every actuator in the catalog, log scales. ${escape_html(a.name)} is labeled.</p>
-          ${legend_html(catalog.actuators, true)}
+          ${panel_title_html("Peak torque against mass",
+            `Each dot is one actuator in the catalog, with its datasheet values. Both axes are logarithmic.`,
+            `Lower and further right is better: more torque for less mass. An actuator below the trend line is lighter
+              than usual for its torque.`)}
+          ${legend_html(catalog.actuators, false)}
           <div class="chart" id="pdp-chart" style="margin-top: 8px"></div>
         </div>
         <div class="panel cat-${a.category}">
-          <h3>Within its category</h3>
-          <p>Each gray dot is another ${name} actuator, on a log scale.</p>
+          ${panel_title_html("Within its category",
+            `Each gray dot is another ${name} actuator, with its datasheet value on a logarithmic scale.`,
+            `The large dot is the ${escape_html(a.name)}. Further right means a higher value. For reflected inertia, a
+              lower value is better.`)}
           <ul class="strip-list">${STRIP_METRICS.map((id) => strip_html(a, peers, id)).join("")}</ul>
         </div>
       </div>
@@ -267,23 +277,29 @@ function similar(a, catalog) {
 }
 
 function render(a, catalog) {
-  document.title = `${a.name} · Actuator Control`;
+  document.title = `${a.name} · Actuator DB`;
   document.querySelector('meta[name="description"]').content = `${a.name} by ${a.vendor}: ` +
     `${format_number(a.peak_torque_nm)} N·m peak, ${format_number(a.no_load_speed_rpm)} rpm, ` +
     `${format_number(a.mass_kg)} kg.`;
   document.querySelector("#local-title").textContent = a.name;
 
   const main = document.querySelector("#product");
-  main.innerHTML = hero_html(a) + comparison_html(a, catalog) + specs_html(a) +
-    `<section class="section section-alt" id="similar"><div class="container">
+  main.innerHTML = hero_html(a) + comparison_html(a, catalog) + (a.test ? testing_html(a) : "") + specs_html(a) +
+    `<section class="section" id="similar"><div class="container">
       <h2 class="section-title">Similar actuators.</h2>
       <p class="section-lede">Closest in peak torque and speed within the same category.</p>
       <ul class="product-grid">${similar(a, catalog).map(card_html).join("")}</ul>
     </div></section>`;
 
   render_scatter(document.querySelector("#pdp-chart"), {
-    actuators: catalog.actuators, x: "peak_torque", y: "mass", trends: catalog.trends, highlight_id: a.id,
+    actuators: catalog.actuators, x: "peak_torque", y: "mass", trends: catalog.trends, highlight_id: a.id, aspect: 0.8,
   });
+
+  bind_help_placement();
+  if (a.test) {
+    document.querySelector("[data-testing-link]").hidden = false;
+    load_test_curves(a.id).then((curves) => render_testing(a, curves));
+  }
 
   const sync_buttons = () => {
     const selected = compare_ids().includes(a.id);
@@ -314,12 +330,15 @@ try {
   const actuator = catalog.by_id.get(id);
   mount_compare_badge();
   mount_compare_tray(catalog);
-  if (actuator) render(actuator, catalog);
-  else {
+  if (actuator) {
+    render(actuator, catalog);
+    // The browser looked for the target before the page had content.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  } else {
     document.querySelector(".local-nav").hidden = true;
     document.querySelector("#product").innerHTML = `<div class="container empty-state"><h2>Actuator not found.</h2>
       <p>No actuator has the id “${escape_html(id ?? "")}”.</p>
-      <a class="button" href="./">Browse the catalog</a></div>`;
+      <a class="button" href="catalog.html">Browse the catalog</a></div>`;
   }
 } catch (error) {
   show_load_error(error);
