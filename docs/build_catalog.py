@@ -4,7 +4,8 @@ build_catalog.py
 Build docs/data/actuators.json from the actuator catalog of the Draft project
 (https://arxiv.org/abs/2609.38405). The hand-maintained YAML in
 `<draft>/datasets/actuators/data/` is the source of truth; this script only reads it,
-normalizes units, and copies the fitted trends the site uses.
+normalizes units, and copies the fitted trends the site uses. Actuators that Draft does not have come from
+docs/data/additions.yaml.
 
 Usage:
     uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
@@ -33,6 +34,8 @@ DRIVERS = {
 }
 
 RPM_TO_RAD_S = 2 * math.pi / 60
+
+ADDITIONS_YAML = Path(__file__).parent / "data" / "additions.yaml"
 
 
 def slugify(name: str) -> str:
@@ -116,6 +119,15 @@ def build_actuator(row: dict, category: str, inactive: dict[str, str]) -> dict:
     }
 
 
+def build_additions() -> list[dict]:
+    """The actuators of additions.yaml, marked as outside the fitted trends."""
+    actuators = []
+    for row in yaml.safe_load(ADDITIONS_YAML.read_text())["actuators"]:
+        note = f"{row['vendor']}, cataloged {row['checked']}, after the paper; outside its fitted population"
+        actuators.append(build_actuator(row, row["category"], {row["name"]: note}))
+    return actuators
+
+
 def build_trends(trends: dict) -> dict:
     """The fitted relations the site evaluates, copied from Draft's actuator_trends.json."""
     mass = trends["mass_trend"]
@@ -154,6 +166,7 @@ def main(draft_root: Path, output: Path) -> None:
     for stem, category in CATEGORY_FILES.items():
         rows = yaml.safe_load((data_dir / "actuators" / f"{stem}.yaml").read_text())["actuators"]
         actuators += [build_actuator(row, category, inactive) for row in rows]
+    actuators += build_additions()
 
     ids = [actuator["id"] for actuator in actuators]
     assert len(ids) == len(set(ids)), "actuator names must give unique ids"

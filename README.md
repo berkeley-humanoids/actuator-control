@@ -142,9 +142,10 @@ the actuators, so they do not need CAN hardware.
 - `guide.html`: definitions, trends, and limits of the data.
 
 The data is the actuator catalog of
-[Draft](https://arxiv.org/abs/2609.38405) (MIT license): 183 integrated actuators from
-datasheets. Its license is kept in `docs/data/LICENSE`. Actuators that this library
-can drive (eRob and RobStride) carry a badge.
+[Draft](https://arxiv.org/abs/2609.38405) (MIT license), 183 integrated actuators from
+datasheets, plus the actuators in `docs/data/additions.yaml`. Draft's license is kept in
+`docs/data/LICENSE`. Actuators that this library can drive (eRob and RobStride) carry a
+badge.
 
 To preview the site locally:
 
@@ -160,6 +161,9 @@ To rebuild `docs/data/actuators.json` from a checkout of the Draft repository:
 ```bash
 uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
 ```
+
+To add an actuator that Draft does not have, put it in `docs/data/additions.yaml` and
+rebuild.
 
 `docs/data/tests.json` holds our own bench results, keyed by actuator id. The compare
 and System Identification pages show them next to the datasheet values. `docs/data/tests/<id>.json` holds the

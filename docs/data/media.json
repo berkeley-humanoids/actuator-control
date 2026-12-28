@@ -1661,6 +1661,216 @@
    "step_access": "none",
    "step_match": "none",
    "notes": "Thumb is official encos.cn listing image but img.wanwang.xin returns 403 without an encos.cn Referer (hotlink protection): download and self-host. No distributor image found. No STEP found (not on step.parts or EncosTech GitHub). No per-model CAD seen on encos.cn (download center lists datasheets/manuals per Oct-2025 archive and search index; live page is JS-rendered, recheck in a browser)."
+  },
+  "erob70f-50-v4": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70f",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70F/eRob70F_V4/eRob70F_F_V4.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70F V4 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob70f-50.png"
+  },
+  "erob70f-100-v4": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70f",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70F/eRob70F_V4/eRob70F_F_V4.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70F V4 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob70f-50.png"
+  },
+  "erob70i-50-v5": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I V5 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob70i-80-v5": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I V5 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob70i-100-v5": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I V5 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob70i-120-v5": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob70i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob70I/V5/eRob70H%C3%97%C3%97I-XX-18CX_V5_MC2D.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob70I V5 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob70h-50.png"
+  },
+  "erob80i-50-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V6/eRob80HxxI-XX-18CX_V6_MC2E.EX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob80i-50-v6.png"
+  },
+  "erob80i-80-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V6/eRob80HxxI-XX-18CX_V6_MC2E.EX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob80i-50-v6.png"
+  },
+  "erob80i-100-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V6/eRob80HxxI-XX-18CX_V6_MC2E.EX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob80i-50-v6.png"
+  },
+  "erob80i-120-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob80i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob80I/V6/eRob80HxxI-XX-18CX_V6_MC2E.EX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob80I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob80i-50-v6.png"
+  },
+  "erob90i-50-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V6/eRob90H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob90i-50-v6.png"
+  },
+  "erob90i-80-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V6/eRob90H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob90i-50-v6.png"
+  },
+  "erob90i-100-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V6/eRob90H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob90i-50-v6.png"
+  },
+  "erob90i-120-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob90i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob90I/V6/eRob90H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob90I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob90i-50-v6.png"
+  },
+  "erob110i-50-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110i-80-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110i-100-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110i-120-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob110i-160-v6": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110i",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobI/eRob110I/V6/eRob110H%C3%97%C3%97I-XX-18CX_V6_MC2E.DX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "family",
+   "notes": "Family: eRob110I V6 uses one housing for all ratios. Single-variant zip (CANopen) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob110h-50.png"
+  },
+  "erob-110t": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob110t",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobT/eRob110T/V4/eRob110H%C3%97%C3%97T-XX-18CX_V4_MC2B.BX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Single-variant zip (CANopen, V4) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob-110t.png"
+  },
+  "erob-142t": {
+   "product_page_url": "https://www.zeroerr.com/rotary_actuators/erob142t",
+   "step_url": "https://download.zeroerr.cn/static/download/eRobT/eRob142T/V4/eRob142H%C3%97%C3%97T-XX-18CX_V4_MC2B.BX.XX.zip",
+   "step_page_url": "https://www.zeroerr.cn/download/eRob.html",
+   "step_access": "direct",
+   "step_format": "zip",
+   "step_match": "exact",
+   "notes": "Single-variant zip (CANopen, V4) from the zeroerr.cn Chinese download page.",
+   "thumbnail": "assets/thumbnails/erob-142t.png"
   }
  }
 }
