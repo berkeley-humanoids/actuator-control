@@ -160,8 +160,8 @@ the actuators, so they do not need CAN hardware.
 The data is the actuator catalog of
 [Draft](https://arxiv.org/abs/2609.38405) (MIT license), 183 integrated actuators from
 datasheets, plus the actuators in `docs/data/additions.yaml`. Draft's license is kept in
-`docs/data/LICENSE`. Actuators that this library can drive (eRob and RobStride) carry a
-badge.
+`docs/data/LICENSE`. Actuators that this library can drive (Damiao, eRob, and RobStride)
+carry a badge.
 
 To preview the site locally:
 
