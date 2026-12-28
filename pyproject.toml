@@ -15,6 +15,7 @@ examples = [
     "loop-rate-limiters",
     "numpy",
     "matplotlib",
+    "mujoco[sysid]>=4.2; python_version >= '3.11'",
     "tqdm",
 ]
 

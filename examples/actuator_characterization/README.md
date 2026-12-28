@@ -1,75 +1,218 @@
-# Actuator Characterization Test
+# Actuator characterization
 
-This example shows the procedure to profile an actuator with a torque test stand.
+Identify the parameters of a RobStride RS00, RS02, RS05 or RS06 on a load rig, and check the resulting MuJoCo
+model on motion that the fit did not use.
 
-In the characterization test, the actuator under test is commanded with a test signal to move to target positions. The actual position and velocity are measured. Commands are transmitted at **sampling frequency**, while the actual command values are generated at **policy frequency** to simulate an RL policy output.
+The motor runs its own PD loop. The scripts send commands at 200 Hz and change the position target at 50 Hz.
 
-**Plotting** (`generate_test_signal.py --save-plot` / `--show`, and `plot_data.py`) requires the optional `examples` extra: `pip install actuator-control[examples]`.
+| File | Purpose |
+|---|---|
+| `rig.py` | Motors, gains, rates, and the mass and inertia of each load |
+| `tune.py` | Finds the current-loop gains, and the position gains that stay quiet with them |
+| `scope.py` | Records the current loop with the oscilloscope in the motor firmware |
+| `collect.py` | Plays all test signals on one load and records the response |
+| `fit.py` | Fits the simulation and reports the held-out error |
 
-## Usage
+## Procedure
 
-1. Install dependencies
+Do the steps in this order. Each step uses the result of the step before it, and a later change to the
+current gains makes every recording after step 2 invalid.
 
-    ```bash
-    uv sync --extra examples
-    ```
+| Step | Do | Load | Continue when |
+|---|---|---|---|
+| 1. Set up | Update the firmware, back up and write the settings, check the current-sensor zeros | none | The settings survive a power cycle |
+| 2. Tune | Run `tune.py`. It tunes the current loop, then tests the position loop with those gains | `0-0`, then `--check` on `200-200` | Quiet at 10, 20 and 30 Hz on both loads |
+| 3. Record | Run `collect.py` with the tuned gains at two natural frequencies | `0-0`, `200-200`, `400-0`, and `400-200` held out | No missed replies, no faults |
+| 4. Fit | Run `fit.py`. It fits one parameter set for all loads and both natural frequencies | none | The held-out error is far below the tracking error |
+| 5. Confirm | Repeat steps 2 to 4 on a second motor of the same model | all | The same parameters predict both motors |
 
-2. Generate test signal:
+**Natural frequency.** One number sets both gains: `kp = I * w^2` and `kd = 2 * zeta * I * w` with `zeta = 2`.
+`I` is `gain_armature` in `rig.py`, and `w` is the natural frequency in rad/s. In step 3, use two natural
+frequencies. A model that fits only one of them hides an error in the delay or the armature.
+
+**Two armatures.** `gain_armature` sets `kp` and `kd`. The fitted `armature` describes the simulated
+joint. Do not copy the fitted value into `gain_armature`. A lag in the motor looks like extra armature,
+so the copy raises `kp` and `kd` on a motor that is already slow. For example, 0.010 instead of 0.002 on
+the RS00 multiplies both by five, and `kd` exceeds the motor limit at 20 Hz.
+
+**When to record again.** The simulation uses the `kp` and `kd` of each recording, so a new `armature`
+alone needs a new fit, not new recordings. Go back to step 2 if you change the current gains. If you
+change `gain_armature` or the natural frequency, run `tune.py --check` and record again.
+
+**Load order.** Finish `tune.py` and `collect.py` on one load before you change the weights. The empty arm
+shows the armature best, because its inertia is only about 0.0005 kg*m^2. The inertia of `200-200` is
+0.010 kg*m^2.
+
+## Install
+
+```bash
+uv sync --extra examples
+```
+
+`fit.py` needs Python 3.11 or later.
+
+## Set up the motor
+
+1. Update the firmware. Then save a copy of all settings.
+2. Set the CAN ID.
+3. Set `zero_sta` to 1, `canTimeout` to 2000 (100 ms) and `iq_test` to 1. Keep `damper` at 0.
+4. Save the settings and turn the motor power off and on. Keep the shaft still for 3 s after power-on,
+   because the motor measures its current-sensor zeros.
+5. Read the settings back.
+6. Compare the zeros in use with the idle sensor values. A difference above 2 counts causes a torque error
+   that turns with the rotor. The error is about 0.12 N*m per count on the RS06, five times as much as on the
+   RS00.
+
+## Prepare the rig
+
+1. Clamp the motor with its axis horizontal. The loaded arm sweeps a circle of 170 mm radius.
+2. Weigh the arm, a D-ring screw, and the weights. Put the masses in `rig.py`. Each motor has its own arm
+   and its own `arm_mass`.
+3. Do not turn the arm on the motor flange, move the motor, or set a new motor zero between runs.
+   All runs share one fitted gravity direction.
+4. Compare the current-sensor zeros again before each load. If the difference is above 2 counts, turn the
+   motor power off and on and keep the arm still. The zeros drift while the motor runs, and a wrong zero
+   makes the fitted friction too high.
+5. Start the CAN interface:
 
    ```bash
-   python generate_test_signal.py --config ERobCfg -o data/test_signal.npz [--save-plot] [--show]
+   sudo ip link set can0 up type can bitrate 1000000
    ```
 
-3. Run characterization on hardware (CAN channel, actuator ID, etc. are set in the script):
+## Tune
 
-   ```bash
-   python run_erob_characterization.py --signal data/test_signal.npz -o data/characterization_data.npz
-   ```
+```bash
+cd examples/actuator_characterization
+uv run python tune.py --id 1 --motor rs-05 --load 0-0
+uv run python tune.py --id 1 --motor rs-05 --load 200-200 --check data/rs-05_tuning/0-0/tune.json
+```
 
-4. Plot results:
+`tune.py` needs one confirmation and takes 2 to 4 minutes. It does this:
 
-   ```bash
-   python plot_data.py data/characterization_data.npz [-o data/characterization_plot.png] [--config 0]
-   ```
+1. It steps the D-axis current, which makes no torque, and fits the winding resistance `R` and inductance
+   `L`.
+2. It raises the current-loop bandwidth `f` from 50 Hz. One number sets all gains:
+   `cur_kp = 2 * pi * f * L`, `cur_ki = R * T / L` and `cur_filt_gain = 1 - exp(-2 * pi * 3 * f * T)`, where
+   `T` is the 50 us loop period. It stops when the current overshoots by more than 15 % or the noise grows
+   by more than half.
+3. With each of the four fastest current loops, it holds the arm at natural frequencies from 10 Hz up and
+   applies short torque pulses of up to 3 N*m, until the motor rings.
+4. It chooses the current loop that stays quiet to the highest natural frequency, and repeats the quiet
+   values. If one of them rings, the lower result counts.
 
-## Experiment parameters
+In step 3, the motor rings once with each current loop, because this shows the limit. If the ringing is
+strong, the script disables the motor 40 ms to 90 ms after the start of the pulse. It also stops a motor that
+rings before the first pulse. `--check` only repeats the quiet values, so it does not ring unless the new load
+changes the limit.
 
-Signals are generated across different amplitudes and frequencies. Supported signal types:
+The results go to `data/MOTOR_tuning/LOAD/` as `tune.json` and `tune.png`. The script restores the stored
+gains at the end and never saves the new ones in the motor.
 
-- **Sinusoidal wave** — Identifies frequency response, phase lag, and smooth nonlinearities.
-- **Square wave** — Excites friction, deadzones, backlash/hysteresis, and torque-tracking dynamics.
-- **Chirp** — Linear frequency sweep (e.g. 1–25 Hz) for broadband frequency response and resonance.
-- **Gaussian** — Step-wise constant targets from clipped Gaussian samples; captures nonlinearity under stochastic inputs.
+> [!IMPORTANT]
+> A high `kd` can make the motor ring with the tuned gains, even with `kp` at 0. On our bench, the RS00 rang
+> at `kd` 3.5, the RS05 at 1.5 and the RS06 at 20. Before you save the new gains in a motor, lower every `kd`
+> that you command to a tested value. Include the damping at start-up and shutdown.
 
-The same signal is run for each **hardware config**: different combinations of joint stiffness (`joint_kp`), joint damping (`joint_kd`), and external torque load (`brake_torque`).
+RobStride does not document the D-axis messages and the oscilloscope. They work with the firmware
+0.0.3.36 of the RS00, 0.2.3.36 of the RS02, 0.5.0.17 of the RS05 and 0.6.0.18 of the RS06. `tune.py` stops
+with a message if the motor does not have them.
 
+> [!WARNING]
+> The motor does not limit the D-axis current. `tune.py` stops the motor above 2.4 times the rated current.
+> If the script or the computer fails, the CAN timeout stops the motor after 100 ms.
 
-## Data formats
+## Collect
 
-### Signal data (from `generate_test_signal.py`)
+`collect.py` plays all test signals on one load, one after the other, after a single confirmation:
 
-Saved as a single NPZ (e.g. `data/test_signal.npz`):
+| Signal | Motion | Shows |
+|---|---|---|
+| `multisine` | Broadband position targets, then slow motion | Armature, friction and gravity |
+| `steps` | Random position steps | Held-out check |
+| `torque` | Torque pulses of 0.4 N*m with weak gains | How soon and how fast the motor reacts |
 
-| Key | Description |
-|-----|-------------|
-| `times` | `(N,)` float32 — Time in seconds at sampling rate. |
-| `signal` | `(N,)` float32 — Position command (rad) at sampling rate. |
-| `commands` | `(M,)` float32 — Position commands at policy (command) rate; `M = N // (sampling_frequency // policy_frequency)`. |
-| `steps` | `(M,)` int64 — Sampling-step indices; `signal[steps] == commands`. |
-| `policy_frequency` | int — Command update rate (Hz). |
-| `sampling_frequency` | int — Actuator communication rate (Hz). |
-| `rest_duration` | float — Rest time (s) between segments. |
-| `hardware_configs` | list of dict — e.g. `joint_kp`, `joint_kd`, `brake_torque` per run. |
-| `signal_configs` | list of dict — Signal-type configs used to build the trajectory. |
+Each signal takes 40 s: a 20 s signal, played twice. With two natural frequencies, one load takes about
+4 minutes. The files go to `data/MOTOR/`. The script skips signals that are already recorded, so run the
+same command again after an interruption. To record only some signals, add for example
+`--signal steps torque`.
 
-### Experiment data (from `run_erob_characterization.py`)
+To check the setup before you mount the arm, run the bare motor with `--load none`. This load alone
+cannot separate `torque_scale` from `armature` and `frictionloss`.
 
-| Key | Description |
-|-----|-------------|
-| `policy_frequency` | int — From signal NPZ. |
-| `sampling_frequency` | int — From signal NPZ. |
-| `hardware_configs` | list of dict — Same as in signal NPZ. |
-| `signal_configs` | list of dict — Same as in signal NPZ. |
-| `results` | array of object — One dict per hardware config. Each dict contains: `hardware_config`, `kp`, `kd`, `brake_torque`, `times`, `target_positions`, `measured_positions`, `measured_velocities`. |
+Load names give the grams on the two arm tips. Let the heavier side hang straight down before you start.
+Start with the empty arm, then change the weights:
 
-Plotting scripts expect `times` / `target_positions` / `measured_positions` / `measured_velocities` per result.
+```bash
+TUNED="--id 1 --motor rs-05 --current-gains data/rs-05_tuning/0-0/tune.json --natural-frequency 10 20 --output data/rs-05_tuned"
+uv run python collect.py $TUNED --load 0-0
+uv run python collect.py $TUNED --load 200-200
+uv run python collect.py $TUNED --load 400-0
+uv run python collect.py $TUNED --load 400-200 --seed 1
+```
+
+Without `--current-gains`, the motor keeps its stored gains. Without `--natural-frequency`, `kp` and `kd`
+come from `rig.py`.
+
+The last load is held out from the fit. The new seed also gives it new signals.
+
+Position tracking alone cannot separate `delay` from `armature` well, because at these gains both look
+like extra inertia. Use the `torque` recordings to see how the motor reacts. Do not fit them with
+`fit.py`. Small torque errors add up to a position drift, which makes the held-out error worse.
+
+> [!WARNING]
+> The arm moves when you press Enter. Clear its full circle and keep the motor power switch in reach.
+
+The script damps the arm and disables the motor if you press Ctrl+C, if the motor reports a fault or
+stops replying, or if the motion exceeds 1 rad, 10 rad/s, or 70 deg C. It also sets the motor's CAN
+timeout to 100 ms. Old firmware, such as RS02 0.2.3.9 and RS00 0.0.3.22, accepts this setting without
+acting on it. With such firmware, turn off the motor power if the script or the computer fails.
+
+The printed command period must stay close to 5 ms. If it does not, close other programs and repeat the
+run.
+
+Compare the printed motor settings with those of the motors that you want to model. Torque and current
+limits stay in the motor after a power cycle.
+
+## Fit
+
+```bash
+uv run python fit.py data/rs-05_tuned/{0-0,200-200,400-0}_multisine_{10,20}hz_0.npz --test data/rs-05_tuned/{200-200_steps_10hz_0,200-200_steps_20hz_0,400-200_multisine_10hz_1,400-200_multisine_20hz_1,400-200_steps_20hz_1}.npz
+```
+
+The script fits two simulations and writes `fit.json` and `fit.png` next to the recordings:
+
+- **physical** (Euler, 1 ms) approximates the continuous PD loop in the motor.
+- **mjlab** (`implicitfast`, 5 ms) matches MuJoCo's `position` actuator, as mjlab's `BuiltinPositionActuator` steps it.
+  It fits each delay in `MJLAB_DELAY_STEPS` and keeps the best one.
+
+> [!IMPORTANT]
+> The mjlab values belong to one actuator model, timestep, and pair of gains. If your simulator uses
+> another integrator or timestep, change `SIMULATIONS` and fit again. Use `armature` and `delay` from the same
+> fit.
+
+`armature` is an effective value at these gains, not the rotor inertia, because a lag in the motor torque
+looks like extra inertia. If your simulation computes `kp` or `kd` from the armature, keep them at the values
+that the motor uses.
+
+| Parameter | Use in mjlab |
+|---|---|
+| `armature`, `frictionloss`, `damping` | Joint attributes |
+| `torque_scale` | None. The mjlab fit keeps it at 1, so the gains stay those of the motor |
+| `delay` | Delay of the position target, a whole number of timesteps |
+| `gravity_angle` | None. Motor position at which the arm hangs straight down |
+
+`delay` runs from sending a command to receiving the response, with one motor on the bus. Measure it again if
+more motors share the bus.
+
+### Read the result
+
+The report gives the position error of each held-out run:
+
+- `repeatability`: difference between the two repeats. No model can be much better than this.
+- `target tracking`: target minus measured position. This is the error of the controller, not of the model.
+- `start values`: error of the model with the datasheet armature.
+- `fitted`: error of the fitted model. A wrong model can come close at one set of gains, because a longer
+  delay hides a missing armature.
+
+The confidence intervals cover noise only, not effects that the model lacks. Judge the model by the
+held-out error.

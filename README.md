@@ -122,7 +122,7 @@ All positions, velocities, and torques in the API use the calibrated frame.
 
 - `examples/move.py {erob,robstride,sito}` moves the actuators on one bus through a sine wave.
 - `examples/discover_actuators.py` scans a channel for Robstride actuators.
-- `examples/actuator_characterization/` profiles an actuator on a torque test stand.
+- `examples/actuator_characterization/` identifies the simulation parameters of an actuator on a load rig.
 
 ## Tests
 
