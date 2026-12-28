@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::sync::mpsc::{SyncSender, sync_channel};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use pyo3::exceptions::{PyKeyError, PyRuntimeError, PyTimeoutError, PyValueError};
 use pyo3::prelude::*;
@@ -13,7 +13,7 @@ use socketcan::{CanFrame, CanSocket, Frame, Socket, SocketOptions};
 use crate::{erob, robstride, sito};
 
 const RECEIVE_TIMEOUT: Duration = Duration::from_millis(20);
-const REPLY_TIMEOUT: Duration = Duration::from_millis(100);
+pub(crate) const REPLY_TIMEOUT: Duration = Duration::from_millis(100);
 
 pub type Calibration = HashMap<String, HashMap<String, f64>>;
 
@@ -97,6 +97,8 @@ pub(crate) struct Joint {
     pub direction: f64,
     pub homing_offset: f64,
     pub gains: Mutex<Option<(f64, f64)>>,
+    /// Last sign of an eRob reply that may still answer an earlier request.
+    pub stale: Mutex<Option<Instant>>,
     state: Mutex<Option<ActuatorState>>,
     pending: Mutex<Option<Pending>>,
 }
@@ -120,14 +122,16 @@ impl Joint {
     }
 
     /// Completes the in-flight request if it waits for a reply about `parameter`.
-    pub fn reply(&self, parameter: Option<u16>, reply: Result<Vec<u8>>) {
+    /// Returns whether it did.
+    pub fn reply(&self, parameter: Option<u16>, reply: Result<Vec<u8>>) -> bool {
         let mut pending = self.pending.lock().unwrap();
-        if pending
+        let matches = pending
             .as_ref()
-            .is_some_and(|request| request.parameter == parameter)
-        {
+            .is_some_and(|request| request.parameter == parameter);
+        if matches {
             let _ = pending.take().unwrap().sender.send(reply);
         }
+        matches
     }
 }
 
@@ -195,6 +199,7 @@ impl Bus {
                 direction,
                 homing_offset,
                 gains: Mutex::default(),
+                stale: Mutex::default(),
                 state: Mutex::default(),
                 pending: Mutex::default(),
             });

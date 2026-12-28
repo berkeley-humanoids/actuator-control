@@ -1,13 +1,14 @@
 use std::collections::HashMap;
 use std::f64::consts::PI;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use pyo3::prelude::*;
 use socketcan::{CanFrame, EmbeddedFrame, Frame};
 
 use crate::bus::{
-    Actuator, Bus, Calibration, Error, Joint, Protocol, Result, Shared, checked_round,
+    Actuator, Bus, Calibration, Error, Joint, Protocol, REPLY_TIMEOUT, Result, Shared,
+    checked_round,
 };
 
 const REQUEST_ID: u32 = 0x640;
@@ -82,7 +83,8 @@ pub(crate) fn enable(bus: &Bus, joint: &Joint) -> Result<()> {
 }
 
 pub(crate) fn disable(bus: &Bus, joint: &Joint) -> Result<()> {
-    request(bus, joint, STOP_MOTION.into(), None, None)?;
+    // A stop must not wait for stale replies.
+    exchange(bus, joint, STOP_MOTION.into(), None, None)?;
     write(bus, joint, MOTOR_ENABLE, None, 0)
 }
 
@@ -142,8 +144,32 @@ fn loop_gains(kp: f64, kd: f64) -> Result<(i32, i32)> {
     ))
 }
 
-/// Requests are `parameter [subindex] [value]`, big-endian; a command is a 1-byte parameter.
+/// Replies do not say which request they answer. After a timeout, a new request waits until the
+/// drive is silent for `REPLY_TIMEOUT`, so that a late reply cannot answer it.
 fn request(
+    bus: &Bus,
+    joint: &Joint,
+    parameter: u16,
+    subindex: Option<u16>,
+    value: Option<i32>,
+) -> Result<Vec<u8>> {
+    loop {
+        let mut stale = joint.stale.lock().unwrap();
+        let wait = stale.map_or(Duration::ZERO, |last| {
+            REPLY_TIMEOUT.saturating_sub(last.elapsed())
+        });
+        if wait.is_zero() {
+            *stale = None;
+            break;
+        }
+        drop(stale);
+        thread::sleep(wait);
+    }
+    exchange(bus, joint, parameter, subindex, value)
+}
+
+/// Requests are `parameter [subindex] [value]`, big-endian; a command is a 1-byte parameter.
+fn exchange(
     bus: &Bus,
     joint: &Joint,
     parameter: u16,
@@ -153,7 +179,11 @@ fn request(
     let mut data = parameter.to_be_bytes().to_vec();
     data.extend(subindex.map(u16::to_be_bytes).into_iter().flatten());
     data.extend(value.map(i32::to_be_bytes).into_iter().flatten());
-    bus.request(joint, None, REQUEST_ID + u32::from(joint.id), &data)
+    let reply = bus.request(joint, None, REQUEST_ID + u32::from(joint.id), &data);
+    if matches!(reply, Err(Error::Timeout(_))) {
+        *joint.stale.lock().unwrap() = Some(Instant::now());
+    }
+    reply
 }
 
 fn read(bus: &Bus, joint: &Joint, parameter: u16, subindex: Option<u16>) -> Result<i32> {
@@ -188,7 +218,10 @@ pub(crate) fn receive(shared: &Shared, frame: &CanFrame) {
         return;
     };
     if let Some(joint) = shared.joint(id as u8) {
-        joint.reply(None, Ok(payload.to_vec()));
+        let mut stale = joint.stale.lock().unwrap();
+        if !joint.reply(None, Ok(payload.to_vec())) || stale.is_some() {
+            *stale = Some(Instant::now());
+        }
     }
 }
 
@@ -249,6 +282,50 @@ mod tests {
     fn unanswered_request_times_out() {
         let (bus, _device) = testing::connect(Protocol::ERob, &[("j", 15, "eRob70")], &[]);
         assert!(matches!(bus.disable("j"), Err(Error::Timeout(_))));
+    }
+
+    #[test]
+    fn late_reply_does_not_answer_the_next_request() {
+        let (bus, device) = testing::connect(Protocol::ERob, &[("j", 15, "eRob70")], &[]);
+        let joint = bus.joint("j").unwrap();
+        let reply = |value: i32| {
+            let data = [&value.to_be_bytes()[..], &[SUCCESS]].concat();
+            device.write_frame(&frame(0x5CF, &data)).unwrap();
+        };
+        let position = read(&bus, joint, ACTUAL_POSITION, None);
+        assert!(matches!(position, Err(Error::Timeout(_))));
+        device.read_frame().unwrap();
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                thread::sleep(REPLY_TIMEOUT / 5);
+                reply(1);
+                device.read_frame().unwrap();
+                reply(2);
+            });
+            assert_eq!(read(&bus, joint, ACTUAL_SPEED, Some(1)).unwrap(), 2);
+        });
+    }
+
+    #[test]
+    fn disable_stops_at_once_after_a_timeout() {
+        let (bus, device) = testing::connect(Protocol::ERob, &[("j", 15, "eRob70")], &[]);
+        let joint = bus.joint("j").unwrap();
+        let acknowledge = || device.write_frame(&frame(0x5CF, &[SUCCESS])).unwrap();
+        assert!(read(&bus, joint, ACTUAL_POSITION, None).is_err());
+        device.read_frame().unwrap();
+        let start = Instant::now();
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                assert_eq!(hex(device.read_frame().unwrap().data()), "0084");
+                assert!(start.elapsed() < REPLY_TIMEOUT / 2);
+                acknowledge(); // the late reply to the read
+                acknowledge();
+                assert_eq!(hex(device.read_frame().unwrap().data()), "010000000000");
+                assert!(start.elapsed() >= REPLY_TIMEOUT);
+                acknowledge();
+            });
+            bus.disable("j").unwrap();
+        });
     }
 
     fn hex(data: &[u8]) -> String {
