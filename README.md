@@ -129,12 +129,19 @@ All positions, velocities, and torques in the API use the calibrated frame.
 `cargo test` runs the protocol tests. They connect each bus to a Unix socket pair that acts as
 the actuators, so they do not need CAN hardware.
 
-## Actuator catalog site
+## Actuator Database site
 
-`docs/` is a static site for GitHub Pages that helps you choose an actuator. You can
-filter and sort the catalog, plot any two properties against each other, compare up
-to four actuators, and estimate a joint's gear ratio, mass, and size from its torque
-and speed. The data is the actuator catalog of
+`docs/` is a static site for GitHub Pages that helps you choose an actuator:
+
+- `index.html`: actuator types, a selector that estimates gear ratio, mass, and size
+  from torque and speed, and an example of our bench results.
+- `catalog.html`: filter, sort, and plot all actuators.
+- `sysid.html`: the actuators that we tested on our own bench, side by side.
+- `compare.html`: up to four actuators next to each other.
+- `actuator.html`: all values of one actuator.
+- `guide.html`: definitions, trends, and limits of the data.
+
+The data is the actuator catalog of
 [Draft](https://arxiv.org/abs/2609.38405) (MIT license), 183 integrated actuators from
 datasheets, plus the actuators in `docs/data/additions.yaml`. Draft's license is kept in
 `docs/data/LICENSE`. Actuators that this library can drive (eRob and RobStride) carry a
@@ -157,6 +164,12 @@ uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
 
 To add an actuator that Draft does not have, put it in `docs/data/additions.yaml` and
 rebuild.
+
+`docs/data/tests.json` holds our own bench results, keyed by actuator id. The compare
+and System Identification pages show them next to the datasheet values. `docs/data/tests/<id>.json` holds the
+curves for the "In-house testing" section of the actuator page. To add a tested
+actuator, add an entry, a curve file, and a drawing of each load as
+`docs/assets/test-rig/<id>_<load>.png`.
 
 `docs/data/media.json` holds each actuator's product page and STEP model link, found
 on vendor sites and edited by hand. The thumbnails in `docs/assets/thumbnails/` are

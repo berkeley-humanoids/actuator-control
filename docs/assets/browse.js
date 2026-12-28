@@ -1,8 +1,9 @@
 import {
-  CATEGORIES, CATEGORY_ORDER, METRIC, METRICS, actuator_url, bind_compare_checkboxes, card_html, compare_ids,
+  CATEGORIES, CATEGORY_ORDER, METRIC, METRICS, TILES, actuator_url, bind_compare_checkboxes, card_html, compare_ids,
   escape_html, format_number, has_cad, load_catalog, mount_compare_badge, mount_compare_tray, show_load_error,
-  thumbnail_html, typical_actuator,
+  tiles_html,
 } from "./catalog.js";
+import { bind_help_placement, help_html } from "./panel.js";
 import { legend_html, render_scatter, trend_for } from "./scatter.js";
 
 const PAGE_SIZE = 24;
@@ -25,13 +26,13 @@ const SORTS = [
   { id: "name-asc", label: "Name: A to Z" },
 ];
 const DEFAULT_SORT = SORTS[0].id;
-const REPO_URL = "https://github.com/berkeley-humanoids/actuator-control";
 
 const state = {
   q: "",
   category: null,
   vendors: new Set(),
   ranges: {},
+  tested: false,
   driver: false,
   cad: false,
   status: null,
@@ -58,6 +59,7 @@ function read_url() {
   state.q = params.get("q") ?? "";
   state.category = CATEGORIES[params.get("category")] ? params.get("category") : null;
   state.vendors = new Set((params.get("vendor") ?? "").split(",").filter(Boolean));
+  state.tested = params.get("tested") === "1";
   state.driver = params.get("driver") === "1";
   state.cad = params.get("cad") === "1";
   state.status = ["fitted", "new"].includes(params.get("status")) ? params.get("status") : null;
@@ -80,6 +82,7 @@ function write_url() {
   if (state.q) params.set("q", state.q);
   if (state.category) params.set("category", state.category);
   if (state.vendors.size) params.set("vendor", [...state.vendors].join(","));
+  if (state.tested) params.set("tested", "1");
   if (state.driver) params.set("driver", "1");
   if (state.cad) params.set("cad", "1");
   if (state.status) params.set("status", state.status);
@@ -109,6 +112,7 @@ function matches(a) {
   }
   if (state.category && a.category !== state.category) return false;
   if (state.vendors.size && !state.vendors.has(a.vendor)) return false;
+  if (state.tested && !a.test) return false;
   if (state.driver && !a.driver) return false;
   if (state.cad && !has_cad(a)) return false;
   if (state.status === "fitted" && !a.fitted) return false;
@@ -147,45 +151,25 @@ function range_label(id, { min, max }) {
 
 // ── Category strip ────────────────────────────────────────────────────────────
 
-function tiles() {
-  return [
-    {
-      id: "all", label: "All actuators", filter: () => true,
-      active: () => !state.category && !state.driver && !state.status,
-      apply: () => Object.assign(state, { category: null, driver: false, status: null }),
-    },
-    ...CATEGORY_ORDER.map((category) => ({
-      id: category, label: CATEGORIES[category].name, filter: (a) => a.category === category,
-      active: () => state.category === category,
-      apply: () => { state.category = state.category === category ? null : category; },
-    })),
-    {
-      id: "driver", label: "actuator-control", filter: (a) => a.driver,
-      active: () => state.driver, apply: () => { state.driver = !state.driver; },
-    },
-    {
-      id: "new", label: "New in the catalog", filter: (a) => !a.fitted,
-      active: () => state.status === "new", apply: () => { state.status = state.status === "new" ? null : "new"; },
-    },
-  ];
+function tile_active(id) {
+  if (id === "all") return !state.category && !state.tested;
+  if (id === "tested") return state.tested;
+  return state.category === id;
+}
+
+function apply_tile(id) {
+  const selected = id !== "all" && !tile_active(id);
+  state.tested = selected && id === "tested";
+  state.category = selected && id !== "tested" ? id : null;
 }
 
 function build_strip() {
   const strip = $("#category-strip");
-  const list = tiles();
-  strip.innerHTML = list
-    .map((tile) => {
-      const members = catalog.actuators.filter(tile.filter);
-      return `<li><button class="category-tile" type="button" data-tile="${tile.id}">
-        <span class="tile-media">${thumbnail_html(typical_actuator(members), { scale_cue: false })}</span>
-        ${escape_html(tile.label)}<span class="tile-count">${members.length} items</span>
-      </button></li>`;
-    })
-    .join("");
+  strip.innerHTML = tiles_html(catalog.actuators);
   strip.addEventListener("click", (event) => {
     const button = event.target.closest("[data-tile]");
     if (!button) return;
-    list.find((tile) => tile.id === button.dataset.tile).apply();
+    apply_tile(button.dataset.tile);
     state.shown = PAGE_SIZE;
     render();
   });
@@ -223,6 +207,7 @@ function section_html(section) {
   if (section === "status") {
     const count = (filter) => catalog.actuators.filter(filter).length;
     return `<div class="filter-section"><h3>Software and data</h3><ul class="option-list">
+      ${option("checkbox", "tested", "1", "Tested in-house", state.tested, count((a) => a.test))}
       ${option("checkbox", "driver", "1", "Works with actuator-control", state.driver, count((a) => a.driver))}
       ${option("checkbox", "cad", "1", "Has a 3D model (STEP)", state.cad, count(has_cad))}
       </ul><ul class="option-list" style="margin-top: 8px">
@@ -255,6 +240,7 @@ function on_filter_input(event) {
   if (filter === "sort") state.sort = input.value;
   else if (filter === "category") state.category = input.value || null;
   else if (filter === "vendor") input.checked ? state.vendors.add(input.value) : state.vendors.delete(input.value);
+  else if (filter === "tested") state.tested = input.checked;
   else if (filter === "driver") state.driver = input.checked;
   else if (filter === "cad") state.cad = input.checked;
   else if (filter === "status") state.status = input.value || null;
@@ -393,7 +379,8 @@ function close_drawer() {
 
 function clear_filters() {
   Object.assign(state, {
-    q: "", category: null, vendors: new Set(), ranges: {}, driver: false, cad: false, status: null,
+    q: "", category: null, vendors: new Set(), ranges: {}, tested: false, driver: false, cad: false,
+    status: null,
   });
   $(".nav-search input").value = "";
   state.shown = PAGE_SIZE;
@@ -408,6 +395,7 @@ function active_chips() {
   }
   if (state.category) chips.push({ label: CATEGORIES[state.category].name, clear: () => { state.category = null; } });
   for (const vendor of state.vendors) chips.push({ label: vendor, clear: () => state.vendors.delete(vendor) });
+  if (state.tested) chips.push({ label: "Tested in-house", clear: () => { state.tested = false; } });
   if (state.driver) chips.push({ label: "Works with actuator-control", clear: () => { state.driver = false; } });
   if (state.cad) chips.push({ label: "Has a 3D model", clear: () => { state.cad = false; } });
   if (state.status) {
@@ -477,24 +465,29 @@ function render_chart(items) {
       .map((m) => `<option value="${m.id}" ${m.id === selected ? "selected" : ""}>${escape_html(m.label)}</option>`)
       .join("");
     body.innerHTML = `<div class="chart-panel">
-      <div class="chart-controls">
-        <label>Horizontal <select class="field-select" data-axis="x">${options(state.x)}</select></label>
-        <label>Vertical <select class="field-select" data-axis="y">${options(state.y)}</select></label>
-        <button class="text-button" type="button" data-swap style="font-size: 13px">Swap axes</button>
+      <div class="panel-title">
+        <div class="chart-controls">
+          <label>Horizontal <select class="field-select" data-axis="x">${options(state.x)}</select></label>
+          <label>Vertical <select class="field-select" data-axis="y">${options(state.y)}</select></label>
+          <button class="text-button" type="button" data-swap style="font-size: 13px">Swap axes</button>
+        </div>
+        ${help_html("help-chart", "About this chart", "")}
       </div>
       <div id="chart-legend"></div>
       <div class="chart" id="chart"></div>
-      <p class="chart-note" id="chart-note"></p>
     </div>`;
+    bind_help_placement();
   }
   const has_trend = Boolean(trend_for(state.x, state.y, catalog.trends));
   const plotted = items.filter((a) => METRIC[state.x].value(a) > 0 && METRIC[state.y].value(a) > 0);
   $("#chart-legend").innerHTML = legend_html(plotted, has_trend);
   render_scatter($("#chart"), { actuators: items, x: state.x, y: state.y, trends: catalog.trends });
   const missing = items.length - plotted.length;
-  $("#chart-note").textContent = `Log scales. Hover a point for details and click it to open the actuator.` +
-    (missing ? ` ${missing} of ${items.length} actuators do not publish both values and are not shown.` : "") +
-    (has_trend ? " The line is the trend Draft fitted to the 103 geared actuators of the paper." : "");
+  $("#help-chart").innerHTML = `<strong>How it works</strong>Each point is one actuator at its published values, on
+    log scales.${missing ? ` ${missing} of ${items.length} actuators do not publish both values and are not shown.` : ""}
+    <strong>How to read it</strong>Hover a point for details. Click it to open the actuator.
+    ${has_trend ? "The line is the trend Draft fitted to the 103 geared actuators of the paper." : ""}`;
+  if (missing) $("#result-count").innerHTML = `<strong>${plotted.length}</strong> of ${items.length} items plotted`;
   $("#pager").hidden = true;
 }
 
@@ -502,11 +495,14 @@ function render_chart(items) {
 
 function render_head(count) {
   const vendors = new Set(catalog.actuators.map((a) => a.vendor)).size;
-  let title = "Actuators.";
-  let subtitle = `Compare ${catalog.actuators.length} joint modules from ${vendors} vendors.`;
+  let title = "Catalog.";
+  let subtitle = `${catalog.actuators.length} joint modules from ${vendors} vendors.`;
   if (state.category) {
     title = `${CATEGORIES[state.category].name}.`;
     subtitle = `${CATEGORIES[state.category].reduction} reduction. ${CATEGORIES[state.category].tagline}`;
+  } else if (state.tested) {
+    title = "Tested in-house.";
+    subtitle = "Open one to see its bench results.";
   } else if (state.driver) {
     title = "Works with actuator-control.";
     subtitle = "eRob and RobStride modules this library drives over CAN.";
@@ -515,21 +511,21 @@ function render_head(count) {
     subtitle = "Added after the Draft paper, so not part of its fitted trends.";
   }
   $("#page-title").innerHTML = `${escape_html(title)} <span class="muted">${escape_html(subtitle)}</span>`;
-  document.title = `${title.replace(/\.$/, "")} · Actuator Control`;
+  document.title = `${title.replace(/\.$/, "")} · Actuator DB`;
 
-  const crumbs = [`<li><a href="${REPO_URL}">actuator-control</a></li>`];
+  const crumbs = [`<li><a href="./">Home</a></li>`];
   if (state.category) {
-    crumbs.push(`<li><a href="./">Actuators</a></li>`,
+    crumbs.push(`<li><a href="catalog.html">Catalog</a></li>`,
       `<li aria-current="page">${CATEGORIES[state.category].name}</li>`);
   } else {
-    crumbs.push(`<li aria-current="page">Actuators</li>`);
+    crumbs.push(`<li aria-current="page">Catalog</li>`);
   }
   $("#breadcrumb").innerHTML = crumbs.join("");
 
   $("#result-count").innerHTML = `<strong>${count}</strong> ${count === 1 ? "item" : "items"}`;
   $("#drawer-apply").textContent = `View ${count} ${count === 1 ? "result" : "results"}`;
-  for (const tile of tiles()) {
-    document.querySelector(`[data-tile="${tile.id}"]`).setAttribute("aria-pressed", String(tile.active()));
+  for (const { id } of TILES) {
+    document.querySelector(`[data-tile="${id}"]`).setAttribute("aria-pressed", String(tile_active(id)));
   }
   for (const button of document.querySelectorAll("[data-view]")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === state.view));

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Compare actuators · Actuator Control</title>
+  <title>Compare · Actuator DB</title>
   <meta name="description" content="Compare up to four integrated rotary actuators side by side.">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="stylesheet" href="assets/style.css">
   <script type="module" src="assets/compare.js"></script>
 </head>
@@ -14,15 +14,15 @@
     <div class="container">
       <a class="brand" href="./">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.4" fill="currentColor"/><g fill="currentColor"><circle cx="10" cy="4.8" r="1"/><circle cx="14.5" cy="7.4" r="1"/><circle cx="14.5" cy="12.6" r="1"/><circle cx="10" cy="15.2" r="1"/><circle cx="5.5" cy="12.6" r="1"/><circle cx="5.5" cy="7.4" r="1"/></g></svg>
-        <span class="brand-name">Actuator Control</span>
+        <span class="brand-name">Actuator Database</span>
       </a>
       <ul class="nav-links">
-        <li><a href="./">Catalog</a></li>
+        <li><a href="catalog.html">Catalog</a></li>
+        <li><a href="sysid.html"><span class="nav-long">System Identification</span><span class="nav-short">Sys ID</span></a></li>
         <li><a href="compare.html" aria-current="page">Compare <span class="nav-count" data-compare-count hidden></span></a></li>
-        <li><a href="guide.html">Guide</a></li>
-        <li class="wide-only"><a href="https://github.com/berkeley-humanoids/actuator-control">GitHub</a></li>
+        <li><a href="https://github.com/berkeley-humanoids/actuator-control">GitHub</a></li>
       </ul>
-      <form class="nav-search" action="./" role="search">
+      <form class="nav-search" action="catalog.html" role="search">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.2 10.2L15 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <input type="search" name="q" placeholder="Search actuators" aria-label="Search actuators" autocomplete="off">
       </form>
@@ -41,8 +41,8 @@
     <div class="container">
       <p>
         Data: the actuator catalog of <a href="https://arxiv.org/abs/2609.38405">Draft: A Parametric Tool for Robot
-        Design Exploration</a> (Nguyen, Coelho, and Kim, 2026), MIT license. Values are vendor datasheet numbers, not
-        bench measurements. Check the linked datasheet before you buy.
+        Design Exploration</a> (Nguyen, Coelho, and Kim, 2026), MIT license. Values are vendor datasheet numbers,
+        except where a section says that we tested the actuator in-house. Check the linked datasheet before you buy.
       </p>
       <p>
         Images: line-art renders of each actuator's STEP model, from the vendor or, for ENCOS, the step.parts
@@ -50,7 +50,8 @@
         does not host them.
       </p>
       <div class="footer-links">
-        <a href="./">Catalog</a><a href="compare.html">Compare</a><a href="guide.html">Guide</a>
+        <a href="catalog.html">Catalog</a><a href="sysid.html">System Identification</a><a href="compare.html">Compare</a>
+        <a href="guide.html">Selection guide</a>
         <a href="https://github.com/berkeley-humanoids/actuator-control">actuator-control on GitHub</a>
       </div>
     </div>
