@@ -135,9 +135,10 @@ the actuators, so they do not need CAN hardware.
 filter and sort the catalog, plot any two properties against each other, compare up
 to four actuators, and estimate a joint's gear ratio, mass, and size from its torque
 and speed. The data is the actuator catalog of
-[Draft](https://arxiv.org/abs/2609.38405) (MIT license): 183 integrated actuators from
-datasheets. Its license is kept in `docs/data/LICENSE`. Actuators that this library
-can drive (eRob and RobStride) carry a badge.
+[Draft](https://arxiv.org/abs/2609.38405) (MIT license), 183 integrated actuators from
+datasheets, plus the actuators in `docs/data/additions.yaml`. Draft's license is kept in
+`docs/data/LICENSE`. Actuators that this library can drive (eRob and RobStride) carry a
+badge.
 
 To preview the site locally:
 
@@ -153,6 +154,9 @@ To rebuild `docs/data/actuators.json` from a checkout of the Draft repository:
 ```bash
 uv run --no-project --with pyyaml python docs/build_catalog.py /path/to/draft
 ```
+
+To add an actuator that Draft does not have, put it in `docs/data/additions.yaml` and
+rebuild.
 
 `docs/data/media.json` holds each actuator's product page and STEP model link, found
 on vendor sites and edited by hand. The thumbnails in `docs/assets/thumbnails/` are

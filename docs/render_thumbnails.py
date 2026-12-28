@@ -81,6 +81,12 @@ def read_step(path: Path):
 def bounding_size(shape) -> float:
     box = Bnd_Box()
     BRepBndLib.Add_s(shape, box)
+    if box.IsOpen():  # stray unbounded surfaces: measure the solids alone
+        box = Bnd_Box()
+        explorer = TopExp_Explorer(shape, TopAbs_SOLID)
+        while explorer.More():
+            BRepBndLib.Add_s(explorer.Current(), box)
+            explorer.Next()
     x0, y0, z0, x1, y1, z1 = box.Get()
     return math.dist((x0, y0, z0), (x1, y1, z1))
 
