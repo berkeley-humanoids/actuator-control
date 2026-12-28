@@ -4,7 +4,7 @@ import argparse
 import math
 import time
 
-from actuator_control import Actuator, DamiaoBus, DamiaoParameterType
+from actuator_control import Actuator, DamiaoBus, DamiaoParameter
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--channel", default="can0")
@@ -15,8 +15,8 @@ bus = DamiaoBus(channel=args.channel, actuators={"joint": Actuator(id=args.id, m
 bus.connect()
 try:
     bus.disable("joint")
-    bus.write("joint", DamiaoParameterType.CAN_TIMEOUT, 2000)  # 100 ms
-    start_position = bus.get_position("joint")
+    bus.write("joint", DamiaoParameter.CAN_TIMEOUT, 2000)  # 100 ms
+    start_position = bus.get_state("joint").position
     bus.enable("joint")
     start = time.perf_counter()
     while True:

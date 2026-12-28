@@ -4,8 +4,7 @@ Identify the parameters of a motor on a load rig, and check the resulting MuJoCo
 did not use. The scripts support the RobStride RS00, RS02, RS05 and RS06, and the Damiao J4340P and J6248P. The
 text describes the RobStride motors. For the differences, see [Damiao motors](#damiao-motors).
 
-The motor runs its own PD loop, as on the robot. The scripts send position targets at 200 Hz and hold
-each one for a 50 Hz policy step.
+The motor runs its own PD loop. The scripts send commands at 200 Hz and change the position target at 50 Hz.
 
 | File | Purpose |
 |---|---|
@@ -28,12 +27,11 @@ current gains makes every recording after step 2 invalid.
 | 2. Tune | Run `tune.py`. It tunes the current loop, then tests the position loop with those gains | `0-0`, then `--check` on `200-200` | Quiet at 10, 20 and 30 Hz on both loads |
 | 3. Record | Run `collect.py` with the tuned gains at two natural frequencies | `0-0`, `200-200`, `400-0`, and `400-200` held out | No missed replies, no faults |
 | 4. Fit | Run `fit.py`. It fits one parameter set for all loads and both natural frequencies | none | The held-out error is far below the tracking error |
-| 5. Confirm | Repeat steps 2 to 4 on a second motor, then play a new signal on the robot | all, then the robot | The same parameters predict both |
+| 5. Confirm | Repeat steps 2 to 4 on a second motor of the same model | all | The same parameters predict both motors |
 
-**Natural frequency.** The training code sets `kp = I * w^2` and `kd = 2 * zeta * I * w` with `zeta = 2`.
-`I` is `gain_armature` in `rig.py`, and `w` is the natural frequency in rad/s. In step 3, use the natural
-frequency of the robot and one other. A model that fits only one of them hides an error in the delay or
-the armature.
+**Natural frequency.** One number sets both gains: `kp = I * w^2` and `kd = 2 * zeta * I * w` with `zeta = 2`.
+`I` is `gain_armature` in `rig.py`, and `w` is the natural frequency in rad/s. In step 3, use two natural
+frequencies. A model that fits only one of them hides an error in the delay or the armature.
 
 **Two armatures.** `gain_armature` sets `kp` and `kd`. The fitted `armature` describes the simulated
 joint. Do not copy the fitted value into `gain_armature`. A lag in the motor looks like extra armature,
@@ -115,8 +113,8 @@ gains at the end and never saves the new ones in the motor.
 
 > [!IMPORTANT]
 > A high `kd` can make the motor ring with the tuned gains, even with `kp` at 0. On our bench, the RS00 rang
-> at `kd` 3.5, the RS05 at 1.5 and the RS06 at 20. Before you save the new gains on a robot motor, lower every
-> `kd` on the robot to a tested value. Include the damping at start-up and shutdown.
+> at `kd` 3.5, the RS05 at 1.5 and the RS06 at 20. Before you save the new gains in a motor, lower every `kd`
+> that you command to a tested value. Include the damping at start-up and shutdown.
 
 RobStride does not document the D-axis messages and the oscilloscope. They work with the firmware
 0.0.3.36 of the RS00, 0.2.3.36 of the RS02, 0.5.0.17 of the RS05 and 0.6.0.18 of the RS06. `tune.py` stops
@@ -176,8 +174,8 @@ The printed command period must stay close to 5 ms, and the script must report n
 replies. If not, close other programs and repeat the run. In a simulated J4340P with 5 % missed replies, the
 fitted armature was 13 % too high.
 
-Compare the printed motor settings with those of a motor on the robot. Torque and current limits stay
-in the motor after a power cycle.
+Compare the printed motor settings with those of the motors that you want to model. Torque and current
+limits stay in the motor after a power cycle.
 
 ## Fit
 
@@ -188,27 +186,27 @@ uv run python fit.py data/rs-05_tuned/{0-0,200-200,400-0}_multisine_{10,20}hz_0.
 The script fits two simulations and writes `fit.json` and `fit.png` next to the recordings:
 
 - **physical** (Euler, 1 ms) approximates the continuous PD loop in the motor.
-- **training** (`implicitfast`, 5 ms) matches MuJoCo's `position` actuator, as mjlab's `BuiltinPositionActuator` steps it.
-  It fits each delay in `TRAINING_DELAY_STEPS` and keeps the best one.
+- **mjlab** (`implicitfast`, 5 ms) matches MuJoCo's `position` actuator, as mjlab's `BuiltinPositionActuator` steps it.
+  It fits each delay in `MJLAB_DELAY_STEPS` and keeps the best one.
 
 > [!IMPORTANT]
-> The training values belong to one actuator model, timestep, and pair of gains. If your simulator uses
+> The mjlab values belong to one actuator model, timestep, and pair of gains. If your simulator uses
 > another integrator or timestep, change `SIMULATIONS` and fit again. Use `armature` and `delay` from the same
 > fit.
 
 `armature` is an effective value at these gains, not the rotor inertia, because a lag in the motor torque
-looks like extra inertia. If your training code computes `kp`, `kd`, or the action scale from the armature,
-keep them at the deployed values.
+looks like extra inertia. If your simulation computes `kp` or `kd` from the armature, keep them at the values
+that the motor uses.
 
-| Parameter | Use in training |
+| Parameter | Use in mjlab |
 |---|---|
 | `armature`, `frictionloss`, `damping` | Joint attributes |
-| `torque_scale` | None. The training fit keeps it at 1, so the gains stay the deployed ones |
+| `torque_scale` | None. The mjlab fit keeps it at 1, so the gains stay those of the motor |
 | `delay` | Delay of the position target, a whole number of timesteps |
 | `gravity_angle` | None. Motor position at which the arm hangs straight down |
 
-`delay` runs from sending a command to receiving the response, on this bus. Measure it again on the
-robot, where more motors share the bus.
+`delay` runs from sending a command to receiving the response, with one motor on the bus. Measure it again if
+more motors share the bus.
 
 ### Read the result
 
@@ -229,9 +227,8 @@ Use `--motor dm-j4340p` or `--motor dm-j6248p`. These motors have more armature 
 motors, so `rig.py` gives them stronger test signals and heavier loads.
 
 > [!IMPORTANT]
-> The motor limits `kd` to 5 N*m*s/rad. At 5 Hz, the training code computes 5.03 for the J4340P and 18.8 for the
-> J6248P. The J6248P therefore runs with about a quarter of the damping that the training code assumes.
-> `rig.py` applies the same limit.
+> The motor limits `kd` to 5 N*m*s/rad, and `rig.py` applies the same limit. At 5 Hz, the damping ratio of 2 needs
+> 5.03 for the J4340P and 18.8 for the J6248P. The J6248P therefore runs with about a quarter of that damping.
 
 ### Set up the motor
 

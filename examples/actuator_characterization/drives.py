@@ -7,11 +7,11 @@ import numpy as np
 
 from actuator_control import (
     Actuator,
-    BusBase,
+    Bus,
     DamiaoBus,
-    DamiaoParameterType,
+    DamiaoParameter,
     RobstrideBus,
-    RobstrideParameterType,
+    RobstrideParameter,
 )
 
 NAME = "motor"
@@ -34,7 +34,7 @@ class CurrentBandwidth:
 
 @dataclass(frozen=True)
 class Drive:
-    bus: type[BusBase]
+    bus: type[Bus]
     required: dict[str, int]  # settings that every test needs
     settings: dict[str, int]
     gains: type
@@ -45,20 +45,20 @@ ROBSTRIDE = Drive(
     bus=RobstrideBus,
     required={"can_timeout": CAN_TIMEOUT, "mode": 0},
     settings={
-        "mode": RobstrideParameterType.MODE,
-        "torque_limit": RobstrideParameterType.TORQUE_LIMIT,
-        "current_limit": RobstrideParameterType.CURRENT_LIMIT,
-        "current_kp": RobstrideParameterType.CURRENT_KP,
-        "current_ki": RobstrideParameterType.CURRENT_KI,
-        "current_filter_gain": RobstrideParameterType.CURRENT_FILTER_GAIN,
-        "bus_voltage": RobstrideParameterType.VBUS,
-        "can_timeout": RobstrideParameterType.CAN_TIMEOUT,
+        "mode": RobstrideParameter.MODE,
+        "torque_limit": RobstrideParameter.TORQUE_LIMIT,
+        "current_limit": RobstrideParameter.CURRENT_LIMIT,
+        "current_kp": RobstrideParameter.CURRENT_KP,
+        "current_ki": RobstrideParameter.CURRENT_KI,
+        "current_filter_gain": RobstrideParameter.CURRENT_FILTER_GAIN,
+        "bus_voltage": RobstrideParameter.VBUS,
+        "can_timeout": RobstrideParameter.CAN_TIMEOUT,
     },
     gains=CurrentGains,
     gain_parameters={
-        "kp": RobstrideParameterType.CURRENT_KP,
-        "ki": RobstrideParameterType.CURRENT_KI,
-        "filter": RobstrideParameterType.CURRENT_FILTER_GAIN,
+        "kp": RobstrideParameter.CURRENT_KP,
+        "ki": RobstrideParameter.CURRENT_KI,
+        "filter": RobstrideParameter.CURRENT_FILTER_GAIN,
     },
 )
 
@@ -66,25 +66,25 @@ DAMIAO = Drive(
     bus=DamiaoBus,
     required={"can_timeout": CAN_TIMEOUT, "mode": 1},
     settings={
-        "firmware": DamiaoParameterType.FIRMWARE_VERSION,
-        "mode": DamiaoParameterType.CONTROL_MODE,
-        "position_range": DamiaoParameterType.POSITION_RANGE,
-        "velocity_range": DamiaoParameterType.VELOCITY_RANGE,
-        "torque_range": DamiaoParameterType.TORQUE_RANGE,
-        "torque_constant": DamiaoParameterType.TORQUE_CONSTANT,
-        "gear_ratio": DamiaoParameterType.GEAR_RATIO,
-        "gear_efficiency": DamiaoParameterType.GEAR_EFFICIENCY,
-        "flux_linkage": DamiaoParameterType.FLUX_LINKAGE,
-        "resistance": DamiaoParameterType.PHASE_RESISTANCE,
-        "inductance": DamiaoParameterType.PHASE_INDUCTANCE,
-        "current_bandwidth": DamiaoParameterType.CURRENT_BANDWIDTH,
-        "current_limit": DamiaoParameterType.OVERCURRENT_THRESHOLD,
-        "max_current": DamiaoParameterType.MAX_CURRENT,
-        "bus_voltage": DamiaoParameterType.BUS_VOLTAGE,
-        "can_timeout": DamiaoParameterType.CAN_TIMEOUT,
+        "firmware": DamiaoParameter.FIRMWARE_VERSION,
+        "mode": DamiaoParameter.CONTROL_MODE,
+        "position_range": DamiaoParameter.POSITION_RANGE,
+        "velocity_range": DamiaoParameter.VELOCITY_RANGE,
+        "torque_range": DamiaoParameter.TORQUE_RANGE,
+        "torque_constant": DamiaoParameter.TORQUE_CONSTANT,
+        "gear_ratio": DamiaoParameter.GEAR_RATIO,
+        "gear_efficiency": DamiaoParameter.GEAR_EFFICIENCY,
+        "flux_linkage": DamiaoParameter.FLUX_LINKAGE,
+        "resistance": DamiaoParameter.PHASE_RESISTANCE,
+        "inductance": DamiaoParameter.PHASE_INDUCTANCE,
+        "current_bandwidth": DamiaoParameter.CURRENT_BANDWIDTH,
+        "current_limit": DamiaoParameter.OVERCURRENT_THRESHOLD,
+        "max_current": DamiaoParameter.MAX_CURRENT,
+        "bus_voltage": DamiaoParameter.BUS_VOLTAGE,
+        "can_timeout": DamiaoParameter.CAN_TIMEOUT,
     },
     gains=CurrentBandwidth,
-    gain_parameters={"bandwidth": DamiaoParameterType.CURRENT_BANDWIDTH},
+    gain_parameters={"bandwidth": DamiaoParameter.CURRENT_BANDWIDTH},
 )
 
 
@@ -92,11 +92,11 @@ def drive_of(motor: str) -> Drive:
     return DAMIAO if motor.startswith("dm-") else ROBSTRIDE
 
 
-def open_bus(channel: str, motor_id: int, motor: str) -> BusBase:
+def open_bus(channel: str, motor_id: int, motor: str) -> Bus:
     return drive_of(motor).bus(channel, {NAME: Actuator(id=motor_id, model=motor)})
 
 
-def prepare(bus: BusBase, drive: Drive) -> dict[str, float]:
+def prepare(bus: Bus, drive: Drive) -> dict[str, float]:
     """Set what every test needs until the next power cycle, and return all settings."""
     bus.disable(NAME)
     for name, value in drive.required.items():
@@ -114,11 +114,11 @@ def prepare(bus: BusBase, drive: Drive) -> dict[str, float]:
     return settings
 
 
-def read_current_gains(bus: BusBase, drive: Drive) -> CurrentGains | CurrentBandwidth:
+def read_current_gains(bus: Bus, drive: Drive) -> CurrentGains | CurrentBandwidth:
     return drive.gains(**{name: bus.read(NAME, parameter) for name, parameter in drive.gain_parameters.items()})
 
 
-def write_current_gains(bus: BusBase, drive: Drive, gains: CurrentGains | CurrentBandwidth) -> None:
+def write_current_gains(bus: Bus, drive: Drive, gains: CurrentGains | CurrentBandwidth) -> None:
     """Change the gains until the next power cycle."""
     bus.disable(NAME)
     for name, parameter in drive.gain_parameters.items():

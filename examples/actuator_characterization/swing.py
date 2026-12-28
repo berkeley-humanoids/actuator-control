@@ -51,7 +51,7 @@ if __name__ == "__main__":
     bus.connect()
     try:
         prepare(bus, drive_of(args.motor))
-        start_position = bus.get_position(NAME)
+        start_position = bus.get_state(NAME).position
         if abs(start_position) + MAX_POSITION > POSITION_RANGE:
             raise RuntimeError(
                 f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand"

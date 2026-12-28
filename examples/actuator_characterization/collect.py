@@ -7,9 +7,9 @@ from pathlib import Path
 
 import numpy as np
 from drives import NAME, drive_of, open_bus, prepare, read_current_gains, write_current_gains
-from rig import COMMAND_FREQUENCY, LOADS, MOTORS, POLICY_FREQUENCY, position_gains
+from rig import COMMAND_FREQUENCY, LOADS, MOTORS, TARGET_FREQUENCY, position_gains
 
-from actuator_control import BusBase
+from actuator_control import Bus
 
 SIGNALS = ("multisine", "steps", "torque")
 REPEATS = 2  # the difference between repeats is the repeatability of the rig
@@ -23,20 +23,20 @@ REST_TIME = 2.0  # s, the arm comes to rest before each signal
 
 def multisine(rng: np.random.Generator, max_frequency: float) -> np.ndarray:
     """16 s of broadband motion, then 4 s of slow motion that is dominated by friction."""
-    times = np.arange(0, 16, 1 / POLICY_FREQUENCY)
+    times = np.arange(0, 16, 1 / TARGET_FREQUENCY)
     frequencies = np.geomspace(0.2, max_frequency, 10)[:, None]
     phases = rng.uniform(0, 2 * np.pi, (10, 1))
     fast = (np.sin(2 * np.pi * frequencies * times + phases) / frequencies**0.4).sum(axis=0)
     fast *= 0.6 / np.abs(fast).max()
     fast *= np.clip(np.minimum(times, times[-1] - times) / 0.5, 0, 1)
-    slow = 0.3 * np.sin(2 * np.pi * 0.5 * np.arange(0, 4, 1 / POLICY_FREQUENCY))
+    slow = 0.3 * np.sin(2 * np.pi * 0.5 * np.arange(0, 4, 1 / TARGET_FREQUENCY))
     return np.concatenate([fast, slow])
 
 
 def steps(rng: np.random.Generator) -> np.ndarray:
     """20 s of random targets, each held for 0.1 s to 0.6 s."""
-    targets = np.repeat(rng.uniform(-0.2, 0.2, 200), rng.integers(5, 31, 200))[: 20 * POLICY_FREQUENCY]
-    targets[-POLICY_FREQUENCY // 2 :] = 0
+    targets = np.repeat(rng.uniform(-0.2, 0.2, 200), rng.integers(5, 31, 200))[: 20 * TARGET_FREQUENCY]
+    targets[-TARGET_FREQUENCY // 2 :] = 0
     return targets
 
 
@@ -48,7 +48,7 @@ def torque_pulses(rng: np.random.Generator) -> np.ndarray:
 
 
 def track(
-    bus: BusBase,
+    bus: Bus,
     targets: np.ndarray,
     torques: np.ndarray,
     kp: float,
@@ -98,7 +98,7 @@ def track(
     return log
 
 
-def stop(bus: BusBase, kd: float) -> None:
+def stop(bus: Bus, kd: float) -> None:
     """Damp the arm for 1 s, then disable the motor."""
     try:
         for _ in range(COMMAND_FREQUENCY):
@@ -169,15 +169,15 @@ if __name__ == "__main__":
                 torques = motor.strength * np.tile(torque_pulses(rng), REPEATS)
                 targets = np.zeros(len(torques))
             else:
-                policy_targets = multisine(rng, LOADS[args.load].max_frequency) if signal == "multisine" else steps(rng)
-                targets = np.tile(np.repeat(policy_targets, COMMAND_FREQUENCY // POLICY_FREQUENCY), REPEATS)
+                held_targets = multisine(rng, LOADS[args.load].max_frequency) if signal == "multisine" else steps(rng)
+                targets = np.tile(np.repeat(held_targets, COMMAND_FREQUENCY // TARGET_FREQUENCY), REPEATS)
                 targets *= motor.amplitude
                 torques = np.zeros(len(targets))
 
             print(f"\n{path.stem}, {len(targets) / COMMAND_FREQUENCY:.0f} s", flush=True)
             time.sleep(REST_TIME)
             bus.disable(NAME)
-            start_position = bus.get_position(NAME)
+            start_position = bus.get_state(NAME).position
             if abs(start_position) + MAX_POSITION > POSITION_RANGE:
                 raise RuntimeError(
                     f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand"

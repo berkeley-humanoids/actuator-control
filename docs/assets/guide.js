@@ -1,5 +1,3 @@
-// Guide page: per-category medians and the trend-based sizing calculator.
-
 import {
   CATEGORIES, CATEGORY_ORDER, actuator_url, escape_html, format_number, load_catalog, median, mount_compare_badge,
   show_load_error, thumbnail_html, trend_envelope, trend_gear_ratio, trend_mass_kg, typical_actuator,

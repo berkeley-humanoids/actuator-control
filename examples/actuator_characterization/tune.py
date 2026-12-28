@@ -29,7 +29,7 @@ from rig import LOADS, MOTORS, mounted_load, position_gains
 from scipy.optimize import least_squares
 from scope import LOOP_PERIOD, SCOPE_TICKS, Scope
 
-from actuator_control import BusBase, RobstrideBus
+from actuator_control import Bus, RobstrideBus
 
 # Current loop
 MIN_FILTER = 0.1  # the factory value
@@ -158,10 +158,10 @@ def tune_current_loop(
 
     def play(name: str, gains: CurrentGains, hold: float, steps: int) -> dict[str, np.ndarray]:
         write_current_gains(bus, ROBSTRIDE, gains)
-        position = bus.get_position(NAME)
+        position = bus.get_state(NAME).position
         record = scope.record(current_targets(rated_current, hold, steps), CURRENT_LIMIT * rated_current)
         bus.disable(NAME)  # returns the new position
-        motion = abs(bus.get_position(NAME) - position)
+        motion = abs(bus.get_state(NAME).position - position)
         np.savez(folder / f"current_{name}.npz", **record, **asdict(gains), shaft_motion=motion)
         if not record["tripped"]:
             if np.mean(np.diff(record["tick"]) != SCOPE_TICKS) > 0.01:
@@ -235,11 +235,11 @@ def must_stop(torques: np.ndarray, phase: float, noise: float) -> bool:
     return latest > max(STEADY_RIPPLE, NOISE_FACTOR * noise) and (phase > 0.09 or (phase > 0.065 and not decays))
 
 
-def pulse_test(bus: BusBase, motor: str, kp: float, kd: float, inertia: float) -> tuple[bool, dict[str, np.ndarray]]:
+def pulse_test(bus: Bus, motor: str, kp: float, kd: float, inertia: float) -> tuple[bool, dict[str, np.ndarray]]:
     """Hold the pose, apply torque pulses, and return whether the motor stayed quiet."""
     bus.disable(NAME)
     time.sleep(0.6)
-    start_position = bus.get_position(NAME)
+    start_position = bus.get_state(NAME).position
     if abs(start_position) + MAX_POSITION > POSITION_RANGE:
         raise RuntimeError(f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand")
     strength, max_speed = MOTORS[motor].strength, MOTORS[motor].max_speed
@@ -304,7 +304,7 @@ def pulse_test(bus: BusBase, motor: str, kp: float, kd: float, inertia: float) -
 
 
 def position_ladder(
-    bus: BusBase, gains: CurrentGains | CurrentBandwidth, motor: str, load: str, folder: Path, name: str, highest: int
+    bus: Bus, gains: CurrentGains | CurrentBandwidth, motor: str, load: str, folder: Path, name: str, highest: int
 ) -> dict:
     """Raise the natural frequency of kp and kd until the motor rings or the highest value in Hz is quiet."""
     write_current_gains(bus, drive_of(motor), gains)
@@ -332,7 +332,7 @@ def choose(tested: list[dict], motor: str) -> dict | None:
     return max(passed, key=lambda result: (result["quiet"], result["bandwidth"]), default=None)
 
 
-def tune_position_loop(bus: BusBase, results: list[dict], motor: str, load: str, folder: Path) -> tuple:
+def tune_position_loop(bus: Bus, results: list[dict], motor: str, load: str, folder: Path) -> tuple:
     """Return every tested result and the chosen one."""
     tested = []
     for result in results[: -CANDIDATES - 1 : -1]:
