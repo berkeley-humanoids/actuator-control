@@ -182,12 +182,18 @@ impl Bus {
                     "calibration direction of {name:?} must be 1 or -1, got {direction}"
                 )));
             }
+            let homing_offset = values.get("homing_offset").copied().unwrap_or(0.0);
+            if !homing_offset.is_finite() {
+                return Err(Error::InvalidValue(format!(
+                    "calibration homing_offset of {name:?} must be finite, got {homing_offset}"
+                )));
+            }
             joints.push(Joint {
                 name,
                 id,
                 model,
                 direction,
-                homing_offset: values.get("homing_offset").copied().unwrap_or(0.0),
+                homing_offset,
                 gains: Mutex::default(),
                 state: Mutex::default(),
                 pending: Mutex::default(),
@@ -342,6 +348,12 @@ impl Bus {
         torque: f64,
     ) -> Result<()> {
         let joint = self.joint(actuator)?;
+        let command = [position, kp, kd, velocity, torque];
+        if !command.iter().all(|value| value.is_finite()) {
+            return Err(Error::InvalidValue(format!(
+                "MIT command of {actuator:?} must be finite, got {command:?}"
+            )));
+        }
         match self.protocol {
             Protocol::ERob => erob::write_mit_control(self, joint, position, kp, kd),
             Protocol::Robstride => {
@@ -493,6 +505,16 @@ mod tests {
         );
         assert!(matches!(invalid, Err(Error::InvalidValue(_))));
 
+        let homing_offset = HashMap::from([("homing_offset".to_string(), f64::NAN)]);
+        let calibration = HashMap::from([("a".to_string(), homing_offset)]);
+        let not_finite = Bus::new(
+            "can0".into(),
+            Protocol::ERob,
+            actuators(&[("a", 1)]),
+            Some(calibration),
+        );
+        assert!(matches!(not_finite, Err(Error::InvalidValue(_))));
+
         let calibration = HashMap::from([("b".to_string(), HashMap::new())]);
         let unknown = Bus::new(
             "can0".into(),
@@ -515,6 +537,31 @@ mod tests {
         assert!(matches!(bus.enable("a"), Err(Error::Connection(_))));
         assert!(matches!(bus.enable("b"), Err(Error::UnknownActuator(_))));
         assert_eq!(bus.get_state("a").unwrap(), None);
+    }
+
+    #[test]
+    fn mit_command_that_is_not_finite_sends_nothing() {
+        for protocol in [
+            Protocol::ERob,
+            Protocol::Robstride,
+            Protocol::Sito {
+                feedback_interval_ms: 10,
+            },
+        ] {
+            let (bus, device) = testing::connect(protocol, &[("a", 1, "")], &[]);
+            for value in [f64::NAN, f64::INFINITY] {
+                for field in 0..5 {
+                    let mut command = [0.0; 5];
+                    command[field] = value;
+                    let [position, kp, kd, velocity, torque] = command;
+                    assert!(matches!(
+                        bus.write_mit_control("a", position, kp, kd, velocity, torque),
+                        Err(Error::InvalidValue(message)) if message.contains("must be finite")
+                    ));
+                }
+            }
+            assert!(testing::sent(&device).is_empty());
+        }
     }
 
     #[test]
