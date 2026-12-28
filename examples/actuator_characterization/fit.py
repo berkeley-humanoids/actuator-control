@@ -12,16 +12,16 @@ from mujoco import sysid
 from rig import COMMAND_FREQUENCY, GRAVITY, MOTORS, mounted_load
 
 # The fitted armature depends on the integrator, timestep and delay. "physical" approximates the
-# continuous motor loop. "training" matches MuJoCo's position actuator as mjlab steps it.
+# continuous motor loop. "mjlab" matches MuJoCo's position actuator as mjlab steps it.
 SIMULATIONS = {
     "physical": {
         "timestep": 0.001,
         "integrator": "Euler",
         "friction": 'solreffriction="0.004 1" solimpfriction="0.99 0.999 0.001"',
     },
-    "training": {"timestep": 0.005, "integrator": "implicitfast", "friction": ""},
+    "mjlab": {"timestep": 0.005, "integrator": "implicitfast", "friction": ""},
 }
-TRAINING_DELAY_STEPS = (0, 1, 2)
+MJLAB_DELAY_STEPS = (0, 1, 2)
 
 # Start value, lower bound, upper bound. The armature starts at the datasheet value.
 PARAMETERS = {
@@ -179,9 +179,9 @@ if __name__ == "__main__":
         if simulation == "physical":
             fitted, intervals, _ = fit(train, simulation, initial)
         else:
-            # Training delays the target by whole steps and uses the deployed gains unscaled.
+            # mjlab delays the target by whole steps. The gains stay those of the recording.
             fits = []
-            for steps in TRAINING_DELAY_STEPS:
+            for steps in MJLAB_DELAY_STEPS:
                 params = initial.copy()
                 params["delay"].value[0] = steps * settings["timestep"]
                 params["delay"].frozen = True

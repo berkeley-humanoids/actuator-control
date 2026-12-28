@@ -25,7 +25,7 @@ from rig import LOADS, MOTORS, mounted_load, position_gains
 from scipy.optimize import least_squares
 from scope import LOOP_PERIOD, SCOPE_TICKS, Scope
 
-from actuator_control import Actuator, RobstrideBus, RobstrideParameterType
+from actuator_control import Actuator, RobstrideBus, RobstrideParameter
 
 # Current loop
 MIN_FILTER = 0.1  # the factory value
@@ -154,10 +154,10 @@ def tune_current_loop(
 
     def play(name: str, gains: CurrentGains, hold: float, steps: int) -> dict[str, np.ndarray]:
         write_current_gains(bus, gains)
-        position = bus.get_position(NAME)
+        position = bus.get_state(NAME).position
         record = scope.record(current_targets(rated_current, hold, steps), CURRENT_LIMIT * rated_current)
         bus.disable(NAME)  # returns the new position
-        motion = abs(bus.get_position(NAME) - position)
+        motion = abs(bus.get_state(NAME).position - position)
         np.savez(folder / f"current_{name}.npz", **record, **asdict(gains), shaft_motion=motion)
         if not record["tripped"]:
             if np.mean(np.diff(record["tick"]) != SCOPE_TICKS) > 0.01:
@@ -235,7 +235,7 @@ def pulse_test(bus: RobstrideBus, kp: float, kd: float, inertia: float) -> tuple
     """Hold the pose, apply torque pulses, and return whether the motor stayed quiet."""
     bus.disable(NAME)
     time.sleep(0.6)
-    start_position = bus.get_position(NAME)
+    start_position = bus.get_state(NAME).position
     if abs(start_position) + MAX_POSITION > POSITION_RANGE:
         raise RuntimeError(f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand")
     speed = max(PULSES) * (1 - math.exp(-kd * PULSE_TIME / inertia)) / kd
@@ -390,10 +390,10 @@ if __name__ == "__main__":
     stored_gains = None
     try:
         bus.disable(NAME)
-        bus.write(NAME, RobstrideParameterType.CAN_TIMEOUT, CAN_TIMEOUT)
-        if bus.read(NAME, RobstrideParameterType.CAN_TIMEOUT) != CAN_TIMEOUT:
+        bus.write(NAME, RobstrideParameter.CAN_TIMEOUT, CAN_TIMEOUT)
+        if bus.read(NAME, RobstrideParameter.CAN_TIMEOUT) != CAN_TIMEOUT:
             raise RuntimeError("the motor must accept the CAN timeout")
-        if bus.read(NAME, RobstrideParameterType.MODE) != 0:
+        if bus.read(NAME, RobstrideParameter.MODE) != 0:
             raise RuntimeError("the motor must be in MIT mode (0)")
         stored_gains = read_current_gains(bus)
         print(f"Stored gains: {stored_gains}")

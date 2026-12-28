@@ -7,8 +7,8 @@ import math
 from dataclasses import dataclass, replace
 
 COMMAND_FREQUENCY = 200  # Hz
-POLICY_FREQUENCY = 50  # Hz, position targets are held between policy steps
-DAMPING_RATIO = 2.0  # as in the training code
+TARGET_FREQUENCY = 50  # Hz, each position target is held for several commands
+DAMPING_RATIO = 2.0  # of the position loop with gain_armature
 
 GRAVITY = 9.81  # m/s^2
 ARM_GYRATION_RADIUS = 0.0855  # m, about the motor axis, estimated from the arm shape and mass
@@ -20,11 +20,11 @@ SCREW_MASS = 0.0049  # kg, one D-ring screw
 
 @dataclass(frozen=True)
 class Motor:
-    kp: float  # N*m/rad, as on the robot
-    kd: float  # N*m*s/rad, as on the robot
+    kp: float  # N*m/rad, default test gain
+    kd: float  # N*m*s/rad, default test gain
     torque_limit: float  # N*m
     armature: float  # kg*m^2, datasheet
-    gain_armature: float  # kg*m^2, turns a natural frequency into kp and kd, as in the training code
+    gain_armature: float  # kg*m^2, turns a natural frequency into kp and kd
     arm_mass: float  # kg, weigh each printed arm
     max_kp: float = 500.0  # N*m/rad, MIT command range
     max_kd: float = 5.0  # N*m*s/rad, MIT command range
@@ -48,7 +48,7 @@ MOTORS = {
 
 
 def position_gains(motor: str, natural_frequency: float) -> tuple[float, float]:
-    """Return kp and kd for a natural frequency in Hz, as the training code computes them."""
+    """Return kp and kd for a natural frequency in Hz."""
     omega = 2 * math.pi * natural_frequency
     inertia = MOTORS[motor].gain_armature
     return inertia * omega**2, 2 * DAMPING_RATIO * inertia * omega

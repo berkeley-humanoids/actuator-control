@@ -8,9 +8,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
-from rig import COMMAND_FREQUENCY, LOADS, MOTORS, POLICY_FREQUENCY, position_gains
+from rig import COMMAND_FREQUENCY, LOADS, MOTORS, TARGET_FREQUENCY, position_gains
 
-from actuator_control import Actuator, RobstrideBus, RobstrideParameterType
+from actuator_control import Actuator, RobstrideBus, RobstrideParameter
 
 NAME = "motor"
 SIGNALS = ("multisine", "steps", "torque")
@@ -25,14 +25,14 @@ MAX_MISSED_REPLIES = 10
 REST_TIME = 2.0  # s, the arm comes to rest before each signal
 
 SETTINGS = {
-    "mode": RobstrideParameterType.MODE,
-    "torque_limit": RobstrideParameterType.TORQUE_LIMIT,
-    "current_limit": RobstrideParameterType.CURRENT_LIMIT,
-    "current_kp": RobstrideParameterType.CURRENT_KP,
-    "current_ki": RobstrideParameterType.CURRENT_KI,
-    "current_filter_gain": RobstrideParameterType.CURRENT_FILTER_GAIN,
-    "bus_voltage": RobstrideParameterType.VBUS,
-    "can_timeout": RobstrideParameterType.CAN_TIMEOUT,
+    "mode": RobstrideParameter.MODE,
+    "torque_limit": RobstrideParameter.TORQUE_LIMIT,
+    "current_limit": RobstrideParameter.CURRENT_LIMIT,
+    "current_kp": RobstrideParameter.CURRENT_KP,
+    "current_ki": RobstrideParameter.CURRENT_KI,
+    "current_filter_gain": RobstrideParameter.CURRENT_FILTER_GAIN,
+    "bus_voltage": RobstrideParameter.VBUS,
+    "can_timeout": RobstrideParameter.CAN_TIMEOUT,
 }
 
 
@@ -44,9 +44,9 @@ class CurrentGains:
 
 
 CURRENT_GAINS = {
-    "kp": RobstrideParameterType.CURRENT_KP,
-    "ki": RobstrideParameterType.CURRENT_KI,
-    "filter": RobstrideParameterType.CURRENT_FILTER_GAIN,
+    "kp": RobstrideParameter.CURRENT_KP,
+    "ki": RobstrideParameter.CURRENT_KI,
+    "filter": RobstrideParameter.CURRENT_FILTER_GAIN,
 }
 
 
@@ -67,20 +67,20 @@ def write_current_gains(bus: RobstrideBus, gains: CurrentGains) -> None:
 
 def multisine(rng: np.random.Generator, max_frequency: float) -> np.ndarray:
     """16 s of broadband motion, then 4 s of slow motion that is dominated by friction."""
-    times = np.arange(0, 16, 1 / POLICY_FREQUENCY)
+    times = np.arange(0, 16, 1 / TARGET_FREQUENCY)
     frequencies = np.geomspace(0.2, max_frequency, 10)[:, None]
     phases = rng.uniform(0, 2 * np.pi, (10, 1))
     fast = (np.sin(2 * np.pi * frequencies * times + phases) / frequencies**0.4).sum(axis=0)
     fast *= 0.6 / np.abs(fast).max()
     fast *= np.clip(np.minimum(times, times[-1] - times) / 0.5, 0, 1)
-    slow = 0.3 * np.sin(2 * np.pi * 0.5 * np.arange(0, 4, 1 / POLICY_FREQUENCY))
+    slow = 0.3 * np.sin(2 * np.pi * 0.5 * np.arange(0, 4, 1 / TARGET_FREQUENCY))
     return np.concatenate([fast, slow])
 
 
 def steps(rng: np.random.Generator) -> np.ndarray:
     """20 s of random targets, each held for 0.1 s to 0.6 s."""
-    targets = np.repeat(rng.uniform(-0.2, 0.2, 200), rng.integers(5, 31, 200))[: 20 * POLICY_FREQUENCY]
-    targets[-POLICY_FREQUENCY // 2 :] = 0
+    targets = np.repeat(rng.uniform(-0.2, 0.2, 200), rng.integers(5, 31, 200))[: 20 * TARGET_FREQUENCY]
+    targets[-TARGET_FREQUENCY // 2 :] = 0
     return targets
 
 
@@ -192,7 +192,7 @@ if __name__ == "__main__":
             gains = CurrentGains(**json.loads(args.current_gains.read_text())["chosen"]["gains"])
             stored_gains = read_current_gains(bus)
             write_current_gains(bus, gains)
-        bus.write(NAME, RobstrideParameterType.CAN_TIMEOUT, CAN_TIMEOUT)
+        bus.write(NAME, RobstrideParameter.CAN_TIMEOUT, CAN_TIMEOUT)
         settings = {name: bus.read(NAME, parameter) for name, parameter in SETTINGS.items()}
         for name, value in settings.items():
             print(f"{name:20s} {value:g}")
@@ -209,14 +209,14 @@ if __name__ == "__main__":
                 torques = np.tile(torque_pulses(rng), REPEATS)
                 targets = np.zeros(len(torques))
             else:
-                policy_targets = multisine(rng, LOADS[args.load].max_frequency) if signal == "multisine" else steps(rng)
-                targets = np.tile(np.repeat(policy_targets, COMMAND_FREQUENCY // POLICY_FREQUENCY), REPEATS)
+                held_targets = multisine(rng, LOADS[args.load].max_frequency) if signal == "multisine" else steps(rng)
+                targets = np.tile(np.repeat(held_targets, COMMAND_FREQUENCY // TARGET_FREQUENCY), REPEATS)
                 torques = np.zeros(len(targets))
 
             print(f"\n{path.stem}, {len(targets) / COMMAND_FREQUENCY:.0f} s", flush=True)
             time.sleep(REST_TIME)
             bus.disable(NAME)
-            start_position = bus.get_position(NAME)
+            start_position = bus.get_state(NAME).position
             if abs(start_position) + MAX_POSITION > POSITION_RANGE:
                 raise RuntimeError(
                     f"start position {start_position:.1f} rad is too far from zero, turn the shaft back by hand"
