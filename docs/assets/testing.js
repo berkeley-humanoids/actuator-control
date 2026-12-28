@@ -477,12 +477,13 @@ export function render_testing(a, curves) {
   gain_map(document.querySelector("#test-gain-map"), curves.position_points);
 
   document.querySelector("#test-pulse-size").textContent = curves.pulse_traces[0].pulse_nm;
+  const torque_limit = Math.max(6, ...curves.pulse_traces.flatMap((trace) => trace.torque_nm.map(Math.abs)));
   const pulse_charts = [["#test-pulse-quiet", ACCENT], ["#test-pulse-rings", WARNING]];
   for (const [i, trace] of curves.pulse_traces.entries()) {
     const [id, color] = pulse_charts[i];
     line_chart(document.querySelector(id), {
       series: [{ name: "Torque", x: trace.time_ms, y: trace.torque_nm, color, width: 1.5 }],
-      x_domain: [-20, 120], y_domain: [-6, 6], x_ticks: [0, 40, 80, 120], y_ticks: [-5, 0, 5],
+      x_domain: [-20, 120], y_domain: [-torque_limit, torque_limit], x_ticks: [0, 40, 80, 120], y_ticks: [-5, 0, 5],
       x_title: "Time after the pulse starts (ms) →", y_title: "↑ Torque (N·m)", x_unit: "ms", y_unit: "N·m",
       height: 176, label: `Torque after a pulse at ${trace.natural_frequency_hz} Hz natural frequency`,
     });

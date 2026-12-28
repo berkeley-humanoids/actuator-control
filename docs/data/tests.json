@@ -251,7 +251,7 @@
   "dm-j4340p-2ec-v1-1": {
     "date": "2026-12-27",
     "sample": "1 unit",
-    "firmware": "8117, hardware V004",
+    "firmware": "7118, hardware V004",
     "supply_v": 47.5,
     "max_temperature_c": 30,
     "resistance_ohm": 0.64,
@@ -287,7 +287,7 @@
         "delay_ms": 0.0
       }
     },
-    "model_note": "The armature of this motor is less certain than its friction. Fits with other delays or torque scales give 0.041 to 0.066 kg·m² with similar errors.",
+    "model_note": "The armature of this motor is less certain than its friction. Fits with other delays or torque scales give 0.041 to 0.066 kg·m² with similar errors. In a slow swing with a known weight, the motor delivered 93% of the commanded torque.",
     "held_out_error_mrad": {
       "detailed": 1.31,
       "training": 1.66,
@@ -296,6 +296,56 @@
     "repeatability_mrad": [
       0.2,
       0.7
+    ]
+  },
+  "dm-j6248p-2ec": {
+    "date": "2026-12-27",
+    "sample": "1 unit",
+    "firmware": "7218, hardware V004",
+    "supply_v": 47.9,
+    "max_temperature_c": 30,
+    "resistance_ohm": 0.14,
+    "inductance_mh": 0.08,
+    "current_bandwidth_hz": 1000,
+    "loads": [
+      "0-0",
+      "400-400",
+      "600-0",
+      "600-400"
+    ],
+    "max_pulse_nm": 12,
+    "quiet_natural_frequency_hz": 5,
+    "quiet_torque_noise_nm": 0.3,
+    "ringing_natural_frequency_hz": null,
+    "kd_limit": {
+      "tuned_quiet": 5,
+      "tuned_rings": null
+    },
+    "model": {
+      "detailed": {
+        "armature_kgm2": 0.215896,
+        "friction_nm": 0.682,
+        "damping_nms": 0.0,
+        "torque_scale": 0.86,
+        "delay_ms": 4.8
+      },
+      "training": {
+        "armature_kgm2": 0.27242,
+        "friction_nm": 0.789,
+        "damping_nms": 0.3195,
+        "torque_scale": 1.0,
+        "delay_ms": 0.0
+      }
+    },
+    "model_note": "The torque scale of the 1 ms model comes from a slow swing with a known weight, because the other recordings cannot separate it from the armature. Without that value, fits give an armature of 0.163 to 0.272 kg·m² with similar errors. At 3 Hz and 5 Hz, our gain rule asks for kD 11.3 and 18.8, but the motor accepts only 5.",
+    "held_out_error_mrad": {
+      "detailed": 1.71,
+      "training": 2.26,
+      "datasheet": 12.98
+    },
+    "repeatability_mrad": [
+      0.4,
+      0.8
     ]
   }
 }
