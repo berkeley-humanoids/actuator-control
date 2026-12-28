@@ -1,457 +1,208 @@
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, RwLock};
-use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::f64::consts::PI;
 
-use socketcan::{CanSocket, Socket};
+use pyo3::prelude::*;
+use socketcan::{CanFrame, EmbeddedFrame, Frame};
 
-use crate::core::{
-    Actuator, ActuatorError, ActuatorState, CachedActuatorState, Calibration, Result, build_frame,
-    is_timeout_error, open_socket_pair, validate_unique_ids,
+use crate::bus::{
+    Actuator, Bus, Calibration, Error, Joint, Protocol, Result, Shared, checked_round,
 };
-use crate::protocol::sito::{self, SitoModelConfig};
 
-const RX_TIMEOUT: Duration = Duration::from_millis(20);
+const ID_BASE: u32 = 0x0506_0000;
 
-struct SharedState {
-    running: AtomicBool,
-    frames_sent: AtomicU64,
-    frames_received: AtomicU64,
-    states: RwLock<HashMap<String, CachedActuatorState>>,
-}
+const RESET: u8 = 0x00;
+const SELECT_MODE: u8 = 0x01;
+const SET_MIT_COMMAND: u8 = 0x09;
+const SET_MIT_GAINS: u8 = 0x45;
+const FEEDBACK_1: u8 = 0xB1;
+const FEEDBACK_2: u8 = 0xB2;
 
-pub struct SitoBus {
-    channel: String,
-    bitrate: u32,
-    feedback_1_interval_ms: u8,
-    feedback_2_interval_ms: u8,
-    feedback_3_interval_ms: u8,
-    actuators: HashMap<String, Actuator>,
-    calibrations: HashMap<String, Calibration>,
-    ids: HashMap<u8, String>,
-    shared: Arc<SharedState>,
-    gains: Mutex<HashMap<String, (f64, f64)>>,
-    tx_socket: Option<CanSocket>,
-    rx_thread: Option<JoinHandle<()>>,
-}
+const MIT_MODE: u8 = 0x09;
 
+const COUNTS_PER_RAD: f64 = 65_536.0 / (2.0 * PI);
+const TORQUE_CONSTANT: f64 = 0.00009;
+
+#[pyclass(extends = Bus, module = "actuator_control._rust")]
+pub struct SitoBus;
+
+#[pymethods]
 impl SitoBus {
-    pub fn new(channel: impl Into<String>, actuators: HashMap<String, Actuator>) -> Result<Self> {
-        let ids = validate_unique_ids(&actuators)?;
-        let states = actuators
-            .keys()
-            .cloned()
-            .map(|name| (name, CachedActuatorState::default()))
-            .collect();
-
-        Ok(Self {
-            channel: channel.into(),
-            bitrate: 1_000_000,
-            feedback_1_interval_ms: 20,
-            feedback_2_interval_ms: 20,
-            feedback_3_interval_ms: 0,
-            actuators,
-            calibrations: HashMap::new(),
-            ids,
-            shared: Arc::new(SharedState {
-                running: AtomicBool::new(false),
-                frames_sent: AtomicU64::new(0),
-                frames_received: AtomicU64::new(0),
-                states: RwLock::new(states),
-            }),
-            gains: Mutex::new(HashMap::new()),
-            tx_socket: None,
-            rx_thread: None,
-        })
-    }
-
-    pub fn with_bitrate(mut self, bitrate: u32) -> Self {
-        self.bitrate = bitrate;
-        self
-    }
-
-    pub fn with_control_frequency(mut self, control_frequency_hz: f64) -> Result<Self> {
-        if control_frequency_hz <= 0.0 {
-            return Err(ActuatorError::Protocol(
-                "control frequency must be greater than zero".to_string(),
-            ));
+    /// `control_frequency` sets the period of the actuator's feedback streams.
+    #[new]
+    #[pyo3(signature = (channel, actuators, calibration = None, control_frequency = 50.0))]
+    fn new(
+        channel: String,
+        actuators: HashMap<String, Actuator>,
+        calibration: Option<Calibration>,
+        control_frequency: f64,
+    ) -> Result<(Self, Bus)> {
+        for actuator in actuators.values() {
+            gear_ratio(&actuator.model)?;
         }
-
-        let interval_ms = (1000.0 / control_frequency_hz).round() as u16;
-        if interval_ms == 0 || interval_ms >= u16::from(u8::MAX) {
-            return Err(ActuatorError::Protocol(
-                "control frequency produces an invalid Sito feedback interval".to_string(),
-            ));
+        let interval_ms = (1000.0 / control_frequency).round();
+        if !(1.0..255.0).contains(&interval_ms) {
+            return Err(Error::InvalidValue(format!(
+                "control frequency {control_frequency} Hz needs a feedback interval of 1 to 254 ms"
+            )));
         }
-
-        self.feedback_1_interval_ms = interval_ms as u8;
-        self.feedback_2_interval_ms = interval_ms as u8;
-        Ok(self)
+        let protocol = Protocol::Sito {
+            feedback_interval_ms: interval_ms as u8,
+        };
+        Ok((Self, Bus::new(channel, protocol, actuators, calibration)?))
     }
+}
 
-    pub fn with_calibrations(mut self, calibrations: HashMap<String, Calibration>) -> Self {
-        self.calibrations = calibrations;
-        self
-    }
+pub(crate) fn enable(bus: &Bus, joint: &Joint, feedback_interval_ms: u8) -> Result<()> {
+    let data = [
+        MIT_MODE,
+        feedback_interval_ms,
+        feedback_interval_ms,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ];
+    bus.send(can_id(joint, SELECT_MODE), &data)
+}
 
-    pub fn set_calibration(
-        &mut self,
-        actuator: impl Into<String>,
-        calibration: Calibration,
-    ) -> Result<()> {
-        let actuator = actuator.into();
-        if !self.actuators.contains_key(&actuator) {
-            return Err(ActuatorError::UnknownActuator(actuator));
-        }
-        self.calibrations.insert(actuator, calibration);
-        Ok(())
-    }
+pub(crate) fn disable(bus: &Bus, joint: &Joint) -> Result<()> {
+    bus.send(can_id(joint, RESET), &[0x55; 8])
+}
 
-    pub fn connect(&mut self) -> Result<()> {
-        if self.tx_socket.is_some() {
-            return Err(ActuatorError::AlreadyConnected(self.channel.clone()));
-        }
-
-        let (tx_socket, rx_socket) = open_socket_pair(&self.channel, RX_TIMEOUT)?;
-        let shared = Arc::clone(&self.shared);
-        let calibrations = self.calibrations.clone();
-        let ids = self.ids.clone();
-        let models = self
-            .actuators
-            .iter()
-            .map(|(name, actuator)| (name.clone(), actuator.model.clone()))
-            .collect::<HashMap<_, _>>();
-
-        self.shared.running.store(true, Ordering::Relaxed);
-        self.rx_thread = Some(thread::spawn(move || {
-            receiver_loop(rx_socket, shared, ids, models, calibrations);
-        }));
-        self.tx_socket = Some(tx_socket);
-
-        Ok(())
-    }
-
-    pub fn disconnect(&mut self, disable_torque: bool) -> Result<()> {
-        if self.tx_socket.is_none() {
-            return Err(ActuatorError::NotConnected(self.channel.clone()));
-        }
-
-        let mut first_error = None;
-        if disable_torque {
-            for name in self.actuators.keys().cloned().collect::<Vec<_>>() {
-                if let Err(error) = self.disable(&name) {
-                    if first_error.is_none() {
-                        first_error = Some(error);
-                    }
-                }
-            }
-        }
-
-        self.shared.running.store(false, Ordering::Relaxed);
-        self.tx_socket.take();
-
-        if let Some(handle) = self.rx_thread.take() {
-            let _ = handle.join();
-        }
-
-        if let Some(error) = first_error {
-            return Err(error);
-        }
-
-        Ok(())
-    }
-
-    pub fn enable(&self, actuator: &str) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        let payload = [
-            sito::mode::MIT,
-            self.feedback_1_interval_ms,
-            self.feedback_2_interval_ms,
-            self.feedback_3_interval_ms,
-            0x00,
-            0x00,
-            0x00,
-            0x00,
-        ];
-        self.send_frame(
-            actuator_config.id,
-            sito::communication::SELECT_MODE,
-            &payload,
-        )
-    }
-
-    pub fn disable(&self, actuator: &str) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        self.send_frame(
-            actuator_config.id,
-            sito::communication::RESET,
-            &[0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55],
-        )
-    }
-
-    fn update_mit_gains_if_needed(
-        &self,
-        actuator: &str,
-        actuator_id: u8,
-        kp: f64,
-        kd: f64,
-    ) -> Result<()> {
-        let changed = self
-            .gains
-            .lock()
-            .expect("gains poisoned")
-            .get(actuator)
-            .copied()
-            != Some((kp, kd));
-        if !changed {
-            return Ok(());
-        }
-
-        let kp_raw = (kp / 500.0) as f32;
-        let kd_raw = (kd / 0.5) as f32;
-        let mut payload = Vec::with_capacity(8);
-        payload.extend_from_slice(&kp_raw.to_be_bytes());
-        payload.extend_from_slice(&kd_raw.to_be_bytes());
-        self.send_frame(actuator_id, sito::communication::SET_MIT_KP_KD, &payload)?;
-        self.gains
-            .lock()
-            .expect("gains poisoned")
-            .insert(actuator.to_string(), (kp, kd));
-        Ok(())
-    }
-
-    pub fn write_mit_control(
-        &self,
-        actuator: &str,
-        position: f64,
-        kp: f64,
-        kd: f64,
-        velocity: f64,
-        torque: f64,
-    ) -> Result<()> {
-        let actuator_config = self.require_actuator(actuator)?;
-        self.update_mit_gains_if_needed(actuator, actuator_config.id, kp, kd)?;
-        let calibration = self.calibration_for(actuator)?;
-        let config = self.model_config(actuator)?;
-        let (position, velocity, torque) = calibration.apply_command(position, velocity, torque);
-
-        let current = round_to_i16(
-            torque / config.torque_constant / config.gear_ratio,
-            "Sito current command",
-            actuator,
+pub(crate) fn write_mit_control(
+    bus: &Bus,
+    joint: &Joint,
+    position: f64,
+    kp: f64,
+    kd: f64,
+    velocity: f64,
+    torque: f64,
+) -> Result<()> {
+    if *joint.gains.lock().unwrap() != Some((kp, kd)) {
+        let gains = [(kp / 500.0) as f32, (kd / 0.5) as f32];
+        bus.send(
+            can_id(joint, SET_MIT_GAINS),
+            &gains.map(f32::to_be_bytes).concat(),
         )?;
-        let velocity_counts = round_to_i16(
-            velocity * config.counts_per_rad,
-            "Sito velocity command counts",
-            actuator,
-        )?;
-        let position_counts = round_to_i32(
-            position * config.counts_per_rad,
-            "Sito position command counts",
-            actuator,
-        )?;
-
-        let mut payload = Vec::with_capacity(8);
-        payload.extend_from_slice(&current.to_be_bytes());
-        payload.extend_from_slice(&velocity_counts.to_be_bytes());
-        payload.extend_from_slice(&position_counts.to_be_bytes());
-        self.send_frame(
-            actuator_config.id,
-            sito::communication::SET_MIT_CURRENT_VELOCITY_POSITION,
-            &payload,
-        )
+        *joint.gains.lock().unwrap() = Some((kp, kd));
     }
-
-    pub fn read_state(&self, actuator: &str) -> Result<Option<ActuatorState>> {
-        self.require_actuator(actuator)?;
-        Ok(self
-            .shared
-            .states
-            .read()
-            .expect("states poisoned")
-            .get(actuator)
-            .and_then(CachedActuatorState::state))
-    }
-
-    pub fn bitrate(&self) -> u32 {
-        self.bitrate
-    }
-
-    pub fn tx_counter(&self) -> u64 {
-        self.shared.frames_sent.load(Ordering::Relaxed)
-    }
-
-    pub fn rx_counter(&self) -> u64 {
-        self.shared.frames_received.load(Ordering::Relaxed)
-    }
-
-    fn send_frame(&self, actuator_id: u8, message_type: u8, payload: &[u8]) -> Result<()> {
-        let tx_socket = self.require_connected()?;
-        let frame = build_frame(sito::make_id(actuator_id, message_type), payload)?;
-        tx_socket.write_frame(&frame)?;
-        self.shared.frames_sent.fetch_add(1, Ordering::Relaxed);
-        Ok(())
-    }
-
-    fn require_connected(&self) -> Result<&CanSocket> {
-        self.tx_socket
-            .as_ref()
-            .ok_or_else(|| ActuatorError::NotConnected(self.channel.clone()))
-    }
-
-    fn require_actuator(&self, actuator: &str) -> Result<&Actuator> {
-        self.actuators
-            .get(actuator)
-            .ok_or_else(|| ActuatorError::UnknownActuator(actuator.to_string()))
-    }
-
-    fn calibration_for(&self, actuator: &str) -> Result<Calibration> {
-        self.require_actuator(actuator)?;
-        Ok(self.calibrations.get(actuator).copied().unwrap_or_default())
-    }
-
-    fn model_config(&self, actuator: &str) -> Result<SitoModelConfig> {
-        let actuator_config = self.require_actuator(actuator)?;
-        sito::model_config(&actuator_config.model).ok_or_else(|| ActuatorError::UnsupportedModel {
-            backend: "Sito",
-            actuator: actuator.to_string(),
-            model: actuator_config.model.clone(),
-        })
-    }
+    let gear_ratio = gear_ratio(&joint.model)?;
+    let current: i16 = checked_round(
+        torque * joint.direction / TORQUE_CONSTANT / gear_ratio,
+        "Sito current",
+    )?;
+    let velocity: i16 = checked_round(
+        velocity * joint.direction * COUNTS_PER_RAD,
+        "Sito velocity counts",
+    )?;
+    let position: i32 = checked_round(
+        joint.to_motor(position) * COUNTS_PER_RAD,
+        "Sito position counts",
+    )?;
+    let data = [
+        &current.to_be_bytes()[..],
+        &velocity.to_be_bytes(),
+        &position.to_be_bytes(),
+    ];
+    bus.send(can_id(joint, SET_MIT_COMMAND), &data.concat())
 }
 
-fn round_to_i16(value: f64, description: &str, actuator: &str) -> Result<i16> {
-    round_to_i32(value, description, actuator).and_then(|value| {
-        i16::try_from(value).map_err(|_| {
-            ActuatorError::Protocol(format!(
-                "{description} for actuator {actuator:?} is out of range: {value}"
-            ))
-        })
-    })
-}
-
-fn round_to_i32(value: f64, description: &str, actuator: &str) -> Result<i32> {
-    if !value.is_finite() {
-        return Err(ActuatorError::Protocol(format!(
-            "{description} for actuator {actuator:?} must be finite, got {value}"
-        )));
+/// The actuator streams feedback 1 (current, velocity) and 2 (position) after `enable`.
+pub(crate) fn receive(shared: &Shared, frame: &CanFrame) {
+    let raw_id = frame.raw_id();
+    if !frame.is_extended() || raw_id & 0xFFFF_0000 != ID_BASE {
+        return;
     }
-
-    let rounded = value.round();
-    if rounded < f64::from(i32::MIN) || rounded > f64::from(i32::MAX) {
-        return Err(ActuatorError::Protocol(format!(
-            "{description} for actuator {actuator:?} is out of range: {value}"
-        )));
-    }
-
-    Ok(rounded as i32)
-}
-
-impl Drop for SitoBus {
-    fn drop(&mut self) {
-        let _ = self.disconnect(false);
-    }
-}
-
-fn receiver_loop(
-    rx_socket: CanSocket,
-    shared: Arc<SharedState>,
-    ids: HashMap<u8, String>,
-    models: HashMap<String, String>,
-    calibrations: HashMap<String, Calibration>,
-) {
-    while shared.running.load(Ordering::Relaxed) {
-        match rx_socket.read_frame() {
-            Ok(frame) => {
-                shared.frames_received.fetch_add(1, Ordering::Relaxed);
-                let Some(feedback) = sito::parse_feedback(&frame) else {
-                    continue;
-                };
-                let Some(actuator_name) = ids.get(&feedback.actuator_id) else {
-                    continue;
-                };
-                let Some(model) = models.get(actuator_name) else {
-                    continue;
-                };
-                let Some(config) = sito::model_config(model) else {
-                    continue;
-                };
-                let calibration = calibrations.get(actuator_name).copied().unwrap_or_default();
-
-                if let Some(state) = shared
-                    .states
-                    .write()
-                    .expect("states poisoned")
-                    .get_mut(actuator_name)
-                {
-                    handle_feedback(state, config, calibration, &feedback);
-                }
-            }
-            Err(error) if is_timeout_error(&error) => {}
-            Err(_) => {}
+    let Some(joint) = shared.joint((raw_id >> 8) as u8) else {
+        return;
+    };
+    let (Ok(gear_ratio), Ok(data)) = (gear_ratio(&joint.model), <[u8; 8]>::try_from(frame.data()))
+    else {
+        return;
+    };
+    match raw_id as u8 {
+        FEEDBACK_1 => {
+            let current = f64::from(i16::from_be_bytes([data[2], data[3]]));
+            let velocity = f64::from(i16::from_be_bytes([data[6], data[7]]));
+            joint.update(|state| {
+                state.velocity = velocity / COUNTS_PER_RAD * joint.direction;
+                state.torque = current * TORQUE_CONSTANT * gear_ratio * joint.direction;
+            });
         }
-    }
-}
-
-fn handle_feedback(
-    state: &mut CachedActuatorState,
-    config: SitoModelConfig,
-    calibration: Calibration,
-    feedback: &sito::ParsedFeedback,
-) {
-    match feedback.message_type {
-        sito::communication::FEEDBACK_1 if feedback.data.len() == 8 => {
-            let phase_current = i16::from_be_bytes([feedback.data[2], feedback.data[3]]) as f64;
-            let velocity_counts = i16::from_be_bytes([feedback.data[6], feedback.data[7]]) as f64;
-
-            let velocity = velocity_counts / config.counts_per_rad;
-            let torque = phase_current * config.torque_constant * config.gear_ratio;
-            let (_, velocity, torque) = calibration.apply_state(0.0, velocity, torque);
-            state.update_velocity(velocity);
-            state.update_torque(torque);
-        }
-        sito::communication::FEEDBACK_2 if feedback.data.len() == 8 => {
-            let output_position_counts = i32::from_be_bytes([
-                feedback.data[4],
-                feedback.data[5],
-                feedback.data[6],
-                feedback.data[7],
-            ]) as f64;
-            let position = output_position_counts / config.counts_per_rad;
-            let (position, _, _) = calibration.apply_state(position, 0.0, 0.0);
-            state.update_position(position);
+        FEEDBACK_2 => {
+            let position = f64::from(i32::from_be_bytes([data[4], data[5], data[6], data[7]]));
+            joint.update(|state| state.position = joint.to_joint(position / COUNTS_PER_RAD));
         }
         _ => {}
     }
 }
 
+fn gear_ratio(model: &str) -> Result<f64> {
+    match model {
+        "TA40-50" => Ok(51.0),
+        "TA40-100" => Ok(101.0),
+        _ => Err(Error::InvalidValue(format!(
+            "unsupported Sito model {model:?}"
+        ))),
+    }
+}
+
+fn can_id(joint: &Joint, message: u8) -> u32 {
+    ID_BASE | u32::from(joint.id) << 8 | u32::from(message)
+}
+
 #[cfg(test)]
 mod tests {
+    use socketcan::Socket;
+
     use super::*;
+    use crate::bus::{frame, testing};
 
     #[test]
-    fn control_frequency_maps_to_feedback_interval() {
-        let actuators = HashMap::from([("joint".to_string(), Actuator::new(1, "TA40-50"))]);
-        let bus = SitoBus::new("can0", actuators)
-            .unwrap()
-            .with_control_frequency(50.0)
+    fn mit_command_and_feedback_round_trip() {
+        let protocol = Protocol::Sito {
+            feedback_interval_ms: 10,
+        };
+        let (bus, device) =
+            testing::connect(protocol, &[("p", 0x17, "TA40-100")], &[("p", -1.0, 0.2)]);
+        bus.enable("p").unwrap();
+        bus.write_mit_control("p", -0.4, 20.0, 1.0, -0.2, -0.3)
             .unwrap();
-        assert_eq!(bus.feedback_1_interval_ms, 20);
+        bus.write_mit_control("p", -0.4, 20.0, 1.0, -0.2, -0.3)
+            .unwrap();
+        let expected = [
+            (0x0506_1701, 0x090A_0A00_0000_0000u64),
+            (0x0506_1745, 0x3D23_D70A_4000_0000),
+            (0x0506_1709, 0x0021_0826_0000_1872),
+            (0x0506_1709, 0x0021_0826_0000_1872),
+        ];
+        assert_eq!(
+            testing::sent(&device),
+            expected.map(|(id, data)| (id, data.to_be_bytes().to_vec()))
+        );
+
+        device
+            .write_frame(&frame(0x0506_17B1, &[0, 0, 0, 0x21, 0, 0, 0x08, 0x26]))
+            .unwrap();
+        device
+            .write_frame(&frame(0x0506_17B2, &[0, 0, 0, 0, 0, 0, 0x18, 0x72]))
+            .unwrap();
+        assert_eq!(
+            testing::state(&bus, "p"),
+            [-0.399978, -0.199993, -0.29997, 0.0]
+        );
     }
 
     #[test]
-    fn checked_sito_command_rounds_to_nearest_count() {
-        assert_eq!(round_to_i16(1.6, "cmd", "joint").unwrap(), 2);
-        assert_eq!(round_to_i32(-1.6, "cmd", "joint").unwrap(), -2);
-    }
-
-    #[test]
-    fn checked_sito_command_rejects_out_of_range_values() {
-        let error = round_to_i16(f64::from(i16::MAX) + 1.0, "cmd", "joint").unwrap_err();
-        assert!(matches!(error, ActuatorError::Protocol(_)));
-
-        let error = round_to_i32(f64::INFINITY, "cmd", "joint").unwrap_err();
-        assert!(matches!(error, ActuatorError::Protocol(_)));
+    fn rejects_out_of_range_command() {
+        let protocol = Protocol::Sito {
+            feedback_interval_ms: 10,
+        };
+        let (bus, _device) = testing::connect(protocol, &[("r", 0x16, "TA40-50")], &[]);
+        assert!(matches!(
+            bus.write_mit_control("r", 1e9, 20.0, 1.0, 0.0, 0.0),
+            Err(Error::InvalidValue(_))
+        ));
     }
 }

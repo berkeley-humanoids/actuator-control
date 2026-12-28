@@ -1,5 +1,3 @@
-// Guide page: medians of each category.
-
 import {
   CATEGORIES, CATEGORY_ORDER, format_number, load_catalog, median, mount_compare_badge, show_load_error,
   thumbnail_html, typical_actuator,
