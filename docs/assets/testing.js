@@ -12,7 +12,7 @@ const CONTEXT = "var(--text-3)";
 const WARNING = "var(--cat-midgear)";
 export const MODELS = [
   { id: "detailed", name: "Fitted, 1 ms model", color: "var(--cat-harmonic)" },
-  { id: "training", name: "Fitted, 5 ms training model", color: "var(--cat-qdd)" },
+  { id: "mjlab", name: "Fitted, 5 ms mjlab model", color: "var(--cat-qdd)" },
   { id: "datasheet", name: "Datasheet armature, 0.10 N·m friction", color: "var(--cat-midgear)" },
 ];
 
@@ -297,7 +297,7 @@ export function held_out_panel_html(t) {
     ${legend_html([
       { name: "Target", color: "var(--text-3)", line: true },
       { name: "Measured", color: "var(--text)", line: true },
-      { name: "Predicted, 5 ms training model", color: "var(--cat-qdd)", line: true },
+      { name: "Predicted, 5 ms mjlab model", color: "var(--cat-qdd)", line: true },
     ])}
     <div class="chart" id="test-held-out"></div>
   </div>`;
@@ -335,7 +335,7 @@ export function render_held_out(curves) {
 
 export function testing_html(a) {
   const t = a.test;
-  const { detailed, training } = t.model;
+  const { detailed, mjlab } = t.model;
   const datasheet = a.reflected_inertia_kgcm2 * 1e-4;
   const ringing_hz = t.ringing_natural_frequency_hz;
   const conditions = [
@@ -351,9 +351,9 @@ export function testing_html(a) {
     ] : [["Current-loop bandwidth", `${t.current_bandwidth_hz} Hz, as stored in the motor`]]),
   ];
   const model_rows = [
-    ["Armature (kg·m²)", datasheet.toFixed(5), detailed.armature_kgm2.toFixed(5), training.armature_kgm2.toFixed(5)],
-    ["Friction loss (N·m)", "—", detailed.friction_nm, training.friction_nm],
-    ["Damping (N·m·s/rad)", "—", detailed.damping_nms, training.damping_nms],
+    ["Armature (kg·m²)", datasheet.toFixed(5), detailed.armature_kgm2.toFixed(5), mjlab.armature_kgm2.toFixed(5)],
+    ["Friction loss (N·m)", "—", detailed.friction_nm, mjlab.friction_nm],
+    ["Damping (N·m·s/rad)", "—", detailed.damping_nms, mjlab.damping_nms],
     ["Torque scale", "—", detailed.torque_scale, "1 (fixed)"],
     ["Delay (ms)", "—", detailed.delay_ms, "0 (fixed)"],
   ];
@@ -428,7 +428,7 @@ export function testing_html(a) {
       </div>
       <div class="table-wrap test-table"><table class="spec-table">
         <thead><tr><th>Model parameter</th><th>Datasheet</th><th>Fitted, 1 ms model</th>
-          <th>Fitted, 5 ms training model</th></tr></thead>
+          <th>Fitted, 5 ms mjlab model</th></tr></thead>
         <tbody>${model_rows.map((row) => `<tr>${row.map((v) => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
       <p class="chart-note">Use the 1 ms values to describe the motor. The 5 ms values also absorb the error of the

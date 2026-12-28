@@ -44,7 +44,7 @@
         "torque_scale": 1.03,
         "delay_ms": 0.8
       },
-      "training": {
+      "mjlab": {
         "armature_kgm2": 0.000527,
         "friction_nm": 0.032,
         "damping_nms": 0.0185,
@@ -54,7 +54,7 @@
     },
     "held_out_error_mrad": {
       "detailed": 3.99,
-      "training": 4.35,
+      "mjlab": 4.35,
       "datasheet": 9.67
     },
     "repeatability_mrad": [
@@ -106,7 +106,7 @@
         "torque_scale": 1.03,
         "delay_ms": 1.2
       },
-      "training": {
+      "mjlab": {
         "armature_kgm2": 0.00196,
         "friction_nm": 0.115,
         "damping_nms": 0.0332,
@@ -116,7 +116,7 @@
     },
     "held_out_error_mrad": {
       "detailed": 2.32,
-      "training": 3.22,
+      "mjlab": 3.22,
       "datasheet": 3.73
     },
     "repeatability_mrad": [
@@ -168,7 +168,7 @@
         "torque_scale": 0.96,
         "delay_ms": 1.0
       },
-      "training": {
+      "mjlab": {
         "armature_kgm2": 0.005488,
         "friction_nm": 0.143,
         "damping_nms": 0.0496,
@@ -178,7 +178,7 @@
     },
     "held_out_error_mrad": {
       "detailed": 1.8,
-      "training": 2.65,
+      "mjlab": 2.65,
       "datasheet": 3.64
     },
     "repeatability_mrad": [
@@ -230,7 +230,7 @@
         "torque_scale": 1.0,
         "delay_ms": 1.1
       },
-      "training": {
+      "mjlab": {
         "armature_kgm2": 0.009351,
         "friction_nm": 0.091,
         "damping_nms": 0.1958,
@@ -240,7 +240,7 @@
     },
     "held_out_error_mrad": {
       "detailed": 2.25,
-      "training": 3.0,
+      "mjlab": 3.0,
       "datasheet": 4.07
     },
     "repeatability_mrad": [
@@ -279,7 +279,7 @@
         "torque_scale": 0.91,
         "delay_ms": 1.8
       },
-      "training": {
+      "mjlab": {
         "armature_kgm2": 0.065816,
         "friction_nm": 0.377,
         "damping_nms": 0.2452,
@@ -290,7 +290,7 @@
     "model_note": "The armature of this motor is less certain than its friction. Fits with other delays or torque scales give 0.041 to 0.066 kg·m² with similar errors. In a slow swing with a known weight, the motor delivered 93% of the commanded torque.",
     "held_out_error_mrad": {
       "detailed": 1.31,
-      "training": 1.66,
+      "mjlab": 1.66,
       "datasheet": 13.0
     },
     "repeatability_mrad": [
@@ -329,7 +329,7 @@
         "torque_scale": 0.86,
         "delay_ms": 4.8
       },
-      "training": {
+      "mjlab": {
         "armature_kgm2": 0.27242,
         "friction_nm": 0.789,
         "damping_nms": 0.3195,
@@ -340,7 +340,7 @@
     "model_note": "The torque scale of the 1 ms model comes from a slow swing with a known weight, because the other recordings cannot separate it from the armature. Without that value, fits give an armature of 0.163 to 0.272 kg·m² with similar errors. At 3 Hz and 5 Hz, our gain rule asks for kD 11.3 and 18.8, but the motor accepts only 5.",
     "held_out_error_mrad": {
       "detailed": 1.71,
-      "training": 2.26,
+      "mjlab": 2.26,
       "datasheet": 12.98
     },
     "repeatability_mrad": [
