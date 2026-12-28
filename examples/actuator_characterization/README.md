@@ -14,6 +14,7 @@ each one for a 50 Hz policy step.
 | `tune.py` | Finds the current-loop gains, and the position gains that stay quiet with them |
 | `scope.py` | Records the current loop with the oscilloscope in the motor firmware |
 | `collect.py` | Plays all test signals on one load and records the response |
+| `swing.py` | Measures the torque scale with a slow swing of an off-center load |
 | `fit.py` | Fits the simulation and reports the held-out error |
 
 ## Procedure
@@ -266,6 +267,16 @@ uv run python fit.py data/dm-j4340p/{0-0,400-400,600-0}_multisine_{3,5}hz_0.npz 
 The torque pulses are 0.8 N*m on the J4340P and 1.6 N*m on the J6248P. The J6248P plays position targets of half
 the size, which limits the torque on the mount. Both motors stop at 9 rad/s.
 
-The loads separate `torque_scale` from `armature` because their inertia and gravity torque are known. Five 200 g
-weights are enough for the J4340P. The J6248P has four times the armature, so its `torque_scale` is less
-certain. Compare its confidence interval with the one of the J4340P.
+### Measure the torque scale
+
+On the J6248P, the fit cannot separate `torque_scale` from `armature`. A weaker motor and a larger armature give
+almost the same motion, because the armature is much larger than the inertia of the weights. Measure the torque
+scale directly while the off-center load is on the arm:
+
+```bash
+uv run python swing.py --id 1 --motor dm-j6248p --load 600-0
+```
+
+The motor swings the load slowly by 0.9 rad to each side for 31 s. Friction changes sign with the direction of
+motion, and gravity does not. The script compares the commanded torque that follows the angle with the known gravity
+torque of the weights. The result was 0.86 on our J6248P and 0.93 on our J4340P.
