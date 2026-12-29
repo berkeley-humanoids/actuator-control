@@ -1,6 +1,6 @@
 from typing import final
 
-__all__ = ["Actuator", "ActuatorState", "Bus", "ERobBus", "RobstrideBus", "SitoBus"]
+__all__ = ["Actuator", "ActuatorState", "Bus", "DamiaoBus", "ERobBus", "RobstrideBus", "SitoBus"]
 
 _Calibration = dict[str, dict[str, float]]
 
@@ -37,6 +37,17 @@ class Bus:
         torque: float = 0.0,
     ) -> None: ...
     def get_state(self, actuator: str) -> ActuatorState | None: ...
+
+@final
+class DamiaoBus(Bus):
+    def __new__(
+        cls, channel: str, actuators: dict[str, Actuator], calibration: _Calibration | None = None
+    ) -> DamiaoBus: ...
+    def read(self, actuator: str, parameter: int) -> int | float: ...
+    def write(self, actuator: str, parameter: int, value: float) -> None: ...
+    def clear_fault(self, actuator: str) -> None: ...
+    @staticmethod
+    def ping(channel: str, device_id: int, timeout: float = 0.1) -> tuple[int, bytes] | None: ...
 
 @final
 class ERobBus(Bus):

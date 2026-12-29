@@ -1,6 +1,6 @@
 # Actuator Control
 
-Actuator Control drives eRob, Robstride, and Sito actuators over SocketCAN. The core is in Rust,
+Actuator Control drives Damiao, eRob, Robstride, and Sito actuators over SocketCAN. The core is in Rust,
 with a Python API.
 
 ## Installation
@@ -38,7 +38,7 @@ finally:
     bus.disconnect()
 ```
 
-`ERobBus`, `RobstrideBus`, and `SitoBus` share the `Bus` API:
+`DamiaoBus`, `ERobBus`, `RobstrideBus`, and `SitoBus` share the `Bus` API:
 
 | Member | Description |
 |---|---|
@@ -55,10 +55,11 @@ Vendor-specific members:
 
 - `ERobBus.read(actuator, parameter)` and `ERobBus.write(actuator, parameter, value)` access integer
   registers. `ERobParameter` lists them.
-- `RobstrideBus.read` and `RobstrideBus.write` access integer and float parameters.
-  `RobstrideParameter` lists them.
-- `RobstrideBus.clear_fault(actuator)` clears the device faults and the cached faults.
-- `RobstrideBus.ping(channel, device_id, timeout=0.1)` returns the reply of one device ID, or `None`.
+- `DamiaoBus` and `RobstrideBus` have `read` and `write` for integer and float parameters.
+  `DamiaoParameter` and `RobstrideParameter` list them.
+- `DamiaoBus` and `RobstrideBus` have `clear_fault(actuator)`, which clears the faults of the motor.
+- `DamiaoBus` and `RobstrideBus` have `ping(channel, device_id, timeout=0.1)`, which returns the reply
+  of one device ID, or `None`.
 - `SitoBus(channel, actuators, calibration=None, control_frequency=50.0)` sets the period of the
   feedback streams from `control_frequency`.
 
@@ -99,6 +100,20 @@ All positions, velocities, and torques in the API use the calibrated frame.
 
 ## Backend notes
 
+### Damiao
+
+- `connect()` reads the master ID and the position, velocity, and torque ranges from each motor. It
+  raises `TimeoutError` if a motor does not reply.
+- The motor limits `kp` to 500 and `kd` to 5. `write_mit_control()` clamps larger values.
+- `enable()` selects MIT mode. The motor replies to every command with its state.
+- `enable`, `disable`, and `clear_fault` repeat the command until the motor reports the new status.
+  They raise `ValueError` if it does not.
+- Changes made with `write()` last until the next power cycle.
+- The reported torque of the DM-J4340P is low-pass filtered. It lags the delivered torque by
+  about 7 ms.
+- The CAN timeout is off by default. `DamiaoParameter.CAN_TIMEOUT` sets it in steps of 50 us.
+- The library supports classic CAN at up to 1 Mbit/s, not CAN FD.
+
 ### eRob
 
 - eRob has no MIT mode. `write_mit_control()` writes `kp` and `kd` to the position and speed loop
@@ -121,7 +136,8 @@ All positions, velocities, and torques in the API use the calibrated frame.
 ## Examples
 
 - `examples/move.py {erob,robstride,sito}` moves the actuators on one bus through a sine wave.
-- `examples/discover_actuators.py` scans a channel for Robstride actuators.
+- `examples/move_damiao.py --id 1` moves one Damiao motor slowly around its start position.
+- `examples/discover_actuators.py` scans a channel for Damiao or Robstride actuators.
 - `examples/actuator_characterization/` identifies the simulation parameters of an actuator on a load rig.
 
 ## Tests
@@ -144,8 +160,8 @@ the actuators, so they do not need CAN hardware.
 The data is the actuator catalog of
 [Draft](https://arxiv.org/abs/2609.38405) (MIT license), 183 integrated actuators from
 datasheets, plus the actuators in `docs/data/additions.yaml`. Draft's license is kept in
-`docs/data/LICENSE`. Actuators that this library can drive (eRob and RobStride) carry a
-badge.
+`docs/data/LICENSE`. Actuators that this library can drive (Damiao, eRob, and RobStride)
+carry a badge.
 
 To preview the site locally:
 

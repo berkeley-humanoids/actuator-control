@@ -505,7 +505,7 @@ function render_head(count) {
     subtitle = "Open one to see its bench results.";
   } else if (state.driver) {
     title = "Works with actuator-control.";
-    subtitle = "eRob and RobStride modules this library drives over CAN.";
+    subtitle = "Damiao, eRob, and RobStride modules this library drives over CAN.";
   } else if (state.status === "new") {
     title = "New in the catalog.";
     subtitle = "Added after the Draft paper, so not part of its fitted trends.";

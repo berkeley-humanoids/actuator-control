@@ -29,6 +29,7 @@ US_SPELLINGS = {"catalogue": "catalog", "catalogued": "cataloged", "catalogues":
 
 # Vendors whose actuators this library drives, with the bus class and the model string it expects.
 DRIVERS = {
+    "Damiao": ("DamiaoBus", lambda name: name.split("-2EC")[0].lower()),
     "ZeroErr": ("ERobBus", lambda name: name.replace(" ", "")),
     "RobStride": ("RobstrideBus", lambda name: "rs-" + name[2:]),
 }

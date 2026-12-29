@@ -10,7 +10,7 @@ use pyo3::exceptions::{PyKeyError, PyRuntimeError, PyTimeoutError, PyValueError}
 use pyo3::prelude::*;
 use socketcan::{CanFrame, CanSocket, Frame, Socket, SocketOptions};
 
-use crate::{erob, robstride, sito};
+use crate::{damiao, erob, robstride, sito};
 
 const RECEIVE_TIMEOUT: Duration = Duration::from_millis(20);
 pub(crate) const REPLY_TIMEOUT: Duration = Duration::from_millis(100);
@@ -99,6 +99,8 @@ pub(crate) struct Joint {
     pub gains: Mutex<Option<(f64, f64)>>,
     /// Last sign of an eRob reply that may still answer an earlier request.
     pub stale: Mutex<Option<Instant>>,
+    /// Damiao registers that `connect` reads.
+    pub settings: Mutex<Option<damiao::Settings>>,
     state: Mutex<Option<ActuatorState>>,
     pending: Mutex<Option<Pending>>,
 }
@@ -150,6 +152,7 @@ impl Shared {
 
 #[derive(Clone, Copy)]
 pub(crate) enum Protocol {
+    Damiao,
     ERob,
     Robstride,
     Sito { feedback_interval_ms: u8 },
@@ -200,6 +203,7 @@ impl Bus {
                 homing_offset,
                 gains: Mutex::default(),
                 stale: Mutex::default(),
+                settings: Mutex::default(),
                 state: Mutex::default(),
                 pending: Mutex::default(),
             });
@@ -222,9 +226,12 @@ impl Bus {
         })
     }
 
+    pub(crate) fn joints(&self) -> &[Joint] {
+        &self.shared.joints
+    }
+
     pub(crate) fn joint(&self, name: &str) -> Result<&Joint> {
-        self.shared
-            .joints
+        self.joints()
             .iter()
             .find(|joint| joint.name == name)
             .ok_or_else(|| Error::UnknownActuator(name.to_string()))
@@ -273,6 +280,7 @@ impl Bus {
                 };
                 shared.received.fetch_add(1, Relaxed);
                 match protocol {
+                    Protocol::Damiao => damiao::receive(&shared, &frame),
                     Protocol::ERob => erob::receive(&shared, &frame),
                     Protocol::Robstride => robstride::receive(&shared, &frame),
                     Protocol::Sito { .. } => sito::receive(&shared, &frame),
@@ -301,6 +309,12 @@ impl Bus {
         }
         let (tx, rx) = open(&self.channel)?;
         self.attach(tx, rx);
+        if let Protocol::Damiao = self.protocol
+            && let Err(error) = damiao::connect(self)
+        {
+            self.close();
+            return Err(error);
+        }
         Ok(())
     }
 
@@ -325,6 +339,7 @@ impl Bus {
     pub fn enable(&self, actuator: &str) -> Result<()> {
         let joint = self.joint(actuator)?;
         match self.protocol {
+            Protocol::Damiao => damiao::enable(self, joint),
             Protocol::ERob => erob::enable(self, joint),
             Protocol::Robstride => robstride::enable(self, joint),
             Protocol::Sito {
@@ -336,6 +351,7 @@ impl Bus {
     pub fn disable(&self, actuator: &str) -> Result<()> {
         let joint = self.joint(actuator)?;
         match self.protocol {
+            Protocol::Damiao => damiao::disable(self, joint),
             Protocol::ERob => erob::disable(self, joint),
             Protocol::Robstride => robstride::disable(self, joint),
             Protocol::Sito { .. } => sito::disable(self, joint),
@@ -360,6 +376,9 @@ impl Bus {
             )));
         }
         match self.protocol {
+            Protocol::Damiao => {
+                damiao::write_mit_control(self, joint, position, kp, kd, velocity, torque)
+            }
             Protocol::ERob => erob::write_mit_control(self, joint, position, kp, kd),
             Protocol::Robstride => {
                 robstride::write_mit_control(self, joint, position, kp, kd, velocity, torque)
@@ -547,6 +566,7 @@ mod tests {
     #[test]
     fn mit_command_that_is_not_finite_sends_nothing() {
         for protocol in [
+            Protocol::Damiao,
             Protocol::ERob,
             Protocol::Robstride,
             Protocol::Sito {
